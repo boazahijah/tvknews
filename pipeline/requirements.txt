@@ -1,0 +1,9 @@
+# TVK News pipeline — Python dependencies (all free / open source)
+google-genai>=1.40.0,<2.0.0      # Gemini API (gemini-2.5-flash), structured JSON output
+requests>=2.32.3,<3.0.0          # HTTP for RSS, article pages, Supabase REST
+feedparser>=6.0.11,<7.0.0        # RSS / Atom parsing
+trafilatura>=2.0.0,<3.0.0        # clean article text extraction
+beautifulsoup4>=4.12.3,<5.0.0    # og:image tags + fallback HTML text extraction
+lxml>=5.2.0,<7.0.0               # fast HTML parser for BeautifulSoup / trafilatura
+pydantic>=2.7.0,<3.0.0           # schema for Gemini structured output
+firebase-admin>=6.6.0,<8.0.0     # FCM topic notifications

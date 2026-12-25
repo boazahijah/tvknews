@@ -1,0 +1,26 @@
+# macOS
+.DS_Store
+
+# Python (pipeline)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Local secrets / env files
+.env
+.env.*
+!.env.example
+
+# Flutter / Android build output (Phase 2+)
+app/.dart_tool/
+app/.flutter-plugins
+app/.flutter-plugins-dependencies
+app/build/
+app/android/.gradle/
+app/android/local.properties
+app/android/key.properties
+*.jks
+*.keystore

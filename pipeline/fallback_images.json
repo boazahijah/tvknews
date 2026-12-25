@@ -1,0 +1,27 @@
+{
+  "_readme": [
+    "Optional fallback images for TVK News. Used ONLY when an article has no valid og:image / twitter:image.",
+    "Every entry is null by default: the pipeline then stores image_url = null and the app hides the image section.",
+    "To enable a fallback, put an authorized, public-domain or self-owned GENERIC archive image (for example a",
+    "portrait of Vijay or TVK flag artwork that you host in this repo and serve via a raw.githubusercontent.com URL).",
+    "Entry format (object or plain URL string):",
+    "  \"Vijay – Political Updates\": { \"url\": \"https://raw.githubusercontent.com/<owner>/<repo>/main/assets/fallback/vijay-archive.jpg\", \"image_source\": \"TVK News file image – archive portrait\" }",
+    "Rules:",
+    "  - Never link event-specific or unrelated news photos here. A breaking event must never show an old event photo.",
+    "  - Never hotlink random images from the web. Only use images you own or that are clearly licensed for reuse.",
+    "  - The image_source text is shown/stored for transparency; label fallbacks as file/archive images.",
+    "  - The URL must be a direct http(s) image URL (no SVG/ICO). If invalid, the pipeline ignores it and uses null.",
+    "Precedence: category_images[category] -> default -> null."
+  ],
+  "default": null,
+  "category_images": {
+    "Vijay – Political Updates": null,
+    "TVK Party News": null,
+    "TVK Office Bearers": null,
+    "TVK Members": null,
+    "Party Events and Meetings": null,
+    "Political Reactions": null,
+    "TVK Controversies": null,
+    "Important Announcements": null
+  }
+}

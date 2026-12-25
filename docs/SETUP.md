@@ -1,0 +1,276 @@
+# TVK News — Setup Guide
+
+Everything in this project runs on **free tiers only** ($0/month): Supabase Free, Google AI Studio
+free tier (Gemini), GitHub Actions (public repo), and Firebase Cloud Messaging (Spark plan).
+
+This guide currently covers **Phase 1** (database + automated news pipeline). Phase 2/3 (Flutter app)
+keys are listed at the end.
+
+---
+
+## 1. What Phase 1 contains
+
+| Path | Purpose |
+| --- | --- |
+| `docs/supabase_schema.sql` | Creates the single `news_cards` table, indexes, RLS public-read policy. |
+| `docs/SETUP.md` | This guide. |
+| `pipeline/main.py` | Fetch → dedupe → extract → Gemini → insert → FCM → 7-day cleanup. |
+| `pipeline/requirements.txt` | Python dependencies. |
+| `pipeline/fallback_images.json` | Optional, **empty by default** map of authorised generic fallback images. |
+| `pipeline/direct_feeds.txt` | Optional list of extra RSS feed URLs (empty by default). |
+| `.github/workflows/fetch_news.yml` | Cron `*/30 * * * *` + manual `workflow_dispatch`. |
+
+> **Why is the workflow not inside `/pipeline`?** GitHub only executes workflow files stored in the
+> repository-root `.github/workflows/` folder. The workflow itself runs `python main.py` with
+> `working-directory: pipeline`.
+
+---
+
+## 2. Secrets & keys — the complete list
+
+### Required for the pipeline (GitHub Actions secrets)
+
+| Secret name | Where to get it | Notes |
+| --- | --- | --- |
+| `GEMINI_API_KEY` | [Google AI Studio → API keys](https://aistudio.google.com/app/apikey) → *Create API key* | Free tier. Used with `google-genai` and model `gemini-2.5-flash`. |
+| `SUPABASE_URL` | Supabase Dashboard → your project → **Project Settings → Data API / API** → Project URL | Looks like `https://<project-ref>.supabase.co`. No trailing slash needed. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase Dashboard → **Project Settings → API keys** → `service_role` key (Reveal) | **Server-side only.** Bypasses RLS. Never put it in the Flutter app or commit it. |
+| `FIREBASE_SERVICE_ACCOUNT_JSON` | Firebase Console → **Project settings → Service accounts → Generate new private key** (downloads a JSON file) | Paste the **entire JSON file content** as one secret. The pipeline skips FCM gracefully if this secret is absent/empty. |
+
+### Optional pipeline settings (GitHub Actions **variables**, not secrets)
+
+Set these under *Settings → Secrets and variables → Actions → Variables* only if you want to override defaults:
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `GEMINI_MODEL` | `gemini-2.5-flash` | Gemini model id. |
+| `GEMINI_MAX_CALLS_PER_RUN` | `5` | Max Gemini requests per run. 48 runs × 5 = 240/day, inside the free-tier daily request limit (≈250). |
+| `GEMINI_REQUEST_DELAY_SECONDS` | `6.5` | Pause between Gemini requests, keeps usage under the free-tier requests-per-minute limit. |
+| `PIPELINE_MAX_CANDIDATES` | `40` | Max articles extracted/scanned per run. |
+| `DIRECT_RSS_FEEDS` | *(empty)* | Comma- or newline-separated direct RSS/Atom feed URLs, merged with `pipeline/direct_feeds.txt`. |
+
+Other optional environment variables (usable locally, not wired into the workflow): `GEMINI_DISABLE_THINKING`
+(default `true`, sets thinking budget 0), `LOG_LEVEL` (default `INFO`).
+
+> Never commit any key. If the repo is public (recommended — unlimited free Actions minutes), secrets
+> can only live in **GitHub → Settings → Secrets and variables → Actions**.
+
+### Keys needed later by the Flutter app (Phase 2/3 — not used by the pipeline)
+
+| Key | Where to get it | How the app will get it |
+| --- | --- | --- |
+| `SUPABASE_URL` | Same as above | `--dart-define=SUPABASE_URL=...` |
+| `SUPABASE_ANON_KEY` | Supabase → Project Settings → API keys → `anon` / `publishable` key | `--dart-define=SUPABASE_ANON_KEY=...` (safe to ship; RLS allows SELECT only) |
+| `google-services.json` | Firebase Console → Project settings → Your Android app → download | Placed at `app/android/app/google-services.json` (Phase 2/3) |
+| AdMob IDs | AdMob console (later) | Phase 2 uses Google's official **test** IDs; real IDs come from AdMob |
+
+---
+
+## 3. Step-by-step setup
+
+### Step 1 — Supabase (database)
+
+1. Create a free project at [supabase.com](https://supabase.com) (choose a region near India, e.g. Mumbai/Singapore).
+2. Open **SQL Editor → New query**, paste the whole of `docs/supabase_schema.sql`, and click **Run**.
+   It is safe to re-run.
+3. Confirm the `news_cards` table exists under **Table Editor**, and that RLS is enabled with a
+   `SELECT` policy for `anon`/`authenticated`.
+4. Copy the **Project URL** and the **`service_role`** key for the GitHub secrets below.
+   (The newer `sb_secret_…` secret key also works in place of the legacy `service_role` JWT.)
+
+### Step 2 — Google Gemini
+
+1. Go to [Google AI Studio → API keys](https://aistudio.google.com/app/apikey) and create a key in a
+   project with the free tier active. Copy it as `GEMINI_API_KEY`.
+2. The pipeline calls `gemini-2.5-flash` once per article with a forced JSON schema
+   (`is_tvk_political`, `is_duplicate`, `category`, `tamil_headline`, `tamil_summary`).
+3. Free-tier limits change over time. Defaults are tuned for ≈10 requests/minute and ≈250 requests/day.
+   If your project has a different quota, adjust `GEMINI_MAX_CALLS_PER_RUN` / `GEMINI_REQUEST_DELAY_SECONDS`.
+   On `429` the pipeline backs off and retries, then stops AI work for that run (already accepted cards
+   are still inserted and cleanup still runs).
+
+### Step 3 — Firebase Cloud Messaging (push notifications)
+
+1. Create a project in the [Firebase Console](https://console.firebase.google.com) (Google Analytics can be enabled — the app uses it in Phase 2).
+2. Add an **Android app** whose package name matches the Flutter app (decided in Phase 2, e.g. `com.tvknews.app`).
+3. Cloud Messaging works on the Spark (free) plan; no billing account is needed for topic messaging.
+4. Go to **Project settings → Service accounts → Generate new private key**, and download the JSON file.
+5. Store the **whole JSON** as the `FIREBASE_SERVICE_ACCOUNT_JSON` GitHub secret.
+   - It contains `private_key` with `\n` escapes; paste it exactly as it appears in the file.
+   - Tip: to paste it safely as one line, run
+     `python3 -c "import json,sys; print(json.dumps(json.load(open(sys.argv[1]))))" service-account.json | pbcopy`
+     and paste the result.
+   - The pipeline uses `firebase-admin` with FCM HTTP v1, so no legacy server key is needed.
+6. When new cards are inserted, one notification is sent to topic **`tvk_news`** with
+   `data: {"article_id": "<uuid>"}`. The app (Phase 2/3) subscribes to `tvk_news` on startup and
+   uses the Android notification channel id `tvk_news`.
+7. **Local testing without FCM:** simply leave `FIREBASE_SERVICE_ACCOUNT_JSON` unset — the pipeline logs
+   `FCM skipped` and continues. It sends notifications only when at least one new card was inserted,
+   and only for the newest inserted card.
+
+### Step 4 — GitHub repository & Actions
+
+1. Push this repository to GitHub. A **public** repo gets unlimited free Actions minutes; private repos
+   have a monthly minutes cap that a 30-minute cron (≈1–2 min per run) can approach.
+2. Add the **secrets** from Section 2 under *Settings → Secrets and variables → Actions → Secrets*:
+   `GEMINI_API_KEY`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `FIREBASE_SERVICE_ACCOUNT_JSON`.
+3. (Optional) Add any **variables** from Section 2 under the *Variables* tab.
+4. Open the **Actions** tab → **Fetch TVK News** → **Run workflow** (`workflow_dispatch`).
+5. Read the log. The last lines include a JSON summary such as:
+
+   ```text
+   Run summary: {"accepted": 4, "deleted_expired": 0, "fcm": "sent", "gemini_requests": 5, "inserted": 4, ...}
+   ```
+
+6. Check Supabase: `select count(*) from public.news_cards;` (or Table Editor) to confirm rows exist.
+
+Scheduled runs then fire at minute 0 and 30 of every hour (UTC). GitHub may delay scheduled runs at
+peak times, and disables schedules in repos with no activity for 60 days (re-enable from the Actions tab,
+or use `workflow_dispatch`). Only one run executes at a time (`concurrency`).
+
+---
+
+## 4. Run the pipeline locally
+
+```bash
+cd pipeline
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+
+export GEMINI_API_KEY="..."
+export SUPABASE_URL="https://<project-ref>.supabase.co"
+export SUPABASE_SERVICE_ROLE_KEY="..."
+# Optional: export FIREBASE_SERVICE_ACCOUNT_JSON="$(cat /path/to/service-account.json)"
+# Optional: export DIRECT_RSS_FEEDS="https://publisher.example/rss.xml"
+# Optional: export LOG_LEVEL=DEBUG
+
+python main.py
+```
+
+- Python 3.10+ recommended (CI uses 3.12). Exit codes: `0` success, `1` finished with errors
+  (details in the log; cleanup still ran), `2` missing/invalid configuration.
+- FCM is skipped cleanly when `FIREBASE_SERVICE_ACCOUNT_JSON` is unset.
+- To test with fewer calls: `GEMINI_MAX_CALLS_PER_RUN=2 PIPELINE_MAX_CANDIDATES=5 python main.py`.
+
+---
+
+## 5. What one pipeline run does
+
+1. **RSS fetch** — 4 quoted Google News queries (`"Tamilaga Vettri Kazhagam"`, `"TVK Vijay"`,
+   `"தமிழக வெற்றிக் கழகம்"`, `"தவெக"`, each limited to `when:7d`) × 2 editions (Tamil `hl=ta`, English
+   `hl=en-IN`) = 8 feeds, plus any direct feeds. Feed errors are logged and skipped.
+2. **Exact-URL dedupe** — URLs are canonicalised (tracking params such as `utm_*`, `oc`, `gclid`
+   removed), deduped within the run and against every `original_url` already in Supabase. Google News
+   links are decoded to the real publisher URL first (via Google's own batchexecute endpoint, the same
+   call the Google News page makes). Items older than 7 days are skipped.
+3. **Article extraction** — page HTML is fetched and clean text is extracted with `trafilatura`
+   (with a BeautifulSoup `<p>` fallback). `og:image` (then `twitter:image` / `link[rel=image_src]`) is
+   read from the same page only. Site logos, icons, SVG/ICO and known generic placeholders are rejected.
+   If no valid image exists, the row gets an optional authorised fallback from `fallback_images.json`,
+   otherwise `image_url = null`.
+4. **One Gemini call per article** — Gemini receives the article (title, source, time, URL, text ≤ 6,000
+   chars) plus the 50 most recent `tamil_headline` rows, and returns strict JSON. Newly accepted
+   headlines are added to that list immediately so two outlets covering the same event are not both
+   inserted in one run.
+5. **Insert** — only rows with `is_tvk_political == true` AND `is_duplicate == false` (and valid Tamil
+   headline + summary). Inserts use `on_conflict=original_url` with `ignore-duplicates`.
+6. **FCM** — if ≥ 1 row was inserted, one high-priority notification for the newest inserted card goes
+   to topic `tvk_news` with `data.article_id`.
+7. **Cleanup** — `DELETE` rows where `published_at < now() - 7 days` (runs even if earlier steps failed).
+
+---
+
+## 6. Configuration files
+
+### `pipeline/fallback_images.json`
+
+All entries are `null` by default: an article without a valid `og:image` simply has `image_url = null`,
+and the app hides the image area. If you own (or have a clear licence for) **generic** archive artwork —
+e.g. a Vijay portrait or TVK flag image hosted in this repo — add it like this:
+
+```json
+{
+  "default": null,
+  "category_images": {
+    "Vijay – Political Updates": {
+      "url": "https://raw.githubusercontent.com/<owner>/<repo>/main/pipeline/assets/fallback/vijay-archive.jpg",
+      "image_source": "TVK News file image – archive portrait"
+    }
+  }
+}
+```
+
+- Keys must be one of the 8 category strings below. Precedence: `category_images[category]` → `default` → `null`.
+- The URL must be a direct `http(s)` image URL (no SVG/ICO). Invalid entries are ignored (→ `null`).
+- **Never** put event-specific or unrelated news photos here. A breaking event must never display an old
+  event photo; when unsure, leave it `null`.
+
+### `pipeline/direct_feeds.txt`
+
+Optional: one direct RSS/Atom URL per line (`#` comments allowed). Merged with the `DIRECT_RSS_FEEDS`
+variable. Google News queries are always fetched automatically. Only add URLs you have verified work.
+
+---
+
+## 7. Category keys (database) ↔ Tamil labels (app, Phase 2)
+
+| `news_cards.category` (DB / pipeline) | App filter label |
+| --- | --- |
+| *(all)* | அனைத்தும் |
+| `Vijay – Political Updates` | விஜய் – அரசியல் |
+| `TVK Party News` | தவெக கட்சிச் செய்திகள் |
+| `TVK Office Bearers` | நிர்வாகிகள் |
+| `TVK Members` | தவெக உறுப்பினர்கள் |
+| `Party Events and Meetings` | மாநாடுகள் & கூட்டங்கள் |
+| `Political Reactions` | அரசியல் எதிர்வினைகள் |
+| `TVK Controversies` | சர்ச்சைகள் |
+| `Important Announcements` | முக்கிய அறிவிப்புகள் |
+
+The category strings contain an en dash (`–`, U+2013) in `Vijay – Political Updates`. They are enforced
+by a `CHECK` constraint in the schema and by the `CategoryName` enum in `pipeline/main.py`.
+
+---
+
+## 8. Verification checklist
+
+- [ ] `docs/supabase_schema.sql` ran without errors; `news_cards` has RLS enabled and only a public `SELECT` policy.
+- [ ] All four Actions secrets are saved (or at least the three required ones).
+- [ ] Manual **Fetch TVK News** run completes with `Run finished successfully.`
+- [ ] `select count(*) from public.news_cards;` returns rows; `tamil_headline` / `tamil_summary` are in Tamil.
+- [ ] Rows have `image_url` only when the publisher page exposed one (or a fallback was configured).
+- [ ] With FCM configured, the log shows `FCM sent to topic tvk_news (message id: ...)`.
+- [ ] Rows older than 7 days are removed on later runs.
+
+Useful SQL:
+
+```sql
+select count(*) from public.news_cards;
+select category, count(*) from public.news_cards group by 1 order by 2 desc;
+select tamil_headline, source_name, image_url is not null as has_image, published_at
+  from public.news_cards order by published_at desc limit 10;
+```
+
+---
+
+## 9. Troubleshooting
+
+| Symptom | Likely cause / fix |
+| --- | --- |
+| `Configuration error: Missing required environment variable(s)` (exit 2) | Add the missing GitHub secret(s), or export them locally. |
+| Gemini `429 RESOURCE_EXHAUSTED` | Free-tier rate/daily limit reached. The run stops AI work, keeps accepted cards, exits 1. Lower `GEMINI_MAX_CALLS_PER_RUN` / raise `GEMINI_REQUEST_DELAY_SECONDS`, or wait for quota reset. |
+| Gemini `401/UNAUTHENTICATED` or `403` | Invalid `GEMINI_API_KEY` or API not enabled for that key's project. |
+| Supabase `401` / `403` / `42501` | Wrong key, or schema/grants not applied. Use the `service_role` key and re-run the schema SQL. |
+| `inserted: 0` on the first run | All candidates were non-TVK, duplicates, or Gemini quota was hit — check the log counters in the summary line. |
+| `original_url` is still a `news.google.com` link | Google changed its decoding flow or the link could not be decoded; the card still opens in a browser and uses the RSS title/snippet as text. Title-only cards may be skipped if no usable text exists. |
+| FCM `failed` in the summary | Check that the whole service-account JSON was pasted, that the private key is intact, and that the Firebase project has Cloud Messaging enabled. Data was still inserted. |
+| Scheduled workflow did not run | GitHub delays cron during peak load; schedules pause after 60 days without repo activity. Use *Run workflow* to trigger manually. |
+| Scheduled run cancelled/queued | The `concurrency` group prevents overlapping runs; a new run waits for the current one. |
+
+---
+
+## 10. Coming in Phase 2 / 3 (Flutter app)
+
+Phase 2 will add the Flutter app in `/app` with `app/env.example`, `--dart-define` configuration
+(`SUPABASE_URL`, `SUPABASE_ANON_KEY`), Firebase (`google-services.json`, FCM topic `tvk_news`,
+`firebase_analytics`), `google_mobile_ads` test banner, cached feed, and the Tamil-only swipe UI.
+No extra pipeline secrets are needed for those steps beyond the keys listed in Section 2.

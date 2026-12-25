@@ -1,0 +1,14 @@
+# Direct RSS feeds (optional)
+#
+# One feed URL per line. Lines starting with "#" are ignored, and a "# ..."
+# comment may follow a URL. The pipeline also reads the DIRECT_RSS_FEEDS
+# environment variable (comma- or newline-separated URLs) and merges both lists.
+#
+# Google News queries are always fetched automatically (see main.py), so this
+# file is only for extra publisher feeds you want to poll directly.
+#
+# Only add a URL after confirming it is a real, working RSS/Atom feed. Examples
+# of the expected format (uncomment and verify before using):
+#
+# https://www.thehindu.com/news/national/tamil-nadu/feeder/default.rss
+# https://example-tamil-news-site.com/rss.xml
