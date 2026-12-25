@@ -10,7 +10,7 @@ What one run does
 3. Extract each new article's clean text and its own ``og:image`` (never an
    invented or unrelated image). Optional generic fallback images come from
    ``fallback_images.json`` only when no valid ``og:image`` exists.
-4. Make ONE Gemini call per article (``gemini-2.5-flash``, forced JSON schema)
+4. Make ONE Gemini call per article (``gemini-3.5-flash-lite``, forced JSON schema)
    that classifies the article and writes the Tamil headline + summary. The 50
    most recent Tamil headlines from Supabase are supplied for semantic
    duplicate detection.
@@ -30,11 +30,13 @@ Required:
 Optional:
   FIREBASE_SERVICE_ACCOUNT_JSON  Firebase service-account JSON (single line).
                                  When empty, FCM is skipped.
-  GEMINI_MODEL                   Default: gemini-2.5-flash
-  GEMINI_MAX_CALLS_PER_RUN       Default: 5   (max Gemini requests per run; 48 runs x 5 = 240/day,
-                                 inside the gemini-2.5-flash free-tier daily request limit)
+  GEMINI_MODEL                   Default: gemini-3.5-flash-lite. If a model is retired
+                                 (404), the run switches to Google's suggested replacement.
+  GEMINI_MAX_CALLS_PER_RUN       Default: 5   (max Gemini requests per run; keeps a
+                                 48-runs/day schedule comfortably inside the free tier)
   GEMINI_REQUEST_DELAY_SECONDS   Default: 6.5 (pause between requests, free-tier RPM friendly)
-  GEMINI_DISABLE_THINKING        Default: true (thinking budget 0 for faster/cheaper calls)
+  GEMINI_DISABLE_THINKING        Default: true (Gemini 2.x: thinking budget 0. Gemini 3.x
+                                 Flash-Lite already defaults to minimal thinking.)
   PIPELINE_MAX_CANDIDATES        Default: 40  (max articles extracted/scanned per run)
   DIRECT_RSS_FEEDS               Comma- or newline-separated direct RSS URLs
                                  (merged with pipeline/direct_feeds.txt)
@@ -118,10 +120,22 @@ GOOGLE_NEWS_EDITIONS: tuple[tuple[str, str], ...] = (
 )
 
 # --- Gemini ----------------------------------------------------------------------
-DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
-# 48 scheduled runs/day x 5 requests = 240 requests/day, which stays inside the
-# gemini-2.5-flash free-tier daily quota (250 requests/day). Raise this only if
-# your Google AI Studio project has a higher limit.
+# gemini-2.5-flash is retired for new API keys; Google's documented replacement is
+# gemini-3.5-flash-lite (stable, free tier, structured outputs, minimal thinking by
+# default). The pipeline no longer labels its default "2.5-flash".
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
+# If the configured model answers 404 NOT_FOUND (retired/renamed), the pipeline
+# switches to the replacement named in Google's error message, or otherwise to the
+# first usable model below, and keeps the rest of the run on that model.
+GEMINI_FALLBACK_MODELS: tuple[str, ...] = (
+    "gemini-3.5-flash-lite",
+    "gemini-3.1-flash-lite",
+    "gemini-3.6-flash",
+    "gemini-3.8-flash",
+)
+# 48 scheduled runs/day x 5 requests = 240 requests/day. Free-tier rate limits live
+# in the AI Studio dashboard and vary by model/project; raise this only if your
+# quota allows it.
 DEFAULT_MAX_GEMINI_CALLS_PER_RUN = 5
 GEMINI_MAX_ATTEMPTS = 3
 RECENT_HEADLINES_LIMIT = 50
@@ -1059,31 +1073,70 @@ def _is_retryable(exc: BaseException) -> bool:
     return any(token in name for token in ("timeout", "connecterror", "readerror", "remoteprotocol", "networkerror"))
 
 
+def _supports_legacy_generation_options(model: str) -> bool:
+    """Gemini 1.x/2.x accept `temperature` and `thinking_budget`; Gemini 3.x deprecates both."""
+    return model.startswith(("gemini-1.", "gemini-2."))
+
+
+# Non-text model families that must never be chosen as a chat fallback.
+_NON_TEXT_MODEL_TOKENS = (
+    "embedding",
+    "image",
+    "tts",
+    "audio",
+    "live",
+    "transcribe",
+    "robotics",
+    "computer-use",
+    "nano-banana",
+    "veo",
+    "imagen",
+    "lyria",
+    "genie",
+    "omni",
+)
+
+
 class GeminiClassifier:
     """Thin wrapper around google-genai for one forced-JSON classification call per article."""
 
     def __init__(self, api_key: str, model: str, delay_seconds: float, *, disable_thinking: Optional[bool] = None) -> None:
         self._client = genai.Client(api_key=api_key)
-        self._model = model
+        self._model = (model or DEFAULT_GEMINI_MODEL).strip()
+        if self._model.startswith("models/"):
+            self._model = self._model[len("models/") :]
         self._delay_seconds = max(0.0, delay_seconds)
         self.requests_made = 0
         self._last_request_finished: Optional[float] = None
+        self._retired_models: set[str] = set()
         if disable_thinking is None:
             disable_thinking = _env_truthy("GEMINI_DISABLE_THINKING", True)
-        # Gemini 2.5 Flash supports thinking_budget=0; if the SDK/model rejects
-        # it, _generate() automatically falls back to the default config.
-        self._thinking_off = bool(disable_thinking) and hasattr(genai_types, "ThinkingConfig")
+        # Gemini 2.x accepts thinking_budget=0. Gemini 3.x replaced it with
+        # thinking_level (3.5 Flash-Lite already defaults to "minimal"), so it is
+        # only sent to 2.x models; a 400 INVALID_ARGUMENT still falls back safely.
+        self._disable_thinking = bool(disable_thinking) and hasattr(genai_types, "ThinkingConfig")
+        self._thinking_off = self._thinking_off_for(self._model)
+
+    @property
+    def model(self) -> str:
+        """Model currently in use (may change after a 404 model-retired fallback)."""
+        return self._model
+
+    def _thinking_off_for(self, model: str) -> bool:
+        return self._disable_thinking and _supports_legacy_generation_options(model)
 
     # -- internals ---------------------------------------------------------------
 
-    def _config(self, thinking_off: bool) -> Any:
+    def _config(self, model: str, thinking_off: bool) -> Any:
         kwargs: dict[str, Any] = {
             "system_instruction": SYSTEM_INSTRUCTION,
             "response_mime_type": "application/json",
             "response_schema": NewsClassification,
-            "temperature": 0.2,
-            "max_output_tokens": 4096,
+            # Gemini 3.x can spend output tokens on thinking before the JSON answer.
+            "max_output_tokens": 8192,
         }
+        if _supports_legacy_generation_options(model):
+            kwargs["temperature"] = 0.2
         if thinking_off:
             kwargs["thinking_config"] = genai_types.ThinkingConfig(thinking_budget=0)
         return genai_types.GenerateContentConfig(**kwargs)
@@ -1095,28 +1148,61 @@ class GeminiClassifier:
         if remaining > 0:
             time.sleep(remaining)
 
-    def _generate(self, prompt: str) -> Any:
-        """Make one generate_content request, pacing requests to respect free-tier RPM."""
+    def _request(self, prompt: str) -> Any:
+        """One generate_content call with the current model, paced for the free tier."""
         self._wait_for_slot()
         self.requests_made += 1
         try:
             return self._client.models.generate_content(
-                model=self._model, contents=prompt, config=self._config(self._thinking_off)
+                model=self._model, contents=prompt, config=self._config(self._model, self._thinking_off)
             )
-        except Exception as exc:
-            # Some models (or older API versions) reject thinking_budget=0 with a
-            # 400 INVALID_ARGUMENT. Retry once with the default thinking config.
-            if self._thinking_off and _status_code(exc) == 400:
-                logger.warning("Gemini rejected thinking-off config (%s); retrying with defaults.", short_error(exc))
-                self._thinking_off = False
-                self._wait_for_slot()
-                self.requests_made += 1
-                return self._client.models.generate_content(
-                    model=self._model, contents=prompt, config=self._config(False)
-                )
-            raise
         finally:
             self._last_request_finished = time.monotonic()
+
+    def _fallback_model(self, exc: BaseException) -> Optional[str]:
+        """Pick a live model after a 404: Google's suggested replacement first."""
+        self._retired_models.add(self._model)
+        message = str(exc)
+        # Example: "Please update your code to use models/gemini-3.5-flash-lite ..."
+        preferred = re.findall(r"\b(?:use|try)\s+[`'\"]?models/([A-Za-z0-9][A-Za-z0-9._-]*)", message, re.IGNORECASE)
+        mentioned = re.findall(r"models/([A-Za-z0-9][A-Za-z0-9._-]*)", message)
+        candidates = preferred + [name for name in mentioned if name not in preferred] + list(GEMINI_FALLBACK_MODELS)
+        for name in candidates:
+            name = name.strip("`'\".,;:")
+            if name in self._retired_models or not name.startswith("gemini-"):
+                continue
+            if any(token in name.lower() for token in _NON_TEXT_MODEL_TOKENS):
+                continue
+            return name
+        return None
+
+    def _generate(self, prompt: str) -> Any:
+        """Make one logical generate_content request (pacing + thinking/model fallbacks)."""
+        while True:
+            try:
+                return self._request(prompt)
+            except Exception as exc:
+                status = _status_code(exc)
+                # Gemini 2.x may reject thinking_budget=0 with 400 INVALID_ARGUMENT.
+                if self._thinking_off and status == 400:
+                    logger.warning("Gemini rejected thinking-off config (%s); retrying with defaults.", short_error(exc))
+                    self._thinking_off = False
+                    continue
+                # A retired/renamed model answers 404 NOT_FOUND. Move to Google's
+                # suggested replacement instead of failing every remaining article.
+                if status == 404:
+                    replacement = self._fallback_model(exc)
+                    if replacement:
+                        logger.warning(
+                            "Gemini model %s is unavailable (%s); switching to %s for this run.",
+                            self._model,
+                            short_error(exc),
+                            replacement,
+                        )
+                        self._model = replacement
+                        self._thinking_off = self._thinking_off_for(replacement)
+                        continue
+                raise
 
     @staticmethod
     def _parse(response: Any) -> NewsClassification:
@@ -1432,6 +1518,7 @@ def run_pipeline(config: Config, session: requests.Session) -> tuple[dict[str, A
         "skipped_existing": 0,
         "skipped_no_text": 0,
         "scanned": 0,
+        "gemini_model": config.gemini_model,
         "gemini_requests": 0,
         "gemini_errors": 0,
         "rejected_not_tvk": 0,
@@ -1614,6 +1701,7 @@ def run_pipeline(config: Config, session: requests.Session) -> tuple[dict[str, A
 
     finally:
         # --- Step 7: 7-day cleanup (always attempted, even after earlier errors) ---
+        stats["gemini_model"] = classifier.model
         stats["gemini_requests"] = classifier.requests_made
         try:
             cutoff = run_time - timedelta(days=MAX_ARTICLE_AGE_DAYS)

@@ -32,7 +32,7 @@ keys are listed at the end.
 
 | Secret name | Where to get it | Notes |
 | --- | --- | --- |
-| `GEMINI_API_KEY` | [Google AI Studio → API keys](https://aistudio.google.com/app/apikey) → *Create API key* | Free tier. Used with `google-genai` and model `gemini-2.5-flash`. |
+| `GEMINI_API_KEY` | [Google AI Studio → API keys](https://aistudio.google.com/app/apikey) → *Create API key* | Free tier. Used with `google-genai` and model `gemini-3.5-flash-lite`. |
 | `SUPABASE_URL` | Supabase Dashboard → your project → **Project Settings → Data API / API** → Project URL | Looks like `https://<project-ref>.supabase.co`. No trailing slash needed. |
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase Dashboard → **Project Settings → API keys** → `service_role` key (Reveal) | **Server-side only.** Bypasses RLS. Never put it in the Flutter app or commit it. |
 | `FIREBASE_SERVICE_ACCOUNT_JSON` | Firebase Console → **Project settings → Service accounts → Generate new private key** (downloads a JSON file) | Paste the **entire JSON file content** as one secret. The pipeline skips FCM gracefully if this secret is absent/empty. |
@@ -43,8 +43,8 @@ Set these under *Settings → Secrets and variables → Actions → Variables* o
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `GEMINI_MODEL` | `gemini-2.5-flash` | Gemini model id. |
-| `GEMINI_MAX_CALLS_PER_RUN` | `5` | Max Gemini requests per run. 48 runs × 5 = 240/day, inside the free-tier daily request limit (≈250). |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Gemini model id. Leave unset unless you need to pin another model; if the model is retired (404), the run switches automatically to the replacement Google names in the error, or to the built-in fallback list. |
+| `GEMINI_MAX_CALLS_PER_RUN` | `5` | Max Gemini requests per run. 48 runs × 5 = 240/day. Check your project's real limits in [AI Studio → Rate limits](https://aistudio.google.com/rate-limit). |
 | `GEMINI_REQUEST_DELAY_SECONDS` | `6.5` | Pause between Gemini requests, keeps usage under the free-tier requests-per-minute limit. |
 | `PIPELINE_MAX_CANDIDATES` | `40` | Max articles extracted/scanned per run. |
 | `DIRECT_RSS_FEEDS` | *(empty)* | Comma- or newline-separated direct RSS/Atom feed URLs, merged with `pipeline/direct_feeds.txt`. |
@@ -82,10 +82,18 @@ Other optional environment variables (usable locally, not wired into the workflo
 
 1. Go to [Google AI Studio → API keys](https://aistudio.google.com/app/apikey) and create a key in a
    project with the free tier active. Copy it as `GEMINI_API_KEY`.
-2. The pipeline calls `gemini-2.5-flash` once per article with a forced JSON schema
+2. The pipeline calls `gemini-3.5-flash-lite` once per article with a forced JSON schema
    (`is_tvk_political`, `is_duplicate`, `category`, `tamil_headline`, `tamil_summary`).
-3. Free-tier limits change over time. Defaults are tuned for ≈10 requests/minute and ≈250 requests/day.
-   If your project has a different quota, adjust `GEMINI_MAX_CALLS_PER_RUN` / `GEMINI_REQUEST_DELAY_SECONDS`.
+   This is Google's documented replacement for `gemini-2.5-flash`, which was shut down for new API
+   keys on 2026-12-01 (calling it returns `404 NOT_FOUND`). Do **not** set `GEMINI_MODEL` to
+   `gemini-2.5-flash`.
+3. If the chosen model is ever retired, the run automatically switches to the replacement model
+   Google names in the 404 error (or the next one in the built-in fallback list) and continues; the
+   `Run summary` shows the actual `gemini_model` used. Gemini 3.x models do not receive the deprecated
+   `temperature`/`thinking_budget` fields; `gemini-3.5-flash-lite` already uses minimal thinking.
+4. Free-tier limits change over time and are shown in [AI Studio → Rate limits](https://aistudio.google.com/rate-limit).
+   The defaults (5 calls/run = 240/day, 6.5 s spacing) are sized for the free tier. If your project has
+   a different quota, adjust `GEMINI_MAX_CALLS_PER_RUN` / `GEMINI_REQUEST_DELAY_SECONDS`.
    On `429` the pipeline backs off and retries, then stops AI work for that run (already accepted cards
    are still inserted and cleanup still runs).
 
@@ -168,7 +176,7 @@ python main.py
    read from the same page only. Site logos, icons, SVG/ICO and known generic placeholders are rejected.
    If no valid image exists, the row gets an optional authorised fallback from `fallback_images.json`,
    otherwise `image_url = null`.
-4. **One Gemini call per article** — Gemini receives the article (title, source, time, URL, text ≤ 6,000
+4. **One Gemini call per article** — `gemini-3.5-flash-lite` receives the article (title, source, time, URL, text ≤ 6,000
    chars) plus the 50 most recent `tamil_headline` rows, and returns strict JSON. Newly accepted
    headlines are added to that list immediately so two outlets covering the same event are not both
    inserted in one run.
@@ -258,6 +266,8 @@ select tamil_headline, source_name, image_url is not null as has_image, publishe
 | --- | --- |
 | `Configuration error: Missing required environment variable(s)` (exit 2) | Add the missing GitHub secret(s), or export them locally. |
 | Gemini `429 RESOURCE_EXHAUSTED` | Free-tier rate/daily limit reached. The run stops AI work, keeps accepted cards, exits 1. Lower `GEMINI_MAX_CALLS_PER_RUN` / raise `GEMINI_REQUEST_DELAY_SECONDS`, or wait for quota reset. |
+| Gemini `404 NOT_FOUND` / "model ... is no longer available" | The configured model was retired (this happened to `gemini-2.5-flash`). Current code switches automatically to Google's suggested replacement; if you pinned an old model in the `GEMINI_MODEL` variable, delete that variable or set it to `gemini-3.5-flash-lite`. |
+| Gemini `400 INVALID_ARGUMENT` mentioning `temperature` or `thinking` | Should not occur with the default model (these legacy fields are only sent to Gemini 2.x). If you pinned a Gemini 3.x model and see this, update the code or set `GEMINI_MODEL=gemini-3.5-flash-lite`. |
 | Gemini `401/UNAUTHENTICATED` or `403` | Invalid `GEMINI_API_KEY` or API not enabled for that key's project. |
 | Supabase `401` / `403` / `42501` | Wrong key, or schema/grants not applied. Use the `service_role` key and re-run the schema SQL. |
 | `inserted: 0` on the first run | All candidates were non-TVK, duplicates, or Gemini quota was hit — check the log counters in the summary line. |
