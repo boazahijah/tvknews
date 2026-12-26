@@ -7,6 +7,7 @@ import 'package:tvk_news/models/news_category.dart';
 import 'package:tvk_news/screens/card_detail_screen.dart';
 import 'package:tvk_news/screens/home_screen.dart';
 import 'package:tvk_news/services/news_repository.dart';
+import 'package:tvk_news/services/review_service.dart';
 import 'package:tvk_news/services/supabase_service.dart';
 import 'package:tvk_news/services/tutorial_store.dart';
 import 'package:tvk_news/theme/app_theme.dart';
@@ -57,6 +58,54 @@ void main() {
     expect(await TutorialStore.hasSeenSwipeTutorial(), isFalse);
     await TutorialStore.markSwipeTutorialSeen();
     expect(await TutorialStore.hasSeenSwipeTutorial(), isTrue);
+  });
+
+  group('ReviewService', () {
+    test('eligibility needs 3 different days, 8 stories and respects the 90-day cooldown', () {
+      final now = DateTime(2026, 12, 26);
+      expect(ReviewService.isEligible(daysUsed: 2, cardsRead: 20, now: now), isFalse);
+      expect(ReviewService.isEligible(daysUsed: 3, cardsRead: 7, now: now), isFalse);
+      expect(ReviewService.isEligible(daysUsed: 3, cardsRead: 8, now: now), isTrue);
+      expect(
+        ReviewService.isEligible(
+          daysUsed: 3,
+          cardsRead: 8,
+          lastAsked: now.subtract(const Duration(days: 89)),
+          now: now,
+        ),
+        isFalse,
+      );
+      expect(
+        ReviewService.isEligible(
+          daysUsed: 3,
+          cardsRead: 8,
+          lastAsked: now.subtract(const Duration(days: 90)),
+          now: now,
+        ),
+        isTrue,
+      );
+    });
+
+    test('recordSession counts distinct days and recordCardRead increments the counter', () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      await ReviewService.recordSession(now: DateTime(2026, 12, 24, 8));
+      await ReviewService.recordSession(now: DateTime(2026, 12, 24, 22)); // same day
+      await ReviewService.recordSession(now: DateTime(2026, 12, 25));
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getStringList(ReviewService.daysUsedKey), ['2026-12-24', '2026-12-25']);
+
+      await ReviewService.recordCardRead();
+      await ReviewService.recordCardRead();
+      await ReviewService.recordCardRead();
+      expect(prefs.getInt(ReviewService.cardsReadKey), 3);
+    });
+
+    test('maybeAskForReview stays silent while the reader is not eligible', () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      expect(await ReviewService.maybeAskForReview(), isFalse);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getInt(ReviewService.lastAskedKey), isNull);
+    });
   });
 
   test('AppTheme is built on the TVK flag colours (red and yellow with warm neutrals)', () {

@@ -8,6 +8,7 @@ import '../models/news_category.dart';
 import '../services/analytics_service.dart';
 import '../services/news_repository.dart';
 import '../services/notification_service.dart';
+import '../services/review_service.dart';
 import '../services/supabase_service.dart';
 import '../services/tutorial_store.dart';
 import '../theme/app_theme.dart';
@@ -52,6 +53,7 @@ class _HomeScreenState extends State<HomeScreen> {
   int _loadToken = 0;
   int _currentPage = 0;
   String? _lastLoggedCardId;
+  bool _reviewRequestedThisSession = false;
 
   @override
   void initState() {
@@ -173,6 +175,16 @@ class _HomeScreenState extends State<HomeScreen> {
     if (_lastLoggedCardId == card.id) return;
     _lastLoggedCardId = card.id;
     AnalyticsService.logCardViewed(card);
+    unawaited(ReviewService.recordCardRead());
+    unawaited(_maybeAskForReview());
+  }
+
+  // -- in-app review -------------------------------------------------------------
+
+  Future<void> _maybeAskForReview() async {
+    if (_reviewRequestedThisSession || _showTutorial) return;
+    final asked = await ReviewService.maybeAskForReview();
+    if (asked) _reviewRequestedThisSession = true;
   }
 
   // -- first-run tutorial --------------------------------------------------------

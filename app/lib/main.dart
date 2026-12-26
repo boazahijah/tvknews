@@ -6,6 +6,7 @@ import 'screens/home_screen.dart';
 import 'services/ads_service.dart';
 import 'services/analytics_service.dart';
 import 'services/notification_service.dart';
+import 'services/review_service.dart';
 import 'services/supabase_service.dart';
 import 'theme/app_theme.dart';
 
@@ -28,6 +29,9 @@ Future<void> main() async {
 
   // AdMob with Google's official test IDs (see AppConfig).
   await AdsService.initialize();
+
+  // Counts today as a day the app was used (for the in-app review prompt).
+  await ReviewService.recordSession();
 
   runApp(const TvkNewsApp());
 }

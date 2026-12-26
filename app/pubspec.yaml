@@ -13,6 +13,7 @@ dependencies:
   flutter:
     sdk: flutter
   google_mobile_ads: ^9.3.0
+  in_app_review: ^2.0.12
   shared_preferences: ^2.5.5
   supabase_flutter: ^2.18.6
 

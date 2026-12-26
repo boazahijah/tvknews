@@ -27,6 +27,7 @@ Everything here uses free tiers and Google's **test** AdMob IDs.
 | `lib/services/notification_service.dart` | FCM permission, topic subscription, foreground + tap streams. |
 | `lib/services/tutorial_store.dart` | Remembers the one-time swipe tutorial (`tvk_news_swipe_tutorial_seen_v1`). |
 | `lib/services/analytics_service.dart` | `card_viewed` and `article_opened` events (no-op without Firebase). |
+| `lib/services/review_service.dart` | Play In-App Review prompt after 3 days + 8 stories read (90-day cooldown, no custom pre-prompt). |
 | `lib/services/ads_service.dart` | Initialises the Mobile Ads SDK. |
 | `lib/theme/app_theme.dart` | TVK flag palette (red `#C1121F`, yellow `#FFC72C`), warm neutrals, red/gold category accents, Material 3 theme, `NotoSansTamil` font. |
 | `lib/screens/home_screen.dart` | Light app bar with the TVK flag badge and title/tagline centred + flag ribbon, category chips, horizontal `PageView` feed, tutorial overlay, states, deep links. |
@@ -124,6 +125,15 @@ Output: `app/build/app/outputs/flutter-apk/app-release.apk`.
    cards, a Tamil empty state is shown.
 8. **About** — the ⓘ icon opens the Tamil disclaimer and explains how stories
    and AI summaries are produced.
+9. **In-app review** — once the app has been opened on 3 different days and 8
+   stories have been read, the app asks Google Play (In-App Review API) to show
+   its native bottom card with 1–5 stars + optional comment, so the rating is
+   saved without leaving the app. It is never triggered from a button and never
+   asks pre-prompt questions (Play guideline); locally limited to once every
+   90 days. Google Play only shows the card when the app was installed from the
+   Play Store (internal testing track or production) — on a sideloaded APK the
+   request completes silently. No Play listing/package registration = no card
+   yet; this activates automatically once the app is published to a Play track.
 
 ### Analytics events (Firebase Analytics, when configured)
 
