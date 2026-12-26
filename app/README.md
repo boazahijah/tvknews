@@ -16,7 +16,10 @@ Everything here uses free tiers and Google's **test** AdMob IDs.
 
 | Path | Purpose |
 | --- | --- |
-| `lib/main.dart` | Startup: Supabase, optional Firebase, AdMob, then `HomeScreen`. |
+| `lib/main.dart` | Locks portrait and immediately draws the animated splash via `StartupGate`. |
+| `lib/screens/splash_screen.dart` | Animated TVK splash (medallion, golden rays, halo rings, title, tagline, flag ribbon) matching the native splash's first frame. |
+| `lib/screens/startup_gate.dart` | Runs bootstrap behind the splash, mounts `HomeScreen` underneath once ready, then zoom-fades the splash away. |
+| `lib/services/app_bootstrap.dart` | Startup work behind the splash: Supabase, optional Firebase, AdMob, review session counter. |
 | `lib/config/app_config.dart` | `--dart-define` values, FCM topic `tvk_news`, cache/fetch limits (20), AdMob test IDs. |
 | `lib/config/tamil_texts.dart` | App name/tagline and the Tamil independence disclaimer. |
 | `lib/models/news_category.dart` | Exact DB category strings and the 9 Tamil filter labels. |
@@ -36,7 +39,10 @@ Everything here uses free tiers and Google's **test** AdMob IDs.
 | `lib/utils/tamil_time.dart` | Tamil relative time ("3 மணி நேரத்திற்கு முன்") and IST dates. |
 | `assets/fonts/NotoSansTamil-*.ttf` | Noto Sans Tamil 400/500/600/700 + `OFL.txt` licence. |
 | `assets/images/tvk_flag.png` | Official TVK flag artwork (CC0, Wikimedia Commons `File:Tamilaga Vettri Kazhagam (TVK) Flag.png`) used for the title badge and About sheet. |
-| `test/` | Unit + widget tests (feed/cache fallback, date/time, labels, cards, disclaimer). |
+| `assets/images/app_icon*.png` | App icon built from the supplied Vijay + TVK flag artwork: full square icon, red gradient background and transparent adaptive foreground (plus `play_store_icon_512.png` for the Play listing later). |
+| `assets/images/splash_*.png` | Native splash images and the tight medallion used by the animated in-app splash. |
+| `design/icon_source.webp` | Original artwork the app icon and splash medallion were composed from. |
+| `test/` | Unit + widget tests (feed/cache fallback, date/time, labels, cards, disclaimer, splash/startup gate, review). |
 | `env.example` | Template for `SUPABASE_URL` / `SUPABASE_ANON_KEY`. |
 
 ### Tamil UI labels
@@ -136,6 +142,40 @@ Output: `app/build/app/outputs/flutter-apk/app-release.apk`.
    Play Store (internal testing track or production) — on a sideloaded APK the
    request completes silently. No Play listing/package registration = no card
    yet; this activates automatically once the app is published to a Play track.
+10. **App icon & animated splash** — the launcher icon is a circular medallion
+    (Vijay + TVK flag with a golden ring) on a red gradient, with an Android
+    adaptive icon (background + foreground layers, safe-zone compliant). On
+    launch, Android shows the native splash (same red `#B0111E` and the same
+    175dp medallion centred on screen, including Android 12+'s system splash).
+    The Flutter `SplashScreen` takes over on that exact first frame, then:
+    golden rays and a warm glow fade in, the medallion pops and glides up while
+    two golden rings ripple out, `TVK News` (yellow + white) rises in, followed
+    by `தவெக செய்திகள்` and the red–yellow–red flag ribbon. The finite ~2.4s
+    animation runs while `AppBootstrap` initialises Supabase/Firebase/AdMob
+    behind it; the feed mounts underneath, then the splash zoom-fades away
+    (420 ms). With Android's "Remove animations" setting the splash jumps
+    straight to its final frame.
+
+### App icon & splash regeneration
+
+Both are generated from `assets/images/` with dev-only tools (already run; the
+generated Android resources are committed, so a normal build needs nothing):
+
+```bash
+cd app
+dart run flutter_launcher_icons          # mipmap-*/ic_launcher.png + mipmap-anydpi-v26 adaptive icon
+dart run flutter_native_splash:create    # launch backgrounds + Android 12+ splash styles/resources
+```
+
+- Icon config (`flutter_launcher_icons`) and splash config (`flutter_native_splash`)
+  live at the bottom of `pubspec.yaml`. Native splash colour `#B0111E` must stay
+  in sync with `SplashScreen.background` so the hand-off is seamless.
+- The medallion is sized so the marked circle is 175dp in all three places:
+  Android 12+ native splash (700/1152 of 288dp), pre-12 native splash
+  (700/768 of 192dp) and the Flutter splash (700/720 of 180dp).
+- Source artwork for the medallion: the supplied `tvkappicon` image
+  (`design/icon_source.webp`). The icon reaches the phone after reinstall;
+  uninstall/relaunch the launcher or restart the phone if the old icon is cached.
 
 ### Analytics events (Firebase Analytics, when configured)
 
@@ -208,3 +248,8 @@ flutter test
 - `POST_NOTIFICATIONS` — Android 13+ notification permission prompt.
 - Package: `com.tvknews.tvk_news`; min SDK 24; portrait orientation.
 - Notification channel: `tvk_news` ("TVK News", high importance, vibration).
+- Launcher icon: adaptive icon (`mipmap-anydpi-v26/ic_launcher.xml`) with the
+  red gradient background and medallion foreground; legacy PNG icons for older
+  launchers. Native splash resources live in `res/drawable-*/` and
+  `res/values-v31/styles.xml` (`android:windowSplashScreenBackground` /
+  `AnimatedIcon`).

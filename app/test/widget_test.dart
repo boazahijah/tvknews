@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -6,6 +8,8 @@ import 'package:tvk_news/models/news_card.dart';
 import 'package:tvk_news/models/news_category.dart';
 import 'package:tvk_news/screens/card_detail_screen.dart';
 import 'package:tvk_news/screens/home_screen.dart';
+import 'package:tvk_news/screens/splash_screen.dart';
+import 'package:tvk_news/screens/startup_gate.dart';
 import 'package:tvk_news/services/news_repository.dart';
 import 'package:tvk_news/services/review_service.dart';
 import 'package:tvk_news/services/supabase_service.dart';
@@ -371,6 +375,129 @@ void main() {
       expect(swipedNext, 2);
 
       await tester.pumpWidget(const SizedBox());
+    });
+  });
+
+  group('Splash screen + startup gate', () {
+    testWidgets('SplashScreen starts on the native colour, lifts the medallion and finishes once', (tester) async {
+      setPhoneSurface(tester);
+      var finished = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: SplashScreen(
+            duration: const Duration(milliseconds: 600),
+            onFinished: () => finished++,
+          ),
+        ),
+      );
+      await tester.pump();
+
+      final material = tester.widget<Material>(
+        find.descendant(of: find.byType(SplashScreen), matching: find.byType(Material)).first,
+      );
+      expect(material.color, SplashScreen.background);
+      expect(find.text('TVK News'), findsOneWidget);
+      expect(find.text(TamilTexts.appTagline), findsOneWidget);
+      final medallion = find.byWidgetPredicate(
+        (w) => w is Image && w.image is AssetImage && (w.image as AssetImage).assetName == 'assets/images/splash_medallion.png',
+      );
+      expect(medallion, findsOneWidget);
+
+      // At t=0 the medallion sits exactly at the centre, like the native splash.
+      expect(tester.getCenter(medallion).dx, closeTo(210, 0.5));
+      expect(tester.getCenter(medallion).dy, closeTo(450, 0.5));
+
+      // Halfway through, it has popped upward to make room for the title.
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(tester.getCenter(medallion).dy, closeTo(450 - 64, 0.6));
+      expect(finished, 0);
+
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(finished, 1);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(finished, 1); // callback fires exactly once
+
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('StartupGate waits for both splash animation and bootstrap, then fades to HomeScreen', (tester) async {
+      setPhoneSurface(tester);
+      final boot = Completer<void>();
+      var bootstrapCalls = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: StartupGate(
+            bootstrap: () {
+              bootstrapCalls++;
+              return boot.future;
+            },
+            splashDuration: const Duration(milliseconds: 500),
+            fadeDuration: const Duration(milliseconds: 100),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(bootstrapCalls, 1);
+      expect(find.byType(SplashScreen), findsOneWidget);
+      expect(find.byType(HomeScreen), findsNothing);
+
+      // The animation completes while bootstrap is still running: splash stays.
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(find.byType(SplashScreen), findsOneWidget);
+      expect(find.byType(HomeScreen), findsNothing);
+
+      // Bootstrap completes: HomeScreen mounts behind the splash, then fades in.
+      boot.complete();
+      await tester.pump(); // let the bootstrap future's continuation run
+      await tester.pump(); // rebuild with HomeScreen + fade started
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(find.byType(SplashScreen), findsOneWidget);
+      await tester.pumpAndSettle();
+      expect(find.byType(SplashScreen), findsNothing);
+      expect(find.byType(HomeScreen), findsOneWidget);
+    });
+
+    testWidgets('StartupGate honours the system reduce-motion setting', (tester) async {
+      setPhoneSurface(tester);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: Builder(
+            builder: (context) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(disableAnimations: true),
+              child: StartupGate(
+                bootstrap: () async {},
+                splashDuration: const Duration(seconds: 5),
+                fadeDuration: const Duration(milliseconds: 40),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.byType(SplashScreen), findsNothing);
+      expect(find.byType(HomeScreen), findsOneWidget);
+    });
+
+    testWidgets('StartupGate still reveals HomeScreen if bootstrap throws', (tester) async {
+      setPhoneSurface(tester);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: StartupGate(
+            bootstrap: () async => throw StateError('boom'),
+            splashDuration: const Duration(milliseconds: 100),
+            fadeDuration: const Duration(milliseconds: 50),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pumpAndSettle();
+      expect(find.byType(SplashScreen), findsNothing);
+      expect(find.byType(HomeScreen), findsOneWidget);
     });
   });
 

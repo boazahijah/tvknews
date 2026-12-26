@@ -322,6 +322,13 @@ What it includes:
   red `#C1121F` and golden-yellow `#FFC72C` accents, warm cream background, and category
   pills in a red/maroon/gold family. Colour constants live in `app/lib/theme/app_theme.dart`.
   The header is intentionally light so red-backed news photos do not blend into it.
+- App icon and animated splash built from the supplied Vijay + TVK flag artwork
+  (`app/design/icon_source.webp`): adaptive launcher icon (red gradient background + circular
+  medallion foreground, `flutter_launcher_icons`) and a native splash in `#B0111E`
+  (`flutter_native_splash`, including Android 12+ system splash) that hands over seamlessly
+  to the animated Flutter splash (golden rays, halo rings, medallion pop-and-glide, `TVK News`
+  title, `தவெக செய்திகள்` tagline, flag ribbon) while services initialise behind it.
+  A 512px `play_store_icon_512.png` is ready for the Phase 3 store listing.
 - Noto Sans Tamil font (OFL) bundled in `app/assets/fonts/`.
 
 No extra pipeline secrets are needed for the app. Firebase is optional and can be added later:
@@ -332,6 +339,7 @@ FCM/Analytics automatically once `google-services.json` is present.
 
 - [ ] `cd app && flutter analyze` → no issues.
 - [ ] `cd app && flutter test` → all tests pass.
+- [ ] Launcher shows the medallion app icon and launch plays the animated TVK splash (native → rays/rings → title/tagline/ribbon → zoom-fade into the feed).
 - [ ] `flutter run --dart-define=...` shows real Tamil cards from your Supabase project.
 - [ ] Category chips filter cards; swipe left/right moves between cards; each card shows the full news in-app (no external browser).
 - [ ] First launch shows the animated left-swipe tutorial; it is not shown again after dismissal/relaunch.
@@ -340,5 +348,6 @@ FCM/Analytics automatically once `google-services.json` is present.
 
 ### Phase 3 (after Phase 2 is confirmed)
 
-Release polish: app icon/splash, real AdMob IDs, release signing keystore, store listing — to be
-planned once Phase 2 is approved.
+Release polish: real AdMob IDs, release signing keystore, Play Console listing/upload — to be
+planned once Phase 2 is approved. (App icon, adaptive icon, native + animated splash and the
+512px Play icon are already done; see `app/README.md` for regeneration.)

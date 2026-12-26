@@ -21,6 +21,8 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
+  flutter_native_splash: ^2.4.7
 
 flutter:
   uses-material-design: true
@@ -39,3 +41,31 @@ flutter:
           weight: 600
         - asset: assets/fonts/NotoSansTamil-Bold.ttf
           weight: 700
+
+# App launcher icon (Android only — this project ships Android first).
+# Regenerate with: dart run flutter_launcher_icons
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/images/app_icon.png"
+  min_sdk_android: 24
+  adaptive_icon_background: "assets/images/app_icon_background.png"
+  adaptive_icon_foreground: "assets/images/app_icon_foreground.png"
+  # The medallion already sits inside Android's 66/108 safe zone; disable the
+  # plugin's extra 16% inset so it fills the adaptive icon boldly.
+  adaptive_icon_foreground_inset: 0
+
+# Native splash shown by Android while Flutter starts (Android 12+ uses the
+# circular medallion image; older versions use the logo). The animated splash
+# in lib/screens/splash_screen.dart takes over seamlessly after this.
+# Regenerate with: dart run flutter_native_splash:create
+flutter_native_splash:
+  color: "#B0111E"
+  image: assets/images/splash_logo.png
+  android: true
+  ios: false
+  web: false
+  fullscreen: false
+  android_12:
+    color: "#B0111E"
+    image: assets/images/splash_logo_android12.png

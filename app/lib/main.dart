@@ -2,12 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'config/tamil_texts.dart';
-import 'screens/home_screen.dart';
-import 'services/ads_service.dart';
-import 'services/analytics_service.dart';
-import 'services/notification_service.dart';
-import 'services/review_service.dart';
-import 'services/supabase_service.dart';
+import 'screens/startup_gate.dart';
 import 'theme/app_theme.dart';
 
 Future<void> main() async {
@@ -17,22 +12,10 @@ Future<void> main() async {
     DeviceOrientation.portraitDown,
   ]);
 
-  // Read-only Supabase access (values supplied with --dart-define). If they are
-  // missing or invalid the app shows a Tamil setup screen instead of crashing.
-  await SupabaseService.initialize();
-
-  // Optional Firebase (FCM + Analytics). It activates itself once
-  // android/app/google-services.json is present; until then the app simply runs
-  // without push notifications and analytics.
-  await NotificationService.instance.start();
-  AnalyticsService.setEnabled(NotificationService.instance.firebaseReady);
-
-  // AdMob with Google's official test IDs (see AppConfig).
-  await AdsService.initialize();
-
-  // Counts today as a day the app was used (for the in-app review prompt).
-  await ReviewService.recordSession();
-
+  // Draw the animated splash immediately. Supabase, optional Firebase, AdMob
+  // and the review-session counter initialise behind it (see StartupGate and
+  // AppBootstrap), so the native splash hands over quickly without blocking
+  // the first Flutter frame on network/plugin startup.
   runApp(const TvkNewsApp());
 }
 
@@ -45,7 +28,7 @@ class TvkNewsApp extends StatelessWidget {
       title: TamilTexts.appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
-      home: HomeScreen(),
+      home: const StartupGate(),
     );
   }
 }
