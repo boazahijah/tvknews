@@ -6,14 +6,14 @@ import '../models/news_category.dart';
 import '../services/analytics_service.dart';
 import '../services/news_repository.dart';
 import '../theme/app_theme.dart';
-import '../utils/open_article.dart';
 import '../utils/tamil_time.dart';
 import '../widgets/card_image.dart';
 import '../widgets/category_pill.dart';
 import '../widgets/status_view.dart';
 
-/// Full view of one card. Opened when the user taps a push notification
-/// (`data.article_id` deep link) or programmatically with an [NewsCard].
+/// Full-screen, in-app reading view of one card. Opened when the user taps a
+/// push notification (`data.article_id` deep link) or programmatically with an
+/// [NewsCard]. Nothing here sends the user to an external browser.
 class CardDetailScreen extends StatefulWidget {
   CardDetailScreen({super.key, this.card, this.articleId, NewsRepository? repository})
       : assert(card != null || (articleId != null && articleId != '')),
@@ -80,6 +80,7 @@ class _CardDetailScreenState extends State<CardDetailScreen> {
     if (card == null || _loggedView) return;
     _loggedView = true;
     AnalyticsService.logCardViewed(card);
+    AnalyticsService.logArticleOpened(card);
   }
 
   @override
@@ -207,12 +208,6 @@ class _DetailContent extends StatelessWidget {
                     ),
                   ],
                 ),
-              ),
-              const SizedBox(height: 18),
-              FilledButton.icon(
-                onPressed: () => openOriginalArticle(context, card),
-                icon: const Icon(Icons.open_in_new_rounded, size: 19),
-                label: const Text('முழு செய்தியைப் படிக்க'),
               ),
               const SizedBox(height: 20),
               Container(

@@ -9,16 +9,22 @@ import '../services/analytics_service.dart';
 import '../services/news_repository.dart';
 import '../services/notification_service.dart';
 import '../services/supabase_service.dart';
+import '../services/tutorial_store.dart';
 import '../theme/app_theme.dart';
-import '../utils/open_article.dart';
 import '../widgets/about_sheet.dart';
 import '../widgets/ad_banner.dart';
 import '../widgets/category_bar.dart';
 import '../widgets/news_card_view.dart';
 import '../widgets/status_view.dart';
+import '../widgets/swipe_tutorial.dart';
 import 'card_detail_screen.dart';
 
-/// Inshorts-style vertical swipe feed with Tamil category filters.
+/// Inshorts-style horizontal swipe feed with Tamil category filters.
+///
+/// Each card is self-contained (image, headline and the full Tamil summary are
+/// read in-app; long summaries scroll vertically inside the card). Swiping
+/// left/right moves between stories. A one-time animated tutorial teaches the
+/// horizontal swipe on first launch.
 class HomeScreen extends StatefulWidget {
   HomeScreen({super.key, NewsRepository? repository}) : repository = repository ?? NewsRepository();
 
@@ -39,7 +45,10 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _refreshing = false;
   bool _fromCache = false;
   bool _loadFailed = false;
+  bool _showTutorial = false;
+  bool _tutorialOffered = false;
   int _loadToken = 0;
+  int _currentPage = 0;
   String? _lastLoggedCardId;
 
   @override
@@ -94,8 +103,10 @@ class _HomeScreenState extends State<HomeScreen> {
         _refreshing = false;
         _loadFailed = false;
         _lastLoggedCardId = null;
+        if (result.cards.length < 2) _showTutorial = false;
       });
       _logCardViewed(0);
+      _maybeShowTutorial();
     } catch (error) {
       debugPrint('Feed load failed (${category ?? 'all'}): $error');
       if (!mounted || token != _loadToken) return;
@@ -106,6 +117,7 @@ class _HomeScreenState extends State<HomeScreen> {
         if (!hasCards) {
           _loadFailed = true;
           _fromCache = false;
+          _showTutorial = false;
         }
       });
       if (hasCards) {
@@ -129,12 +141,14 @@ class _HomeScreenState extends State<HomeScreen> {
       _loadFailed = false;
       _loading = true;
       _refreshing = false;
+      _showTutorial = false;
       _lastLoggedCardId = null;
     });
     _loadFeed();
   }
 
   void _resetToFirstPage() {
+    _currentPage = 0;
     if (!_pageController.hasClients) return;
     try {
       _pageController.jumpToPage(0);
@@ -144,6 +158,10 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _onPageChanged(int index) {
+    _currentPage = index;
+    if (_showTutorial) {
+      setState(() => _showTutorial = false);
+    }
     _logCardViewed(index);
   }
 
@@ -153,6 +171,31 @@ class _HomeScreenState extends State<HomeScreen> {
     if (_lastLoggedCardId == card.id) return;
     _lastLoggedCardId = card.id;
     AnalyticsService.logCardViewed(card);
+  }
+
+  // -- first-run tutorial --------------------------------------------------------
+
+  Future<void> _maybeShowTutorial() async {
+    if (_tutorialOffered || _showTutorial || _cards.length < 2) return;
+    _tutorialOffered = true;
+    final seen = await TutorialStore.hasSeenSwipeTutorial();
+    if (!mounted || seen || _showTutorial || _cards.length < 2) return;
+    setState(() => _showTutorial = true);
+    await TutorialStore.markSwipeTutorialSeen();
+  }
+
+  void _dismissTutorial() {
+    if (!_showTutorial) return;
+    setState(() => _showTutorial = false);
+  }
+
+  void _onTutorialSwipeNext() {
+    _dismissTutorial();
+    if (!_pageController.hasClients || _currentPage >= _cards.length - 1) return;
+    _pageController.nextPage(
+      duration: const Duration(milliseconds: 320),
+      curve: Curves.easeOutCubic,
+    );
   }
 
   // -- notifications -----------------------------------------------------------
@@ -202,6 +245,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final tutorialVisible = _showTutorial &&
+        _cards.length > 1 &&
+        SupabaseService.isReady &&
+        !_loading;
+
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: 62,
@@ -243,12 +291,23 @@ class _HomeScreenState extends State<HomeScreen> {
       body: SafeArea(
         top: false,
         bottom: false,
-        child: Column(
+        child: Stack(
           children: [
-            CategoryBar(selected: _selectedCategory, onSelected: _onCategorySelected),
-            if (_fromCache && _cards.isNotEmpty) const _CachedNotice(),
-            if (_refreshing) const LinearProgressIndicator(minHeight: 2),
-            Expanded(child: _buildBody()),
+            Column(
+              children: [
+                CategoryBar(selected: _selectedCategory, onSelected: _onCategorySelected),
+                if (_fromCache && _cards.isNotEmpty) const _CachedNotice(),
+                if (_refreshing) const LinearProgressIndicator(minHeight: 2),
+                Expanded(child: _buildBody()),
+              ],
+            ),
+            if (tutorialVisible)
+              Positioned.fill(
+                child: SwipeTutorialOverlay(
+                  onDismiss: _dismissTutorial,
+                  onSwipeNext: _onTutorialSwipeNext,
+                ),
+              ),
           ],
         ),
       ),
@@ -284,7 +343,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return PageView.builder(
       controller: _pageController,
-      scrollDirection: Axis.vertical,
+      scrollDirection: Axis.horizontal,
       physics: const ClampingScrollPhysics(),
       itemCount: _cards.length,
       onPageChanged: _onPageChanged,
@@ -295,8 +354,6 @@ class _HomeScreenState extends State<HomeScreen> {
           child: NewsCardView(
             key: ValueKey<String>(card.id),
             card: card,
-            showSwipeHint: index == 0 && _cards.length > 1,
-            onOpenArticle: () => openOriginalArticle(context, card),
           ),
         );
       },

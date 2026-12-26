@@ -1,9 +1,11 @@
 # TVK News — Flutter app (Phase 2)
 
 Tamil-only Android news app that reads the `news_cards` table written by the
-Phase 1 pipeline. Inshorts-style vertical swipe cards, 8 category filters,
-offline cache of the latest 20 cards per feed, optional push notifications
-(FCM) and Firebase Analytics, and a bottom AdMob banner.
+Phase 1 pipeline. Inshorts-style horizontal swipe cards (each card holds the
+image, headline and complete Tamil summary — read entirely in-app), 8 category
+filters, a one-time animated swipe tutorial on first launch, offline cache of
+the latest 20 cards per feed, optional push notifications (FCM) and Firebase
+Analytics, and a bottom AdMob banner.
 
 Everything here uses free tiers and Google's **test** AdMob IDs.
 
@@ -22,12 +24,13 @@ Everything here uses free tiers and Google's **test** AdMob IDs.
 | `lib/services/news_cache.dart` | `shared_preferences` cache: 20 cards per feed (`tvk_news_feed_v1_*`). |
 | `lib/services/news_repository.dart` | Network first, cache fallback; resolves notification `article_id`. |
 | `lib/services/notification_service.dart` | FCM permission, topic subscription, foreground + tap streams. |
+| `lib/services/tutorial_store.dart` | Remembers the one-time swipe tutorial (`tvk_news_swipe_tutorial_seen_v1`). |
 | `lib/services/analytics_service.dart` | `card_viewed` and `article_opened` events (no-op without Firebase). |
 | `lib/services/ads_service.dart` | Initialises the Mobile Ads SDK. |
 | `lib/theme/app_theme.dart` | Colours, category accents, Material 3 theme, `NotoSansTamil` font. |
-| `lib/screens/home_screen.dart` | App bar, category chips, vertical `PageView` feed, states, deep links. |
-| `lib/screens/card_detail_screen.dart` | Full card opened from a notification tap (deep link). |
-| `lib/widgets/` | `NewsCardView`, `CardImage`, `CategoryPill`, `CategoryBar`, `AdBanner`, `AboutSheet`, status views. |
+| `lib/screens/home_screen.dart` | App bar, category chips, horizontal `PageView` feed, tutorial overlay, states, deep links. |
+| `lib/screens/card_detail_screen.dart` | Full-screen in-app article view opened from a notification tap (deep link). |
+| `lib/widgets/` | `NewsCardView`, `CardImage`, `CategoryPill`, `CategoryBar`, `SwipeTutorialOverlay`, `AdBanner`, `AboutSheet`, status views. |
 | `lib/utils/tamil_time.dart` | Tamil relative time ("3 மணி நேரத்திற்கு முன்") and IST dates. |
 | `assets/fonts/NotoSansTamil-*.ttf` | Noto Sans Tamil 400/500/600/700 + `OFL.txt` licence. |
 | `test/` | Unit + widget tests (feed/cache fallback, date/time, labels, cards, disclaimer). |
@@ -94,21 +97,30 @@ Output: `app/build/app/outputs/flutter-apk/app-release.apk`.
 ## 2. How the app behaves
 
 1. **Feed** — fetches the newest 20 rows from `news_cards` ordered by
-   `published_at desc` (optionally filtered by category). Each card shows the
-   article's own image (when present), Tamil category pill, relative time, bold
-   Tamil headline, Tamil summary and `மேலும் படிக்க`, which opens the original
-   publisher URL in the external browser.
-2. **Swipe** — swipe up/down to move between cards. Swipe hint appears on the
-   first card. If a category has no cards, a Tamil empty state is shown.
-3. **Categories** — 9 chips; switching category reloads from Supabase and resets
+   `published_at desc` (optionally filtered by category). Each card is
+   self-contained: the article's own image (when present), Tamil category pill,
+   relative time, bold Tamil headline, the **complete** Tamil summary and the
+   source + IST date. Nothing opens an external browser; everything is read
+   inside the app.
+2. **Swipe** — swipe left/right to move between cards. Because summaries are
+   5–6 Tamil lines (250–690 characters), long cards scroll vertically inside
+   the card while horizontal gestures page between stories.
+3. **First-run tutorial** — on the first launch that has at least two cards, an
+   animated coach arrow glides left over a dimmed feed with
+   "இடதுபுறம் ஸ்வைப் செய்யவும் / அடுத்த செய்தியைப் படிக்க" and a `புரிந்தது`
+   button. Tapping anywhere or the button closes it; swiping left closes it and
+   advances to the next card. It is shown once per install and stored as
+   `tvk_news_swipe_tutorial_seen_v1` in `shared_preferences`.
+4. **Categories** — 9 chips; switching category reloads from Supabase and resets
    to the first card. Each feed is cached separately.
-4. **Offline** — a network/API failure falls back to the cached feed and shows
+5. **Offline** — a network/API failure falls back to the cached feed and shows
    the notice "இணைய இணைப்பு இல்லை — சேமித்த செய்திகள் காட்டப்படுகின்றன".
    The cache holds the latest 20 cards per feed in `shared_preferences`.
-5. **Images** — never bundled or invented. Cards with `image_url = null` have no
+6. **Images** — never bundled or invented. Cards with `image_url = null` have no
    image area. A broken image URL falls back to a branded placeholder.
-6. **Pull to refresh** — use the refresh icon in the app bar.
-7. **About** — the ⓘ icon opens the Tamil disclaimer and explains how stories
+7. **Refresh** — use the refresh icon in the app bar. If a category has no
+   cards, a Tamil empty state is shown.
+8. **About** — the ⓘ icon opens the Tamil disclaimer and explains how stories
    and AI summaries are produced.
 
 ### Analytics events (Firebase Analytics, when configured)
@@ -116,7 +128,7 @@ Output: `app/build/app/outputs/flutter-apk/app-release.apk`.
 | Event | When | Parameters |
 | --- | --- | --- |
 | `card_viewed` | A card becomes visible (first card, page change, deep link) | `article_id`, `category`, `source_name` |
-| `article_opened` | User taps `மேலும் படிக்க` / `முழு செய்தியைப் படிக்க` | `article_id`, `category`, `source_name` |
+| `article_opened` | The full-screen in-app article view opens (notification tap) | `article_id`, `category`, `source_name` |
 
 ---
 
@@ -140,9 +152,10 @@ Firebase is configured.
 5. On the pipeline side, add the `FIREBASE_SERVICE_ACCOUNT_JSON` GitHub secret
    (see `docs/SETUP.md`). The next run sends one notification for the newest card
    to topic `tvk_news` with `data: {"article_id": "<uuid>"}`.
-6. Tapping the notification opens the app and shows that card (fetched by
-   `article_id`, with cache fallback if offline). While the app is open, a
-   SnackBar "புதிய செய்தி வந்துள்ளது" with a `படிக்க` action appears.
+6. Tapping the notification opens the app and shows that card in the in-app
+   article view (fetched by `article_id`, with cache fallback if offline).
+   While the app is open, a SnackBar "புதிய செய்தி வந்துள்ளது" with a `படிக்க`
+   action appears.
 
 > `google-services.json` contains project identifiers, not secrets, and is safe
 > to keep out of git if you prefer. Never commit a service-account JSON.

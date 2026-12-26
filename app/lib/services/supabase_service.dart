@@ -16,6 +16,12 @@ class SupabaseService {
   /// True once [initialize] succeeded. When false, the UI shows a setup screen.
   static bool get isReady => _isReady;
 
+  /// Lets widget tests render the feed without a real Supabase project.
+  @visibleForTesting
+  static void debugSetReady(bool value) {
+    _isReady = value;
+  }
+
   static const String _cardColumns =
       'id, original_url, source_name, category, tamil_headline, tamil_summary, '
       'image_url, image_source, published_at, created_at';

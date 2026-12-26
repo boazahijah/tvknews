@@ -8,7 +8,8 @@ import '../models/news_card.dart';
 ///
 /// Events:
 ///  - `card_viewed`     — a news card became visible (feed swipe or deep link).
-///  - `article_opened`  — the user tapped through to the original publisher.
+///  - `article_opened`  — the full-screen in-app article view was opened
+///                        (notification deep link).
 class AnalyticsService {
   const AnalyticsService._();
 

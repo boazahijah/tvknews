@@ -7,22 +7,16 @@ import '../utils/tamil_time.dart';
 import 'card_image.dart';
 import 'category_pill.dart';
 
-/// One Inshorts-style swipe card: optional full-width image, category + time,
-/// bold Tamil headline, Tamil summary (ellipsised to fit) and a link to the
-/// original article on the publisher's site.
+/// One self-contained Inshorts-style news card: the article's own image (when
+/// present), category + relative time, the bold Tamil headline, the complete
+/// Tamil summary and the source + date — everything is read inside the app.
+///
+/// Long summaries scroll vertically inside the card, while the parent
+/// horizontal [PageView] handles swiping to the next/previous story.
 class NewsCardView extends StatelessWidget {
-  const NewsCardView({
-    super.key,
-    required this.card,
-    required this.onOpenArticle,
-    this.showSwipeHint = false,
-  });
+  const NewsCardView({super.key, required this.card});
 
   final NewsCard card;
-  final VoidCallback onOpenArticle;
-
-  /// Shows the "swipe up for next" hint (used on the first card only).
-  final bool showSwipeHint;
 
   @override
   Widget build(BuildContext context) {
@@ -49,22 +43,23 @@ class NewsCardView extends StatelessWidget {
             borderRadius: BorderRadius.circular(22),
             child: LayoutBuilder(
               builder: (context, constraints) {
-                final imageHeight = (constraints.maxHeight * 0.36).clamp(150.0, 250.0);
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (card.hasImage)
-                      SizedBox(
-                        height: imageHeight,
-                        child: CardImage(
-                          imageUrl: card.imageUrl!,
-                          accent: accent,
-                          placeholderLabel: categoryLabel,
+                final imageHeight = (constraints.maxHeight * 0.34).clamp(150.0, 240.0);
+                return SingleChildScrollView(
+                  physics: const ClampingScrollPhysics(),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (card.hasImage)
+                        SizedBox(
+                          height: imageHeight,
+                          child: CardImage(
+                            imageUrl: card.imageUrl!,
+                            accent: accent,
+                            placeholderLabel: categoryLabel,
+                          ),
                         ),
-                      ),
-                    Expanded(
-                      child: Padding(
-                        padding: EdgeInsets.fromLTRB(18, card.hasImage ? 14 : 22, 18, 8),
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(18, card.hasImage ? 14 : 22, 18, 14),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -77,7 +72,7 @@ class NewsCardView extends StatelessWidget {
                                 Text(
                                   formatTamilRelativeTime(card.publishedAt),
                                   style: const TextStyle(
-                                    fontSize: 12,
+                                    fontSize: 12.5,
                                     fontWeight: FontWeight.w500,
                                     color: AppTheme.muted,
                                   ),
@@ -87,8 +82,6 @@ class NewsCardView extends StatelessWidget {
                             const SizedBox(height: 11),
                             Text(
                               card.tamilHeadline,
-                              maxLines: 5,
-                              overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 fontSize: 21,
                                 fontWeight: FontWeight.w700,
@@ -97,78 +90,49 @@ class NewsCardView extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: 10),
-                            Expanded(
-                              child: Text(
-                                card.tamilSummary,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontSize: 15,
-                                  height: 1.62,
-                                  color: AppTheme.body,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(18, 0, 10, 8),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.article_outlined, size: 17, color: AppTheme.muted),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: Text(
-                              sourceName.isEmpty ? 'TVK News' : sourceName,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                            Text(
+                              card.tamilSummary,
                               style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                                color: AppTheme.muted,
+                                fontSize: 15.5,
+                                height: 1.66,
+                                color: AppTheme.body,
                               ),
                             ),
-                          ),
-                          TextButton.icon(
-                            onPressed: onOpenArticle,
-                            icon: const Icon(Icons.open_in_new_rounded, size: 16),
-                            label: const Text('மேலும் படிக்க'),
-                            style: TextButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                              minimumSize: const Size(0, 38),
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    if (showSwipeHint)
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(18, 0, 18, 12),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const Icon(Icons.keyboard_arrow_up_rounded, size: 17, color: AppTheme.muted),
-                            const SizedBox(width: 2),
-                            Flexible(
-                              child: Text(
-                                'மேலே ஸ்வைப் செய்து அடுத்த செய்தியைப் படிக்கவும்',
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: 11.5,
-                                  height: 1.35,
-                                  fontWeight: FontWeight.w500,
-                                  color: AppTheme.muted.withValues(alpha: 0.9),
+                            const SizedBox(height: 16),
+                            const Divider(height: 1),
+                            const SizedBox(height: 10),
+                            Row(
+                              children: [
+                                const Icon(Icons.article_outlined, size: 17, color: AppTheme.muted),
+                                const SizedBox(width: 6),
+                                Expanded(
+                                  child: Text(
+                                    sourceName.isEmpty ? 'TVK News' : sourceName,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppTheme.muted,
+                                    ),
+                                  ),
                                 ),
-                              ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  formatTamilDate(card.publishedAt),
+                                  style: const TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w500,
+                                    color: AppTheme.muted,
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
                         ),
                       ),
-                  ],
+                    ],
+                  ),
                 );
               },
             ),

@@ -293,9 +293,12 @@ flutter run \
 
 What it includes:
 
-- Inshorts-style vertical swipe cards showing the newest 20 `news_cards` (image only when
-  `image_url` is set, Tamil category pill, bold Tamil headline, Tamil summary, source and a
-  `மேலும் படிக்க` button that opens the original article).
+- Inshorts-style horizontal swipe cards showing the newest 20 `news_cards`. Each card is
+  self-contained: image (only when `image_url` is set), Tamil category pill, relative time,
+  bold Tamil headline, the complete Tamil summary and source + date — read entirely in-app,
+  nothing opens an external browser. Long summaries scroll vertically inside the card.
+- One-time animated first-run tutorial (gliding left arrow + "இடதுபுறம் ஸ்வைப் செய்யவும்",
+  `புரிந்தது` button) saved in `shared_preferences` (`tvk_news_swipe_tutorial_seen_v1`).
 - The 9 Tamil category filters (Section 7 table), each with its own 20-card `shared_preferences`
   cache and offline fallback notice.
 - Tamil disclaimer "இது ஒரு சுயேச்சையான செய்தித் தொகுப்பாளர்…" in the ⓘ *About* sheet and on the
@@ -316,7 +319,8 @@ FCM/Analytics automatically once `google-services.json` is present.
 - [ ] `cd app && flutter analyze` → no issues.
 - [ ] `cd app && flutter test` → all tests pass.
 - [ ] `flutter run --dart-define=...` shows real Tamil cards from your Supabase project.
-- [ ] Category chips filter cards; swipe up/down moves between cards; `மேலும் படிக்க` opens the source.
+- [ ] Category chips filter cards; swipe left/right moves between cards; each card shows the full news in-app (no external browser).
+- [ ] First launch shows the animated left-swipe tutorial; it is not shown again after dismissal/relaunch.
 - [ ] Airplane mode after one load shows the cached cards with the offline notice.
 - [ ] ⓘ shows the Tamil disclaimer; the bottom banner shows Google's test ad (on a device with Play services).
 
