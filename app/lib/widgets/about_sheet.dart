@@ -50,9 +50,9 @@ class AboutSheet extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: AppTheme.accentSoft,
+                color: AppTheme.tvkYellowSoft,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppTheme.accent.withValues(alpha: 0.22)),
+                border: Border.all(color: AppTheme.tvkYellow.withValues(alpha: 0.6)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -63,7 +63,7 @@ class AboutSheet extends StatelessWidget {
                       SizedBox(width: 6),
                       Text(
                         'முக்கியக் குறிப்பு',
-                        style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: AppTheme.accent),
+                        style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: AppTheme.accentDark),
                       ),
                     ],
                   ),

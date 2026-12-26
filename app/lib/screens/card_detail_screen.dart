@@ -10,6 +10,7 @@ import '../utils/tamil_time.dart';
 import '../widgets/card_image.dart';
 import '../widgets/category_pill.dart';
 import '../widgets/status_view.dart';
+import '../widgets/tvk_flag_stripe.dart';
 
 /// Full-screen, in-app reading view of one card. Opened when the user taps a
 /// push notification (`data.article_id` deep link) or programmatically with an
@@ -89,7 +90,11 @@ class _CardDetailScreenState extends State<CardDetailScreen> {
       appBar: AppBar(
         title: const Text(
           'செய்தி',
-          style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: AppTheme.ink),
+          style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: AppTheme.onAccent),
+        ),
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(TvkFlagStripe.defaultHeight),
+          child: TvkFlagStripe(),
         ),
       ),
       body: _buildBody(),

@@ -109,8 +109,8 @@ class _SwipeTutorialOverlayState extends State<SwipeTutorialOverlay>
                       FilledButton(
                         onPressed: widget.onDismiss,
                         style: FilledButton.styleFrom(
-                          backgroundColor: Colors.white,
-                          foregroundColor: AppTheme.ink,
+                          backgroundColor: AppTheme.tvkYellow,
+                          foregroundColor: AppTheme.tvkRedDeep,
                           minimumSize: const Size(0, 44),
                           padding: const EdgeInsets.symmetric(horizontal: 30),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
@@ -159,15 +159,15 @@ class _AnimatedCoachArrow extends StatelessWidget {
               Transform.translate(
                 offset: Offset(dx + 104, 0),
                 child: Opacity(
-                  opacity: opacity * 0.18,
-                  child: const Icon(Icons.arrow_back_rounded, size: 26, color: Colors.white),
+                  opacity: opacity * 0.22,
+                  child: const Icon(Icons.arrow_back_rounded, size: 26, color: AppTheme.tvkYellow),
                 ),
               ),
               Transform.translate(
                 offset: Offset(dx + 64, 0),
                 child: Opacity(
-                  opacity: opacity * 0.36,
-                  child: const Icon(Icons.arrow_back_rounded, size: 34, color: Colors.white),
+                  opacity: opacity * 0.42,
+                  child: const Icon(Icons.arrow_back_rounded, size: 34, color: AppTheme.tvkYellow),
                 ),
               ),
               Transform.translate(
@@ -182,17 +182,17 @@ class _AnimatedCoachArrow extends StatelessWidget {
           height: 84,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: Colors.white.withValues(alpha: 0.16),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.7), width: 2),
+            color: AppTheme.tvkRed.withValues(alpha: 0.55),
+            border: Border.all(color: AppTheme.tvkYellow.withValues(alpha: 0.9), width: 2.5),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.3),
+                color: Colors.black.withValues(alpha: 0.35),
                 blurRadius: 18,
                 offset: const Offset(0, 8),
               ),
             ],
           ),
-          child: const Icon(Icons.arrow_back_rounded, size: 46, color: Colors.white),
+          child: const Icon(Icons.arrow_back_rounded, size: 46, color: AppTheme.tvkYellow),
         ),
       ),
     );

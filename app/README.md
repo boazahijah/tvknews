@@ -5,7 +5,8 @@ Phase 1 pipeline. Inshorts-style horizontal swipe cards (each card holds the
 image, headline and complete Tamil summary — read entirely in-app), 8 category
 filters, a one-time animated swipe tutorial on first launch, offline cache of
 the latest 20 cards per feed, optional push notifications (FCM) and Firebase
-Analytics, and a bottom AdMob banner.
+Analytics, and a bottom AdMob banner. The UI is themed around the TVK party
+colours — the deep red and golden yellow of the TVK flag.
 
 Everything here uses free tiers and Google's **test** AdMob IDs.
 
@@ -27,10 +28,10 @@ Everything here uses free tiers and Google's **test** AdMob IDs.
 | `lib/services/tutorial_store.dart` | Remembers the one-time swipe tutorial (`tvk_news_swipe_tutorial_seen_v1`). |
 | `lib/services/analytics_service.dart` | `card_viewed` and `article_opened` events (no-op without Firebase). |
 | `lib/services/ads_service.dart` | Initialises the Mobile Ads SDK. |
-| `lib/theme/app_theme.dart` | Colours, category accents, Material 3 theme, `NotoSansTamil` font. |
-| `lib/screens/home_screen.dart` | App bar, category chips, horizontal `PageView` feed, tutorial overlay, states, deep links. |
+| `lib/theme/app_theme.dart` | TVK flag palette (red `#C1121F`, yellow `#FFC72C`), warm neutrals, red/gold category accents, Material 3 theme, `NotoSansTamil` font. |
+| `lib/screens/home_screen.dart` | Red app bar with flag ribbon, category chips, horizontal `PageView` feed, tutorial overlay, states, deep links. |
 | `lib/screens/card_detail_screen.dart` | Full-screen in-app article view opened from a notification tap (deep link). |
-| `lib/widgets/` | `NewsCardView`, `CardImage`, `CategoryPill`, `CategoryBar`, `SwipeTutorialOverlay`, `AdBanner`, `AboutSheet`, status views. |
+| `lib/widgets/` | `NewsCardView`, `CardImage`, `CategoryPill`, `CategoryBar`, `TvkFlagStripe`, `SwipeTutorialOverlay`, `AdBanner`, `AboutSheet`, status views. |
 | `lib/utils/tamil_time.dart` | Tamil relative time ("3 மணி நேரத்திற்கு முன்") and IST dates. |
 | `assets/fonts/NotoSansTamil-*.ttf` | Noto Sans Tamil 400/500/600/700 + `OFL.txt` licence. |
 | `test/` | Unit + widget tests (feed/cache fallback, date/time, labels, cards, disclaimer). |

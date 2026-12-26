@@ -16,6 +16,7 @@ import 'package:tvk_news/widgets/category_bar.dart';
 import 'package:tvk_news/widgets/news_card_view.dart';
 import 'package:tvk_news/widgets/status_view.dart';
 import 'package:tvk_news/widgets/swipe_tutorial.dart';
+import 'package:tvk_news/widgets/tvk_flag_stripe.dart';
 
 NewsCard makeCard({String? imageUrl, String? summary}) => NewsCard(
       id: 'id-1',
@@ -55,6 +56,45 @@ void main() {
     expect(await TutorialStore.hasSeenSwipeTutorial(), isFalse);
     await TutorialStore.markSwipeTutorialSeen();
     expect(await TutorialStore.hasSeenSwipeTutorial(), isTrue);
+  });
+
+  test('AppTheme is built on the TVK flag colours (red and yellow with warm neutrals)', () {
+    final theme = AppTheme.light;
+    expect(AppTheme.tvkRed, const Color(0xFFC1121F));
+    expect(AppTheme.tvkYellow, const Color(0xFFFFC72C));
+    expect(theme.appBarTheme.backgroundColor, AppTheme.tvkRed);
+    expect(theme.appBarTheme.foregroundColor, Colors.white);
+    expect(theme.colorScheme.primary, AppTheme.tvkRed);
+    expect(theme.colorScheme.secondary, AppTheme.tvkYellow);
+    expect(theme.scaffoldBackgroundColor, AppTheme.background);
+    // Every category accent stays inside the warm red / maroon / gold family
+    // (red channel dominates) and all eight remain distinguishable.
+    final categories = <String>[
+      NewsCategories.vijayPolitical,
+      NewsCategories.partyNews,
+      NewsCategories.officeBearers,
+      NewsCategories.members,
+      NewsCategories.eventsAndMeetings,
+      NewsCategories.politicalReactions,
+      NewsCategories.controversies,
+      NewsCategories.importantAnnouncements,
+    ];
+    final accents = categories.map(AppTheme.categoryColor).toList();
+    for (final colour in accents) {
+      expect(colour.r, greaterThan(colour.b));
+    }
+    expect(accents.toSet(), hasLength(8));
+  });
+
+  testWidgets('TvkFlagStripe renders the red-yellow-red ribbon', (tester) async {
+    await tester.pumpWidget(wrap(const SizedBox(width: 200, child: TvkFlagStripe())));
+    final colours = tester
+        .widgetList<ColoredBox>(
+          find.descendant(of: find.byType(TvkFlagStripe), matching: find.byType(ColoredBox)),
+        )
+        .map((box) => box.color)
+        .toList();
+    expect(colours, [AppTheme.tvkRed, AppTheme.tvkYellow, AppTheme.tvkRed]);
   });
 
   testWidgets('NewsCardView shows image-free card with full headline, summary, category, source and date (no external link)', (tester) async {

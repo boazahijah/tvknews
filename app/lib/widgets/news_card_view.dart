@@ -6,6 +6,7 @@ import '../theme/app_theme.dart';
 import '../utils/tamil_time.dart';
 import 'card_image.dart';
 import 'category_pill.dart';
+import 'tvk_flag_stripe.dart';
 
 /// One self-contained Inshorts-style news card: the article's own image (when
 /// present), category + relative time, the bold Tamil headline, the complete
@@ -33,9 +34,9 @@ class NewsCardView extends StatelessWidget {
             borderRadius: BorderRadius.circular(22),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.08),
-                blurRadius: 18,
-                offset: const Offset(0, 6),
+                color: AppTheme.tvkRedDark.withValues(alpha: 0.10),
+                blurRadius: 20,
+                offset: const Offset(0, 7),
               ),
             ],
           ),
@@ -49,6 +50,7 @@ class NewsCardView extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      const TvkFlagStripe(height: 5),
                       if (card.hasImage)
                         SizedBox(
                           height: imageHeight,

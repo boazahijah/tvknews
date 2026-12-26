@@ -31,13 +31,16 @@ class CategoryBar extends StatelessWidget {
               child: Material(
                 color: isSelected ? AppTheme.accent : AppTheme.surface,
                 shape: StadiumBorder(
-                  side: BorderSide(color: isSelected ? AppTheme.accent : AppTheme.border),
+                  side: BorderSide(
+                    color: isSelected ? AppTheme.tvkYellow : AppTheme.border,
+                    width: isSelected ? 2 : 1,
+                  ),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: InkWell(
                   onTap: () => onSelected(option),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                    padding: EdgeInsets.symmetric(horizontal: 14, vertical: isSelected ? 7 : 8),
                     child: Text(
                       option.label,
                       style: TextStyle(

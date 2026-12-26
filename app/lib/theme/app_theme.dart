@@ -1,78 +1,114 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../models/news_category.dart';
 
-/// Visual language for TVK News: neutral news-app surfaces with a red accent
-/// and one accent colour per category.
+/// Visual language for TVK News, built around the TVK party colours: the deep
+/// red and golden yellow of the TVK flag. Surfaces stay warm and readable for
+/// long Tamil text, while the app bar, chips, cards and category accents carry
+/// the red–yellow identity.
 class AppTheme {
   const AppTheme._();
 
-  static const Color ink = Color(0xFF14181F);
-  static const Color body = Color(0xFF37414E);
-  static const Color muted = Color(0xFF66717F);
-  static const Color background = Color(0xFFF3F4F6);
-  static const Color surface = Color(0xFFFFFFFF);
-  static const Color border = Color(0xFFE1E5EA);
-  static const Color accent = Color(0xFFC8102E);
-  static const Color accentSoft = Color(0xFFFFF1F3);
-  static const Color cachedBackground = Color(0xFFFFF4E5);
-  static const Color cachedBorder = Color(0xFFF1D3A6);
-  static const Color cachedText = Color(0xFF7A4800);
+  // -- TVK brand palette (flag: red bands top & bottom, yellow in the middle) --
+  static const Color tvkRed = Color(0xFFC1121F);
+  static const Color tvkRedDark = Color(0xFF8A0E1B);
+  static const Color tvkRedDeep = Color(0xFF3D0810);
+  static const Color tvkYellow = Color(0xFFFFC72C);
+  static const Color tvkYellowSoft = Color(0xFFFFF3D2);
+  static const Color tvkYellowBorder = Color(0xFFEFCF7E);
+  static const Color onAccent = Color(0xFFFFFFFF);
+  static const Color taglineOnAccent = Color(0xFFFFE7A6);
 
-  /// Accent colour for a stored category key.
+  // -- Warm neutrals derived from the brand palette ---------------------------
+  static const Color ink = Color(0xFF221614);
+  static const Color body = Color(0xFF463632);
+  static const Color muted = Color(0xFF7C6B65);
+  static const Color background = Color(0xFFFFF8EF);
+  static const Color surface = Color(0xFFFFFFFF);
+  static const Color border = Color(0xFFF0E2D0);
+  static const Color accent = tvkRed;
+  static const Color accentDark = tvkRedDark;
+  static const Color accentSoft = Color(0xFFFDEDED);
+  static const Color cachedBackground = tvkYellowSoft;
+  static const Color cachedBorder = tvkYellowBorder;
+  static const Color cachedText = Color(0xFF6B4A00);
+
+  /// Accent colour for a stored category key. All eight accents live in the
+  /// TVK family — reds, maroons, rusts and golds — so category pills stay
+  /// distinguishable while the feed as a whole reads as party-branded.
   static Color categoryColor(String category) {
     switch (category) {
       case NewsCategories.vijayPolitical:
-        return const Color(0xFFC62828);
+        return tvkRed; // TVK red
       case NewsCategories.partyNews:
-        return const Color(0xFF9A5B00);
+        return const Color(0xFF8E1426); // deep maroon
       case NewsCategories.officeBearers:
-        return const Color(0xFF3949AB);
+        return const Color(0xFF9A5B00); // dark amber
       case NewsCategories.members:
-        return const Color(0xFF00695C);
+        return const Color(0xFFB03A00); // burnt orange
       case NewsCategories.eventsAndMeetings:
-        return const Color(0xFF6A1B9A);
+        return const Color(0xFF9D174D); // wine red
       case NewsCategories.politicalReactions:
-        return const Color(0xFF1565C0);
+        return const Color(0xFF9C3B12); // rust
       case NewsCategories.controversies:
-        return const Color(0xFF8D2B2B);
+        return const Color(0xFF6B1626); // deep maroon
       case NewsCategories.importantAnnouncements:
-        return const Color(0xFF2E7D32);
+        return const Color(0xFF806000); // dark gold
       default:
         return accent;
     }
   }
 
   static ThemeData get light {
+    final scheme = ColorScheme.fromSeed(
+      seedColor: accent,
+      brightness: Brightness.light,
+    ).copyWith(
+      primary: accent,
+      onPrimary: onAccent,
+      secondary: tvkYellow,
+      onSecondary: tvkRedDeep,
+      surface: background,
+      onSurface: ink,
+      outline: border,
+    );
+
     final base = ThemeData(
       useMaterial3: true,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: accent,
-        brightness: Brightness.light,
-      ).copyWith(surface: background, primary: accent, onPrimary: Colors.white),
+      colorScheme: scheme,
       scaffoldBackgroundColor: background,
       fontFamily: 'NotoSansTamil',
     );
 
     return base.copyWith(
       appBarTheme: const AppBarTheme(
-        backgroundColor: background,
-        foregroundColor: ink,
+        backgroundColor: accent,
+        foregroundColor: onAccent,
+        systemOverlayStyle: SystemUiOverlayStyle.light,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
+        iconTheme: IconThemeData(color: onAccent),
+        actionsIconTheme: IconThemeData(color: onAccent),
+        titleTextStyle: TextStyle(
+          fontFamily: 'NotoSansTamil',
+          fontSize: 20,
+          fontWeight: FontWeight.w700,
+          color: onAccent,
+        ),
       ),
       dividerTheme: const DividerThemeData(color: border, thickness: 1, space: 1),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: ink,
+        backgroundColor: tvkRedDeep,
         contentTextStyle: const TextStyle(
           fontFamily: 'NotoSansTamil',
           color: Colors.white,
           fontSize: 14,
           fontWeight: FontWeight.w500,
         ),
-        actionTextColor: const Color(0xFFFFC857),
+        actionTextColor: tvkYellow,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
       bottomSheetTheme: const BottomSheetThemeData(
@@ -83,7 +119,7 @@ class AppTheme {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: accent,
-          foregroundColor: Colors.white,
+          foregroundColor: onAccent,
           textStyle: const TextStyle(
             fontFamily: 'NotoSansTamil',
             fontSize: 15.5,

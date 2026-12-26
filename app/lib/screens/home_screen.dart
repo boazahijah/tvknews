@@ -17,6 +17,7 @@ import '../widgets/category_bar.dart';
 import '../widgets/news_card_view.dart';
 import '../widgets/status_view.dart';
 import '../widgets/swipe_tutorial.dart';
+import '../widgets/tvk_flag_stripe.dart';
 import 'card_detail_screen.dart';
 
 /// Inshorts-style horizontal swipe feed with Tamil category filters.
@@ -260,19 +261,23 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             const Text(
               TamilTexts.appName,
-              style: TextStyle(fontSize: 21, fontWeight: FontWeight.w700, color: AppTheme.ink, height: 1.1),
+              style: TextStyle(fontSize: 21, fontWeight: FontWeight.w700, color: AppTheme.onAccent, height: 1.1),
             ),
             const SizedBox(height: 2),
             Text(
               TamilTexts.appTagline,
               style: TextStyle(
                 fontSize: 11.5,
-                fontWeight: FontWeight.w500,
-                color: AppTheme.muted.withValues(alpha: 0.95),
+                fontWeight: FontWeight.w600,
+                color: AppTheme.taglineOnAccent.withValues(alpha: 0.95),
                 height: 1.2,
               ),
             ),
           ],
+        ),
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(TvkFlagStripe.defaultHeight),
+          child: TvkFlagStripe(),
         ),
         actions: [
           IconButton(
