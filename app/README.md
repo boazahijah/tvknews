@@ -29,11 +29,12 @@ Everything here uses free tiers and Google's **test** AdMob IDs.
 | `lib/services/analytics_service.dart` | `card_viewed` and `article_opened` events (no-op without Firebase). |
 | `lib/services/ads_service.dart` | Initialises the Mobile Ads SDK. |
 | `lib/theme/app_theme.dart` | TVK flag palette (red `#C1121F`, yellow `#FFC72C`), warm neutrals, red/gold category accents, Material 3 theme, `NotoSansTamil` font. |
-| `lib/screens/home_screen.dart` | Light app bar with the painted TVK flag badge beside the title + flag ribbon, category chips, horizontal `PageView` feed, tutorial overlay, states, deep links. |
+| `lib/screens/home_screen.dart` | Light app bar with the TVK flag badge beside the title + flag ribbon, category chips, horizontal `PageView` feed, tutorial overlay, states, deep links. |
 | `lib/screens/card_detail_screen.dart` | Full-screen in-app article view opened from a notification tap (deep link). |
 | `lib/widgets/` | `NewsCardView`, `CardImage`, `CategoryPill`, `CategoryBar`, `TvkFlagBadge`, `TvkFlagStripe`, `SwipeTutorialOverlay`, `AdBanner`, `AboutSheet`, status views. |
 | `lib/utils/tamil_time.dart` | Tamil relative time ("3 மணி நேரத்திற்கு முன்") and IST dates. |
 | `assets/fonts/NotoSansTamil-*.ttf` | Noto Sans Tamil 400/500/600/700 + `OFL.txt` licence. |
+| `assets/images/tvk_flag.png` | Official TVK flag artwork (CC0, Wikimedia Commons `File:Tamilaga Vettri Kazhagam (TVK) Flag.png`) used for the title badge and About sheet. |
 | `test/` | Unit + widget tests (feed/cache fallback, date/time, labels, cards, disclaimer). |
 | `env.example` | Template for `SUPABASE_URL` / `SUPABASE_ANON_KEY`. |
 

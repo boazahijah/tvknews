@@ -27,7 +27,7 @@ class AboutSheet extends StatelessWidget {
                     borderRadius: BorderRadius.circular(14),
                   ),
                   alignment: Alignment.center,
-                  child: const TvkFlagBadge(width: 38, height: 25),
+                  child: const TvkFlagBadge(width: 48, height: 32),
                 ),
                 const SizedBox(width: 12),
                 const Expanded(

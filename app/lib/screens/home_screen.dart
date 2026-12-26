@@ -259,7 +259,7 @@ class _HomeScreenState extends State<HomeScreen> {
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const TvkFlagBadge(width: 42, height: 28),
+            const TvkFlagBadge(width: 54, height: 36),
             const SizedBox(width: 10),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,

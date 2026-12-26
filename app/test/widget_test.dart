@@ -88,13 +88,16 @@ void main() {
     expect(accents.toSet(), hasLength(8));
   });
 
-  testWidgets('TvkFlagBadge paints the TVK flag for the app bar title', (tester) async {
+  testWidgets('TvkFlagBadge shows the bundled TVK flag artwork for the app bar title', (tester) async {
     await tester.pumpWidget(wrap(const Center(child: TvkFlagBadge())));
     expect(find.bySemanticsLabel('TVK கொடி'), findsOneWidget);
-    expect(
-      find.descendant(of: find.byType(TvkFlagBadge), matching: find.byType(CustomPaint)),
-      findsOneWidget,
+    final image = tester.widget<Image>(
+      find.descendant(of: find.byType(TvkFlagBadge), matching: find.byType(Image)),
     );
+    expect(image.image, isA<AssetImage>());
+    expect((image.image as AssetImage).assetName, TvkFlagBadge.assetPath);
+    expect(TvkFlagBadge.assetPath, 'assets/images/tvk_flag.png');
+    await tester.pump();
     expect(tester.takeException(), isNull);
   });
 
