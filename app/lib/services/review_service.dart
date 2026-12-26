@@ -11,10 +11,17 @@ import 'package:shared_preferences/shared_preferences.dart';
 ///
 /// Guidelines followed (Google Play In-App Review API):
 ///  - no custom pre-prompt questions and no "rate us" button triggers it;
-///  - only after the app has been opened on 3 different days and 8 stories
-///    have been read;
-///  - locally rate-limited to once every 90 days;
-///  - silent on failure and when Play's own quota hides the card.
+///  - only after the app has been opened on several different days and enough
+///    stories have been read (defaults: 3 days, 8 stories);
+///  - asked at most once every 30 days. Play does not tell apps whether the
+///    user actually reviewed, so the cooldown applies either way and Play's
+///    own quota hides the card if the user already reviewed;
+///  - silent on failure and when Play's quota hides the card.
+///
+/// Testing on a Play-distributed build: the thresholds can be lowered with
+/// `--dart-define=REVIEW_MIN_DAYS=1 --dart-define=REVIEW_MIN_CARDS=1` so the
+/// card can be checked without waiting days. Production builds use the
+/// defaults.
 ///
 /// Google Play only shows the card for apps installed from the Play Store
 /// (internal testing track, closed/open testing or production). On a
@@ -22,9 +29,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 class ReviewService {
   const ReviewService._();
 
-  static const int minDaysUsed = 3;
-  static const int minCardsRead = 8;
-  static const Duration cooldown = Duration(days: 90);
+  static const int minDaysUsed = int.fromEnvironment('REVIEW_MIN_DAYS', defaultValue: 3);
+  static const int minCardsRead = int.fromEnvironment('REVIEW_MIN_CARDS', defaultValue: 8);
+  static const Duration cooldown = Duration(days: 30);
 
   static const String daysUsedKey = 'tvk_news_review_days_v1';
   static const String cardsReadKey = 'tvk_news_review_cards_v1';
@@ -62,7 +69,7 @@ class ReviewService {
     }
   }
 
-  /// Pure eligibility check: 3 different days, 8 stories, 90-day cooldown.
+  /// Pure eligibility check: 3 different days, 8 stories, 30-day cooldown.
   static bool isEligible({
     required int daysUsed,
     required int cardsRead,

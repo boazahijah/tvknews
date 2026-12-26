@@ -175,13 +175,15 @@ class _HomeScreenState extends State<HomeScreen> {
     if (_lastLoggedCardId == card.id) return;
     _lastLoggedCardId = card.id;
     AnalyticsService.logCardViewed(card);
-    unawaited(ReviewService.recordCardRead());
-    unawaited(_maybeAskForReview());
+    unawaited(_trackReadAndMaybeReview());
   }
 
   // -- in-app review -------------------------------------------------------------
 
-  Future<void> _maybeAskForReview() async {
+  Future<void> _trackReadAndMaybeReview() async {
+    // Count the story first so the very read that crosses the threshold can
+    // trigger the review card.
+    await ReviewService.recordCardRead();
     if (_reviewRequestedThisSession || _showTutorial) return;
     final asked = await ReviewService.maybeAskForReview();
     if (asked) _reviewRequestedThisSession = true;

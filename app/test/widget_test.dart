@@ -61,8 +61,9 @@ void main() {
   });
 
   group('ReviewService', () {
-    test('eligibility needs 3 different days, 8 stories and respects the 90-day cooldown', () {
+    test('eligibility needs 3 different days, 8 stories and respects the 30-day cooldown', () {
       final now = DateTime(2026, 12, 26);
+      expect(ReviewService.cooldown, const Duration(days: 30));
       expect(ReviewService.isEligible(daysUsed: 2, cardsRead: 20, now: now), isFalse);
       expect(ReviewService.isEligible(daysUsed: 3, cardsRead: 7, now: now), isFalse);
       expect(ReviewService.isEligible(daysUsed: 3, cardsRead: 8, now: now), isTrue);
@@ -70,7 +71,7 @@ void main() {
         ReviewService.isEligible(
           daysUsed: 3,
           cardsRead: 8,
-          lastAsked: now.subtract(const Duration(days: 89)),
+          lastAsked: now.subtract(const Duration(days: 29)),
           now: now,
         ),
         isFalse,
@@ -79,7 +80,7 @@ void main() {
         ReviewService.isEligible(
           daysUsed: 3,
           cardsRead: 8,
-          lastAsked: now.subtract(const Duration(days: 90)),
+          lastAsked: now.subtract(const Duration(days: 30)),
           now: now,
         ),
         isTrue,

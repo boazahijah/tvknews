@@ -310,9 +310,12 @@ What it includes:
   `app/android/app/src/main/AndroidManifest.xml`).
 - Play **In-App Review** prompt (`in_app_review`): after 3 different days of use and 8 stories
   read, the native Play rating card (stars + optional comment) is requested automatically,
-  at most once every 90 days. No pre-prompt or button is used, per Google's guidelines.
+  at most once every 30 days. Play does not reveal whether the user actually reviewed, so the
+  cooldown applies regardless. No pre-prompt or button is used, per Google's guidelines.
   It only shows for builds installed from Google Play (internal testing track or
-  production); sideloaded APKs complete the request silently.
+  production); sideloaded APKs complete the request silently. For Play testing, lower the
+  gate with `--dart-define=REVIEW_MIN_DAYS=1 --dart-define=REVIEW_MIN_CARDS=1` (production
+  builds keep the 3/8 defaults).
 - TVK party-colour theme: light/ivory app bar with the real TVK flag artwork
   (`assets/images/tvk_flag.png`, `TvkFlagBadge`, CC0 via Wikimedia Commons) beside the title
   and a thin red–yellow–red flag ribbon beneath it (also on each card),
