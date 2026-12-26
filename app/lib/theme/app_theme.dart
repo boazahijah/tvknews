@@ -18,7 +18,6 @@ class AppTheme {
   static const Color tvkYellowSoft = Color(0xFFFFF3D2);
   static const Color tvkYellowBorder = Color(0xFFEFCF7E);
   static const Color onAccent = Color(0xFFFFFFFF);
-  static const Color taglineOnAccent = Color(0xFFFFE7A6);
 
   // -- Warm neutrals derived from the brand palette ---------------------------
   static const Color ink = Color(0xFF221614);
@@ -82,20 +81,23 @@ class AppTheme {
     );
 
     return base.copyWith(
+      // Light header so news photos (often red-backed for TVK stories) and the
+      // red–yellow flag badge do not merge into the bar. The party identity
+      // sits in the badge, the flag ribbon below the bar and red icons.
       appBarTheme: const AppBarTheme(
-        backgroundColor: accent,
-        foregroundColor: onAccent,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
+        backgroundColor: surface,
+        foregroundColor: ink,
+        systemOverlayStyle: SystemUiOverlayStyle.dark,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
-        iconTheme: IconThemeData(color: onAccent),
-        actionsIconTheme: IconThemeData(color: onAccent),
+        iconTheme: IconThemeData(color: accent),
+        actionsIconTheme: IconThemeData(color: accent),
         titleTextStyle: TextStyle(
           fontFamily: 'NotoSansTamil',
           fontSize: 20,
           fontWeight: FontWeight.w700,
-          color: onAccent,
+          color: ink,
         ),
       ),
       dividerTheme: const DividerThemeData(color: border, thickness: 1, space: 1),

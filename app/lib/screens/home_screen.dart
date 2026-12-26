@@ -17,6 +17,7 @@ import '../widgets/category_bar.dart';
 import '../widgets/news_card_view.dart';
 import '../widgets/status_view.dart';
 import '../widgets/swipe_tutorial.dart';
+import '../widgets/tvk_flag_badge.dart';
 import '../widgets/tvk_flag_stripe.dart';
 import 'card_detail_screen.dart';
 
@@ -255,23 +256,40 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         toolbarHeight: 62,
         titleSpacing: 16,
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text(
-              TamilTexts.appName,
-              style: TextStyle(fontSize: 21, fontWeight: FontWeight.w700, color: AppTheme.onAccent, height: 1.1),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              TamilTexts.appTagline,
-              style: TextStyle(
-                fontSize: 11.5,
-                fontWeight: FontWeight.w600,
-                color: AppTheme.taglineOnAccent.withValues(alpha: 0.95),
-                height: 1.2,
-              ),
+            const TvkFlagBadge(width: 42, height: 28),
+            const SizedBox(width: 10),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(text: 'TVK', style: TextStyle(color: AppTheme.accent)),
+                      TextSpan(text: ' News'),
+                    ],
+                  ),
+                  style: TextStyle(
+                    fontSize: 21,
+                    fontWeight: FontWeight.w700,
+                    color: AppTheme.ink,
+                    height: 1.1,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  TamilTexts.appTagline,
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.accentDark.withValues(alpha: 0.95),
+                    height: 1.2,
+                  ),
+                ),
+              ],
             ),
           ],
         ),

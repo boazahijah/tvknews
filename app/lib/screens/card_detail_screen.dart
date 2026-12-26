@@ -90,7 +90,7 @@ class _CardDetailScreenState extends State<CardDetailScreen> {
       appBar: AppBar(
         title: const Text(
           'செய்தி',
-          style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: AppTheme.onAccent),
+          style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: AppTheme.ink),
         ),
         bottom: const PreferredSize(
           preferredSize: Size.fromHeight(TvkFlagStripe.defaultHeight),

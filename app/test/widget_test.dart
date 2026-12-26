@@ -16,6 +16,7 @@ import 'package:tvk_news/widgets/category_bar.dart';
 import 'package:tvk_news/widgets/news_card_view.dart';
 import 'package:tvk_news/widgets/status_view.dart';
 import 'package:tvk_news/widgets/swipe_tutorial.dart';
+import 'package:tvk_news/widgets/tvk_flag_badge.dart';
 import 'package:tvk_news/widgets/tvk_flag_stripe.dart';
 
 NewsCard makeCard({String? imageUrl, String? summary}) => NewsCard(
@@ -62,8 +63,9 @@ void main() {
     final theme = AppTheme.light;
     expect(AppTheme.tvkRed, const Color(0xFFC1121F));
     expect(AppTheme.tvkYellow, const Color(0xFFFFC72C));
-    expect(theme.appBarTheme.backgroundColor, AppTheme.tvkRed);
-    expect(theme.appBarTheme.foregroundColor, Colors.white);
+    // The app bar stays light so red photos and the flag badge stand out.
+    expect(theme.appBarTheme.backgroundColor, AppTheme.surface);
+    expect(theme.appBarTheme.foregroundColor, AppTheme.ink);
     expect(theme.colorScheme.primary, AppTheme.tvkRed);
     expect(theme.colorScheme.secondary, AppTheme.tvkYellow);
     expect(theme.scaffoldBackgroundColor, AppTheme.background);
@@ -84,6 +86,16 @@ void main() {
       expect(colour.r, greaterThan(colour.b));
     }
     expect(accents.toSet(), hasLength(8));
+  });
+
+  testWidgets('TvkFlagBadge paints the TVK flag for the app bar title', (tester) async {
+    await tester.pumpWidget(wrap(const Center(child: TvkFlagBadge())));
+    expect(find.bySemanticsLabel('TVK கொடி'), findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(TvkFlagBadge), matching: find.byType(CustomPaint)),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('TvkFlagStripe renders the red-yellow-red ribbon', (tester) async {
@@ -354,6 +366,10 @@ void main() {
 
       expect(find.byType(SwipeTutorialOverlay), findsNothing);
       expect(find.text('தலைப்பு 1'), findsOneWidget);
+      // The TVK flag sits beside the app title.
+      expect(find.byType(TvkFlagBadge), findsOneWidget);
+      expect(find.text('TVK News'), findsOneWidget);
+      expect(find.byType(TvkFlagStripe), findsNWidgets(2)); // app bar + card
 
       // Horizontal paging: drag left on the card to open the next story.
       await tester.drag(find.byType(PageView), const Offset(-340, 0));

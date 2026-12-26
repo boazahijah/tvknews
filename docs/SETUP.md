@@ -308,10 +308,11 @@ What it includes:
   Analytics events. All of it stays off until `app/android/app/google-services.json` is added.
 - Google's **test** AdMob IDs for the bottom banner (see `app/lib/config/app_config.dart` and
   `app/android/app/src/main/AndroidManifest.xml`).
-- TVK party-colour theme: deep red app bar (`#C1121F`) with a thin red–yellow–red
-  flag ribbon beneath it (also on each card), golden-yellow accents (`#FFC72C`), warm cream
-  background, and category pills in a red/maroon/gold family. Colour constants live in
-  `app/lib/theme/app_theme.dart`.
+- TVK party-colour theme: light/ivory app bar with a small painted TVK flag (`TvkFlagBadge`)
+  beside the title and a thin red–yellow–red flag ribbon beneath it (also on each card),
+  red `#C1121F` and golden-yellow `#FFC72C` accents, warm cream background, and category
+  pills in a red/maroon/gold family. Colour constants live in `app/lib/theme/app_theme.dart`.
+  The header is intentionally light so red-backed news photos do not blend into it.
 - Noto Sans Tamil font (OFL) bundled in `app/assets/fonts/`.
 
 No extra pipeline secrets are needed for the app. Firebase is optional and can be added later:

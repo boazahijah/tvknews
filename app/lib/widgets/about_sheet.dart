@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../config/tamil_texts.dart';
 import '../theme/app_theme.dart';
+import 'tvk_flag_badge.dart';
 
 /// "செயலி பற்றி" bottom sheet: Tamil disclaimer + how the aggregator works.
 class AboutSheet extends StatelessWidget {
@@ -25,7 +26,8 @@ class AboutSheet extends StatelessWidget {
                     color: AppTheme.accentSoft,
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  child: const Icon(Icons.newspaper_rounded, color: AppTheme.accent, size: 26),
+                  alignment: Alignment.center,
+                  child: const TvkFlagBadge(width: 38, height: 25),
                 ),
                 const SizedBox(width: 12),
                 const Expanded(
