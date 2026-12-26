@@ -45,7 +45,7 @@ class SplashScreen extends StatefulWidget {
 class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderStateMixin {
   static const double _medallionBox = 180; // 700/720 * 180 = 175dp medallion, same as native
   static const double _liftDistance = 64;
-  static const double _elephantMaxWidth = 86;
+  static const double _elephantMaxWidth = 98;
   static const double _elephantInset = 4;
 
   late final AnimationController _controller;
@@ -109,11 +109,12 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
           builder: (context, constraints) {
             final width = constraints.maxWidth;
             final height = constraints.maxHeight;
-            // The flag elephant sprite keeps its 310:239 aspect ratio. Shrink
-            // it on narrow screens so it never collides with the medallion.
+            // The flag elephant sprite keeps its 310:239 aspect ratio. Keep
+            // ~5dp between its tusk tip and the medallion ring on every phone,
+            // shrinking further only on narrow screens.
             final elephantWidth = math.min(
               _elephantMaxWidth,
-              math.max(52.0, (width - _medallionBox) / 2 - 6),
+              math.max(54.0, (width - _medallionBox) / 2 - 2),
             );
             final elephantSize = Size(
               elephantWidth,
@@ -147,7 +148,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                 final iconCenter = Offset(width / 2, height / 2 - lift);
 
                 // Elephant targets flank the medallion, below its centre line.
-                final elephantY = iconCenter.dy + 48 - elephantLift;
+                final elephantY = iconCenter.dy + 46 - elephantLift;
                 final leftTargetX = _elephantInset + elephantSize.width / 2;
                 final rightTargetX = width - _elephantInset - elephantSize.width / 2;
                 final leftX = leftTargetX +
