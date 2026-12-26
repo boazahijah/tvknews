@@ -17,7 +17,8 @@ Everything here uses free tiers and Google's **test** AdMob IDs.
 | Path | Purpose |
 | --- | --- |
 | `lib/main.dart` | Locks portrait and immediately draws the animated splash via `StartupGate`. |
-| `lib/screens/splash_screen.dart` | Animated TVK splash (medallion, golden rays, halo rings, title, tagline, flag ribbon) matching the native splash's first frame. |
+| `lib/screens/splash_screen.dart` | Animated TVK splash (medallion, grey trunk-raising elephants, golden sparkles, title, tagline, flag ribbon) matching the native splash's first frame. |
+| `lib/widgets/trunk_elephant.dart` | The grey elephant cut directly from the TVK flag artwork (`assets/images/flag_elephant.png`); leans in on arrival, then rears up into the exact flag pose (bent raised front legs, trunk up). Used in mirrored pairs on the splash. |
 | `lib/screens/startup_gate.dart` | Runs bootstrap behind the splash, mounts `HomeScreen` underneath once ready, then zoom-fades the splash away. |
 | `lib/services/app_bootstrap.dart` | Startup work behind the splash: Supabase, optional Firebase, AdMob, review session counter. |
 | `lib/config/app_config.dart` | `--dart-define` values, FCM topic `tvk_news`, cache/fetch limits (20), AdMob test IDs. |
@@ -148,9 +149,12 @@ Output: `app/build/app/outputs/flutter-apk/app-release.apk`.
     launch, Android shows the native splash (same red `#B0111E` and the same
     175dp medallion centred on screen, including Android 12+'s system splash).
     The Flutter `SplashScreen` takes over on that exact first frame, then:
-    golden rays and a warm glow fade in, the medallion pops and glides up while
-    two golden rings ripple out, `TVK Daily News` (yellow + white) rises in, followed
-    by `தவெக செய்திகள்` and the red–yellow–red flag ribbon. The finite ~2.4s
+    a warm glow and twinkling golden sparkles fade in, the two grey elephants
+    from the party flag stride in from the left and right edges, and the medallion
+    pops and glides up while the elephants rear up from a forward lean into the
+    exact flag pose (both front legs bent and lifted, trunks raised in salute);
+    `TVK Daily News` (yellow + white) rises in, followed by `தவெக செய்திகள்` and
+    the red–yellow–red flag ribbon. The finite ~2.4s
     animation runs while `AppBootstrap` initialises Supabase/Firebase/AdMob
     behind it; the feed mounts underneath, then the splash zoom-fades away
     (420 ms). With Android's "Remove animations" setting the splash jumps
@@ -176,6 +180,11 @@ dart run flutter_native_splash:create    # launch backgrounds + Android 12+ spla
 - Source artwork for the medallion: the supplied `tvkappicon` image
   (`design/icon_source.webp`). The icon reaches the phone after reinstall;
   uninstall/relaunch the launcher or restart the phone if the old icon is cached.
+- Splash elephants: `assets/images/flag_elephant.png` is extracted from the flag
+  artwork `assets/images/tvk_flag.png` by `python3 design/extract_flag_elephant.py`
+  (needs Pillow) — the left flag elephant is cut out of the yellow band with clean
+  alpha, and the right one is mirrored at runtime. Re-run the script only if the
+  flag artwork changes.
 
 ### Analytics events (Firebase Analytics, when configured)
 

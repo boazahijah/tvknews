@@ -326,8 +326,10 @@ What it includes:
   (`app/design/icon_source.webp`): adaptive launcher icon (red gradient background + circular
   medallion foreground, `flutter_launcher_icons`) and a native splash in `#B0111E`
   (`flutter_native_splash`, including Android 12+ system splash) that hands over seamlessly
-  to the animated Flutter splash (golden rays, halo rings, medallion pop-and-glide,
-  `TVK Daily News` title, `தவெக செய்திகள்` tagline, flag ribbon) while services initialise
+  to the animated Flutter splash (warm glow, golden sparkles, the two grey elephants cut from
+  the party flag striding in and rearing up into their exact flag pose — bent raised front legs
+  and trunks up — medallion pop-and-glide, `TVK Daily News` title, `தவெக செய்திகள்` tagline,
+  flag ribbon) while services initialise
   behind it. The launcher label, in-app title, splash title and About header all use the app
   name **TVK Daily News** (`TamilTexts.appName` + `AndroidManifest.xml`); the package ID
   `com.tvknews.tvk_news` and FCM/channel id `tvk_news` are unchanged.
@@ -342,7 +344,7 @@ FCM/Analytics automatically once `google-services.json` is present.
 
 - [ ] `cd app && flutter analyze` → no issues.
 - [ ] `cd app && flutter test` → all tests pass.
-- [ ] Launcher shows the medallion app icon and launch plays the animated TVK splash (native → rays/rings → title/tagline/ribbon → zoom-fade into the feed).
+- [ ] Launcher shows the medallion app icon and launch plays the animated TVK splash (native → elephants + sparkles → title/tagline/ribbon → zoom-fade into the feed).
 - [ ] `flutter run --dart-define=...` shows real Tamil cards from your Supabase project.
 - [ ] Category chips filter cards; swipe left/right moves between cards; each card shows the full news in-app (no external browser).
 - [ ] First launch shows the animated left-swipe tutorial; it is not shown again after dismissal/relaunch.

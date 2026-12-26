@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../config/tamil_texts.dart';
 import '../theme/app_theme.dart';
+import '../widgets/trunk_elephant.dart';
 import '../widgets/tvk_flag_stripe.dart';
 
 /// Animated splash screen shown while [AppBootstrap] runs.
@@ -12,10 +13,12 @@ import '../widgets/tvk_flag_stripe.dart';
 /// The first frame matches the native Android splash exactly: the same red
 /// background and the same 175dp circular TVK medallion at the centre of the
 /// screen. It then comes alive:
-///   1. golden rays and a warm glow radiate out from behind the medallion;
-///   2. the medallion pops and glides up, while two golden rings ripple out;
-///   3. “TVK Daily News” (yellow + white) rises in, followed by the Tamil tagline
-///      `தவெக செய்திகள்` and the red–yellow–red flag ribbon.
+///   1. a warm glow and golden sparkles fade in around the medallion;
+///   2. the medallion pops and glides up while the two grey elephants cut from
+///      the TVK flag stride in from the left and right and rear up into their
+///      flag pose — both front legs bent and lifted, trunks raised in salute;
+///   3. “TVK Daily News” (yellow + white) rises in, followed by the Tamil
+///      tagline `தவெக செய்திகள்` and the red–yellow–red flag ribbon.
 ///
 /// The animation is finite (no endless loop) so it can settle and hand over to
 /// the feed; [onFinished] fires once when it completes.
@@ -42,6 +45,8 @@ class SplashScreen extends StatefulWidget {
 class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderStateMixin {
   static const double _medallionBox = 180; // 700/720 * 180 = 175dp medallion, same as native
   static const double _liftDistance = 64;
+  static const double _elephantMaxWidth = 86;
+  static const double _elephantInset = 4;
 
   late final AnimationController _controller;
   bool _notified = false;
@@ -104,6 +109,16 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
           builder: (context, constraints) {
             final width = constraints.maxWidth;
             final height = constraints.maxHeight;
+            // The flag elephant sprite keeps its 310:239 aspect ratio. Shrink
+            // it on narrow screens so it never collides with the medallion.
+            final elephantWidth = math.min(
+              _elephantMaxWidth,
+              math.max(52.0, (width - _medallionBox) / 2 - 6),
+            );
+            final elephantSize = Size(
+              elephantWidth,
+              elephantWidth / TrunkElephant.aspectRatio,
+            );
             return AnimatedBuilder(
               animation: _controller,
               builder: (context, _) {
@@ -111,19 +126,34 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
 
                 // -- motion curves -------------------------------------------------
                 final glow = _segment(t, 0.0, 0.45);
-                final rays = _segment(t, 0.05, 0.5);
-                final raysRotation = -0.20 + 0.40 * Curves.easeOutCubic.transform(t);
                 final lift = _segment(t, 0.10, 0.50, Curves.easeInOutCubic) * _liftDistance;
                 final pop = _segment(t, 0.08, 0.32);
                 final settle = _segment(t, 0.32, 0.60, Curves.easeInOutCubic);
                 final medallionScale = 1.0 + 0.06 * pop - 0.06 * settle;
-                final ringA = _segment(t, 0.14, 0.68, Curves.easeOutCubic);
-                final ringB = _segment(t, 0.32, 0.90, Curves.easeOutCubic);
+
+                // Elephants stride in from the edges, then salute in turn.
+                final leftIn = _segment(t, 0.14, 0.54);
+                final rightIn = _segment(t, 0.18, 0.58);
+                // Linear progress; TrunkElephant applies its own easeOutBack
+                // so the elephants rear up with a lively salute overshoot.
+                final leftTrunk = _segment(t, 0.40, 0.82, Curves.linear);
+                final rightTrunk = _segment(t, 0.44, 0.86, Curves.linear);
+                final elephantLift = _segment(t, 0.40, 0.84, Curves.easeOutCubic) * 5;
+
                 final titleIn = _segment(t, 0.38, 0.72);
                 final taglineIn = _segment(t, 0.52, 0.84);
                 final ribbonIn = _segment(t, 0.58, 0.94);
 
                 final iconCenter = Offset(width / 2, height / 2 - lift);
+
+                // Elephant targets flank the medallion, below its centre line.
+                final elephantY = iconCenter.dy + 48 - elephantLift;
+                final leftTargetX = _elephantInset + elephantSize.width / 2;
+                final rightTargetX = width - _elephantInset - elephantSize.width / 2;
+                final leftX = leftTargetX +
+                    (1 - leftIn) * -(elephantSize.width + _elephantInset + 16);
+                final rightX = rightTargetX +
+                    (1 - rightIn) * (elephantSize.width + _elephantInset + 16);
 
                 return Stack(
                   fit: StackFit.expand,
@@ -161,16 +191,38 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                       ),
                     ),
 
-                    // Golden rays + expanding halo rings, centred on the medallion.
+                    // Twinkling golden sparkles around the medallion.
                     IgnorePointer(
                       child: CustomPaint(
-                        painter: _SplashBurstPainter(
+                        painter: _SplashStarsPainter(
                           center: iconCenter,
-                          raysOpacity: rays,
-                          raysRotation: raysRotation,
-                          ringA: ringA,
-                          ringB: ringB,
+                          progress: t,
                         ),
+                      ),
+                    ),
+
+                    // Left flag elephant, facing the medallion.
+                    Positioned(
+                      left: leftX - elephantSize.width / 2,
+                      top: elephantY - elephantSize.height / 2,
+                      width: elephantSize.width,
+                      height: elephantSize.height,
+                      child: TrunkElephant(
+                        size: elephantSize,
+                        trunkRaise: leftTrunk,
+                      ),
+                    ),
+
+                    // Right flag elephant, mirrored to face the medallion.
+                    Positioned(
+                      left: rightX - elephantSize.width / 2,
+                      top: elephantY - elephantSize.height / 2,
+                      width: elephantSize.width,
+                      height: elephantSize.height,
+                      child: TrunkElephant(
+                        size: elephantSize,
+                        facingRight: false,
+                        trunkRaise: rightTrunk,
                       ),
                     ),
 
@@ -322,82 +374,86 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   }
 }
 
-/// Paints the rotating golden rays and the two halo rings radiating from the
-/// medallion. Kept in one painter so the splash only costs one custom layer.
-class _SplashBurstPainter extends CustomPainter {
-  const _SplashBurstPainter({
-    required this.center,
-    required this.raysOpacity,
-    required this.raysRotation,
-    required this.ringA,
-    required this.ringB,
-  });
+/// One four-point sparkle around the medallion.
+class _SparkleSpec {
+  const _SparkleSpec(this.offset, this.radius, this.appearAt, this.phase, {this.warm = true});
+
+  /// Position relative to the medallion centre, in logical pixels.
+  final Offset offset;
+  final double radius;
+
+  /// Animation progress (0..1) at which this sparkle starts to pop in.
+  final double appearAt;
+
+  /// Phase offset so the sparkles twinkle out of sync.
+  final double phase;
+
+  /// True = golden yellow; false = warm cream white.
+  final bool warm;
+}
+
+/// Paints the golden sparkles that pop in around the medallion and twinkle
+/// softly. They stay clear of the title block and the elephants' path.
+class _SplashStarsPainter extends CustomPainter {
+  const _SplashStarsPainter({required this.center, required this.progress});
 
   final Offset center;
-  final double raysOpacity;
-  final double raysRotation;
-  final double ringA;
-  final double ringB;
+  final double progress;
 
-  static const int _rayCount = 30;
-  static const double _medallionRadius = 87.5;
+  static const List<_SparkleSpec> _sparkles = [
+    _SparkleSpec(Offset(-120, -98), 6.5, 0.18, 0.0),
+    _SparkleSpec(Offset(-64, -128), 9.0, 0.26, 1.4, warm: false),
+    _SparkleSpec(Offset(0, -146), 6.0, 0.22, 2.4),
+    _SparkleSpec(Offset(64, -128), 9.0, 0.26, 3.3, warm: false),
+    _SparkleSpec(Offset(120, -98), 6.5, 0.18, 4.2),
+    _SparkleSpec(Offset(-146, -44), 5.0, 0.32, 5.1, warm: false),
+    _SparkleSpec(Offset(146, -44), 5.0, 0.32, 0.9),
+    _SparkleSpec(Offset(-134, -22), 4.5, 0.36, 2.0),
+    _SparkleSpec(Offset(134, -22), 4.5, 0.36, 3.8, warm: false),
+    _SparkleSpec(Offset(-40, -144), 3.6, 0.40, 1.1),
+    _SparkleSpec(Offset(40, -144), 3.6, 0.40, 4.7, warm: false),
+  ];
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (raysOpacity > 0) {
-      final yellowPaint = Paint()
-        ..strokeCap = StrokeCap.round
-        ..strokeWidth = 4.2
-        ..color = AppTheme.tvkYellow.withValues(alpha: 0.12 * raysOpacity);
-      final lightPaint = Paint()
-        ..strokeCap = StrokeCap.round
-        ..strokeWidth = 3.0
-        ..color = Colors.white.withValues(alpha: 0.075 * raysOpacity);
+    for (final spec in _sparkles) {
+      final local = ((progress - spec.appearAt) / 0.22).clamp(0.0, 1.0);
+      if (local <= 0) continue;
 
-      for (var i = 0; i < _rayCount; i++) {
-        final angle = raysRotation + (i * 2 * math.pi / _rayCount);
-        final direction = Offset(math.cos(angle), math.sin(angle));
-        final isLong = i.isEven;
-        final start = center + direction * (_medallionRadius + 10);
-        final end = center + direction * (_medallionRadius + (isLong ? 142 : 96));
-        canvas.drawLine(start, end, isLong ? yellowPaint : lightPaint);
-        if (isLong) {
-          // Small golden spark at the tip of every other ray.
-          canvas.drawCircle(
-            end,
-            2.4,
-            Paint()..color = AppTheme.tvkYellow.withValues(alpha: 0.22 * raysOpacity),
-          );
-        }
-      }
+      // Pop in with a gentle overshoot, then twinkle.
+      final pop = Curves.easeOutBack.transform(local);
+      final wave = math.sin(progress * math.pi * 7 + spec.phase);
+      final radius = spec.radius * pop * (0.88 + 0.12 * wave);
+      final alpha = local * (0.80 + 0.20 * wave);
+      final color = spec.warm ? AppTheme.tvkYellow : const Color(0xFFFFF3D2);
+      final c = center + spec.offset;
+
+      // Soft halo behind each sparkle.
+      canvas.drawCircle(
+        c,
+        radius * 1.9,
+        Paint()..color = color.withValues(alpha: 0.14 * alpha),
+      );
+      // Concave four-point star.
+      final k = radius * 0.16;
+      final star = Path()
+        ..moveTo(c.dx, c.dy - radius)
+        ..quadraticBezierTo(c.dx + k, c.dy - k, c.dx + radius, c.dy)
+        ..quadraticBezierTo(c.dx + k, c.dy + k, c.dx, c.dy + radius)
+        ..quadraticBezierTo(c.dx - k, c.dy + k, c.dx - radius, c.dy)
+        ..quadraticBezierTo(c.dx - k, c.dy - k, c.dx, c.dy - radius)
+        ..close();
+      canvas.drawPath(
+        star,
+        Paint()
+          ..color = color.withValues(alpha: alpha)
+          ..isAntiAlias = true,
+      );
     }
-
-    _paintRing(canvas, ringA);
-    _paintRing(canvas, ringB);
-  }
-
-  void _paintRing(Canvas canvas, double progress) {
-    if (progress <= 0 || progress >= 1) return;
-    final eased = Curves.easeOutCubic.transform(progress);
-    final radius = _medallionRadius + 3 + eased * 92;
-    final fade = (1 - progress) * (1 - progress);
-    final stroke = 3.0 - 1.6 * eased;
-    canvas.drawCircle(
-      center,
-      radius,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = stroke
-        ..color = AppTheme.tvkYellow.withValues(alpha: 0.55 * fade),
-    );
   }
 
   @override
-  bool shouldRepaint(covariant _SplashBurstPainter oldDelegate) {
-    return oldDelegate.center != center ||
-        oldDelegate.raysOpacity != raysOpacity ||
-        oldDelegate.raysRotation != raysRotation ||
-        oldDelegate.ringA != ringA ||
-        oldDelegate.ringB != ringB;
+  bool shouldRepaint(covariant _SplashStarsPainter oldDelegate) {
+    return oldDelegate.center != center || oldDelegate.progress != progress;
   }
 }

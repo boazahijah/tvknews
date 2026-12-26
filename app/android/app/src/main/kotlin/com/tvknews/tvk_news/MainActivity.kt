@@ -21,8 +21,9 @@ class MainActivity : FlutterActivity() {
     private fun createNewsNotificationChannel() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val manager = getSystemService(NotificationManager::class.java) ?: return
-        if (manager.getNotificationChannel(NEWS_CHANNEL_ID) != null) return
 
+        // Re-creating an existing channel updates its display name/description
+        // (so a renamed app also refreshes the channel shown in system settings).
         val channel = NotificationChannel(
             NEWS_CHANNEL_ID,
             "TVK Daily News",
