@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../config/tamil_texts.dart';
 import '../models/news_card.dart';
 import '../models/news_category.dart';
 import '../theme/app_theme.dart';
@@ -109,7 +110,7 @@ class NewsCardView extends StatelessWidget {
                                 const SizedBox(width: 6),
                                 Expanded(
                                   child: Text(
-                                    sourceName.isEmpty ? 'TVK News' : sourceName,
+                                    sourceName.isEmpty ? TamilTexts.appName : sourceName,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(

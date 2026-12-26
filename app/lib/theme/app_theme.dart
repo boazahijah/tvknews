@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../models/news_category.dart';
 
-/// Visual language for TVK News, built around the TVK party colours: the deep
+/// Visual language for TVK Daily News, built around the TVK party colours: the deep
 /// red and golden yellow of the TVK flag. Surfaces stay warm and readable for
 /// long Tamil text, while the app bar, chips, cards and category accents carry
 /// the red–yellow identity.

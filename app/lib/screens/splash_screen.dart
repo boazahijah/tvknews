@@ -14,7 +14,7 @@ import '../widgets/tvk_flag_stripe.dart';
 /// screen. It then comes alive:
 ///   1. golden rays and a warm glow radiate out from behind the medallion;
 ///   2. the medallion pops and glides up, while two golden rings ripple out;
-///   3. “TVK News” (yellow + white) rises in, followed by the Tamil tagline
+///   3. “TVK Daily News” (yellow + white) rises in, followed by the Tamil tagline
 ///      `தவெக செய்திகள்` and the red–yellow–red flag ribbon.
 ///
 /// The animation is finite (no endless loop) so it can settle and hand over to
@@ -232,17 +232,17 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                                         style: TextStyle(color: AppTheme.tvkYellow),
                                       ),
                                       TextSpan(
-                                        text: ' News',
+                                        text: ' Daily News',
                                         style: TextStyle(color: Colors.white),
                                       ),
                                     ],
                                   ),
                                   style: TextStyle(
                                     fontFamily: 'NotoSansTamil',
-                                    fontSize: 43,
+                                    fontSize: 40,
                                     fontWeight: FontWeight.w800,
                                     height: 1.08,
-                                    letterSpacing: 0.2,
+                                    letterSpacing: 0.1,
                                     shadows: [
                                       Shadow(
                                         color: Color(0x73000000),

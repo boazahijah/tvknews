@@ -1,4 +1,4 @@
-# TVK News — Setup Guide
+# TVK Daily News — Setup Guide
 
 Everything in this project runs on **free tiers only** ($0/month): Supabase Free, Google AI Studio
 free tier (Gemini), GitHub Actions (public repo), and Firebase Cloud Messaging (Spark plan).
@@ -326,8 +326,11 @@ What it includes:
   (`app/design/icon_source.webp`): adaptive launcher icon (red gradient background + circular
   medallion foreground, `flutter_launcher_icons`) and a native splash in `#B0111E`
   (`flutter_native_splash`, including Android 12+ system splash) that hands over seamlessly
-  to the animated Flutter splash (golden rays, halo rings, medallion pop-and-glide, `TVK News`
-  title, `தவெக செய்திகள்` tagline, flag ribbon) while services initialise behind it.
+  to the animated Flutter splash (golden rays, halo rings, medallion pop-and-glide,
+  `TVK Daily News` title, `தவெக செய்திகள்` tagline, flag ribbon) while services initialise
+  behind it. The launcher label, in-app title, splash title and About header all use the app
+  name **TVK Daily News** (`TamilTexts.appName` + `AndroidManifest.xml`); the package ID
+  `com.tvknews.tvk_news` and FCM/channel id `tvk_news` are unchanged.
   A 512px `play_store_icon_512.png` is ready for the Phase 3 store listing.
 - Noto Sans Tamil font (OFL) bundled in `app/assets/fonts/`.
 

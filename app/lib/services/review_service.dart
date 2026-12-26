@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:in_app_review/in_app_review.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Asks engaged readers to rate TVK News using Google Play's In-App Review
+/// Asks engaged readers to rate TVK Daily News using Google Play's In-App Review
 /// API. Google Play shows its own bottom card (1–5 stars + optional comment)
 /// over the feed; submitting updates the Play Store rating without leaving the
 /// app.

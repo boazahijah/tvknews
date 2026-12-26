@@ -1,4 +1,4 @@
-# TVK News — Flutter app (Phase 2)
+# TVK Daily News — Flutter app (Phase 2)
 
 Tamil-only Android news app that reads the `news_cards` table written by the
 Phase 1 pipeline. Inshorts-style horizontal swipe cards (each card holds the
@@ -61,7 +61,7 @@ constraint exactly (note the en dash `–` U+2013 in `Vijay – Political Update
 Open it with the ⓘ button in the app bar ("செயலி பற்றி").
 
 > **Fonts:** Noto Sans Tamil covers Tamil + digits only. Latin text (the
-> "TVK News" brand, publisher names such as "Dailyhunt") is rendered with the
+> "TVK Daily News" brand, publisher names such as "Dailyhunt") is rendered with the
 > system fallback font automatically.
 
 ---
@@ -149,7 +149,7 @@ Output: `app/build/app/outputs/flutter-apk/app-release.apk`.
     175dp medallion centred on screen, including Android 12+'s system splash).
     The Flutter `SplashScreen` takes over on that exact first frame, then:
     golden rays and a warm glow fade in, the medallion pops and glides up while
-    two golden rings ripple out, `TVK News` (yellow + white) rises in, followed
+    two golden rings ripple out, `TVK Daily News` (yellow + white) rises in, followed
     by `தவெக செய்திகள்` and the red–yellow–red flag ribbon. The finite ~2.4s
     animation runs while `AppBootstrap` initialises Supabase/Firebase/AdMob
     behind it; the feed mounts underneath, then the splash zoom-fades away
@@ -247,7 +247,10 @@ flutter test
 - `INTERNET` — Supabase requests and article images.
 - `POST_NOTIFICATIONS` — Android 13+ notification permission prompt.
 - Package: `com.tvknews.tvk_news`; min SDK 24; portrait orientation.
-- Notification channel: `tvk_news` ("TVK News", high importance, vibration).
+- App name: **TVK Daily News** (launcher label, app bar, splash, About sheet,
+  notification channel display name; package ID stays `com.tvknews.tvk_news`
+  and the channel ID stays `tvk_news`).
+- Notification channel: `tvk_news` ("TVK Daily News", high importance, vibration).
 - Launcher icon: adaptive icon (`mipmap-anydpi-v26/ic_launcher.xml`) with the
   red gradient background and medallion foreground; legacy PNG icons for older
   launchers. Native splash resources live in `res/drawable-*/` and

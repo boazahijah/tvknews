@@ -280,8 +280,8 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const TvkFlagBadge(width: 54, height: 36),
-              const SizedBox(width: 10),
+              const TvkFlagBadge(width: 50, height: 34),
+              const SizedBox(width: 9),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
@@ -290,21 +290,21 @@ class _HomeScreenState extends State<HomeScreen> {
                     TextSpan(
                       children: [
                         TextSpan(text: 'TVK', style: TextStyle(color: AppTheme.accent)),
-                        TextSpan(text: ' News'),
+                        TextSpan(text: ' Daily News'),
                       ],
                     ),
                     style: TextStyle(
-                      fontSize: 21,
+                      fontSize: 19.5,
                       fontWeight: FontWeight.w700,
                       color: AppTheme.ink,
                       height: 1.1,
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: 1),
                   Text(
                     TamilTexts.appTagline,
                     style: TextStyle(
-                      fontSize: 11.5,
+                      fontSize: 11,
                       fontWeight: FontWeight.w600,
                       color: AppTheme.accentDark.withValues(alpha: 0.95),
                       height: 1.2,

@@ -113,6 +113,10 @@ void main() {
     });
   });
 
+  test('App name is TVK Daily News everywhere it is shown', () {
+    expect(TamilTexts.appName, 'TVK Daily News');
+  });
+
   test('AppTheme is built on the TVK flag colours (red and yellow with warm neutrals)', () {
     final theme = AppTheme.light;
     expect(AppTheme.tvkRed, const Color(0xFFC1121F));
@@ -396,7 +400,7 @@ void main() {
         find.descendant(of: find.byType(SplashScreen), matching: find.byType(Material)).first,
       );
       expect(material.color, SplashScreen.background);
-      expect(find.text('TVK News'), findsOneWidget);
+      expect(find.text('TVK Daily News'), findsOneWidget);
       expect(find.text(TamilTexts.appTagline), findsOneWidget);
       final medallion = find.byWidgetPredicate(
         (w) => w is Image && w.image is AssetImage && (w.image as AssetImage).assetName == 'assets/images/splash_medallion.png',
@@ -548,7 +552,7 @@ void main() {
       expect(find.text('தலைப்பு 1'), findsOneWidget);
       // The TVK flag sits beside the app title, centred in the top bar.
       expect(find.byType(TvkFlagBadge), findsOneWidget);
-      expect(find.text('TVK News'), findsOneWidget);
+      expect(find.text('TVK Daily News'), findsOneWidget);
       expect(find.byType(TvkFlagStripe), findsNWidgets(2)); // app bar + card
       final titleGroup = find.descendant(of: find.byType(AppBar), matching: find.byType(FittedBox));
       expect(tester.getCenter(titleGroup).dx, closeTo(210, 1)); // 420-wide test surface

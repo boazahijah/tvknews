@@ -25,7 +25,7 @@ class MainActivity : FlutterActivity() {
 
         val channel = NotificationChannel(
             NEWS_CHANNEL_ID,
-            "TVK News",
+            "TVK Daily News",
             NotificationManager.IMPORTANCE_HIGH,
         ).apply {
             description = "தவெக செய்தி அறிவிப்புகள்"

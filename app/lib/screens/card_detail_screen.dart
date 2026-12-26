@@ -203,7 +203,7 @@ class _DetailContent extends StatelessWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        source.isEmpty ? 'மூலம்: TVK News' : 'மூலம்: $source',
+                        source.isEmpty ? 'மூலம்: ${TamilTexts.appName}' : 'மூலம்: $source',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: AppTheme.ink),
