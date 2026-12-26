@@ -3,8 +3,8 @@
 Everything in this project runs on **free tiers only** ($0/month): Supabase Free, Google AI Studio
 free tier (Gemini), GitHub Actions (public repo), and Firebase Cloud Messaging (Spark plan).
 
-This guide currently covers **Phase 1** (database + automated news pipeline). Phase 2/3 (Flutter app)
-keys are listed at the end.
+This guide covers **Phase 1** (database + automated news pipeline) and the keys needed by the
+**Phase 2** Flutter app. The app itself is documented in [`app/README.md`](../app/README.md).
 
 ---
 
@@ -100,7 +100,7 @@ Other optional environment variables (usable locally, not wired into the workflo
 ### Step 3 — Firebase Cloud Messaging (push notifications)
 
 1. Create a project in the [Firebase Console](https://console.firebase.google.com) (Google Analytics can be enabled — the app uses it in Phase 2).
-2. Add an **Android app** whose package name matches the Flutter app (decided in Phase 2, e.g. `com.tvknews.app`).
+2. Add an **Android app** with package name **`com.tvknews.tvk_news`** (the Flutter app's `applicationId`).
 3. Cloud Messaging works on the Spark (free) plan; no billing account is needed for topic messaging.
 4. Go to **Project settings → Service accounts → Generate new private key**, and download the JSON file.
 5. Store the **whole JSON** as the `FIREBASE_SERVICE_ACCOUNT_JSON` GitHub secret.
@@ -278,9 +278,49 @@ select tamil_headline, source_name, image_url is not null as has_image, publishe
 
 ---
 
-## 10. Coming in Phase 2 / 3 (Flutter app)
+## 10. Phase 2 — Flutter app (`/app`, built)
 
-Phase 2 will add the Flutter app in `/app` with `app/env.example`, `--dart-define` configuration
-(`SUPABASE_URL`, `SUPABASE_ANON_KEY`), Firebase (`google-services.json`, FCM topic `tvk_news`,
-`firebase_analytics`), `google_mobile_ads` test banner, cached feed, and the Tamil-only swipe UI.
-No extra pipeline secrets are needed for those steps beyond the keys listed in Section 2.
+The Tamil-only Android app lives in `app/`; see [`app/README.md`](../app/README.md) for the full
+guide (architecture, Firebase wiring, AdMob, tests). Quick start:
+
+```bash
+cd app
+flutter pub get
+flutter run \
+  --dart-define=SUPABASE_URL=https://<project-ref>.supabase.co \
+  --dart-define=SUPABASE_ANON_KEY=<anon-or-publishable-key>
+```
+
+What it includes:
+
+- Inshorts-style vertical swipe cards showing the newest 20 `news_cards` (image only when
+  `image_url` is set, Tamil category pill, bold Tamil headline, Tamil summary, source and a
+  `மேலும் படிக்க` button that opens the original article).
+- The 9 Tamil category filters (Section 7 table), each with its own 20-card `shared_preferences`
+  cache and offline fallback notice.
+- Tamil disclaimer "இது ஒரு சுயேச்சையான செய்தித் தொகுப்பாளர்…" in the ⓘ *About* sheet and on the
+  article detail screen.
+- Optional Firebase: FCM topic `tvk_news` + `article_id` deep link, notification channel
+  `tvk_news`, Android 13 `POST_NOTIFICATIONS` permission, and `card_viewed` / `article_opened`
+  Analytics events. All of it stays off until `app/android/app/google-services.json` is added.
+- Google's **test** AdMob IDs for the bottom banner (see `app/lib/config/app_config.dart` and
+  `app/android/app/src/main/AndroidManifest.xml`).
+- Noto Sans Tamil font (OFL) bundled in `app/assets/fonts/`.
+
+No extra pipeline secrets are needed for the app. Firebase is optional and can be added later:
+the pipeline keeps skipping FCM until `FIREBASE_SERVICE_ACCOUNT_JSON` is set, and the app enables
+FCM/Analytics automatically once `google-services.json` is present.
+
+### Phase 2 verification checklist
+
+- [ ] `cd app && flutter analyze` → no issues.
+- [ ] `cd app && flutter test` → all tests pass.
+- [ ] `flutter run --dart-define=...` shows real Tamil cards from your Supabase project.
+- [ ] Category chips filter cards; swipe up/down moves between cards; `மேலும் படிக்க` opens the source.
+- [ ] Airplane mode after one load shows the cached cards with the offline notice.
+- [ ] ⓘ shows the Tamil disclaimer; the bottom banner shows Google's test ad (on a device with Play services).
+
+### Phase 3 (after Phase 2 is confirmed)
+
+Release polish: app icon/splash, real AdMob IDs, release signing keystore, store listing — to be
+planned once Phase 2 is approved.

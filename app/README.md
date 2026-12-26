@@ -1,0 +1,183 @@
+# TVK News — Flutter app (Phase 2)
+
+Tamil-only Android news app that reads the `news_cards` table written by the
+Phase 1 pipeline. Inshorts-style vertical swipe cards, 8 category filters,
+offline cache of the latest 20 cards per feed, optional push notifications
+(FCM) and Firebase Analytics, and a bottom AdMob banner.
+
+Everything here uses free tiers and Google's **test** AdMob IDs.
+
+---
+
+## What is inside
+
+| Path | Purpose |
+| --- | --- |
+| `lib/main.dart` | Startup: Supabase, optional Firebase, AdMob, then `HomeScreen`. |
+| `lib/config/app_config.dart` | `--dart-define` values, FCM topic `tvk_news`, cache/fetch limits (20), AdMob test IDs. |
+| `lib/config/tamil_texts.dart` | App name/tagline and the Tamil independence disclaimer. |
+| `lib/models/news_category.dart` | Exact DB category strings and the 9 Tamil filter labels. |
+| `lib/models/news_card.dart` | `news_cards` row model (`fromJson` / `toJson`). |
+| `lib/services/supabase_service.dart` | Read-only Supabase queries (newest 20, optional category filter, by id). |
+| `lib/services/news_cache.dart` | `shared_preferences` cache: 20 cards per feed (`tvk_news_feed_v1_*`). |
+| `lib/services/news_repository.dart` | Network first, cache fallback; resolves notification `article_id`. |
+| `lib/services/notification_service.dart` | FCM permission, topic subscription, foreground + tap streams. |
+| `lib/services/analytics_service.dart` | `card_viewed` and `article_opened` events (no-op without Firebase). |
+| `lib/services/ads_service.dart` | Initialises the Mobile Ads SDK. |
+| `lib/theme/app_theme.dart` | Colours, category accents, Material 3 theme, `NotoSansTamil` font. |
+| `lib/screens/home_screen.dart` | App bar, category chips, vertical `PageView` feed, states, deep links. |
+| `lib/screens/card_detail_screen.dart` | Full card opened from a notification tap (deep link). |
+| `lib/widgets/` | `NewsCardView`, `CardImage`, `CategoryPill`, `CategoryBar`, `AdBanner`, `AboutSheet`, status views. |
+| `lib/utils/tamil_time.dart` | Tamil relative time ("3 மணி நேரத்திற்கு முன்") and IST dates. |
+| `assets/fonts/NotoSansTamil-*.ttf` | Noto Sans Tamil 400/500/600/700 + `OFL.txt` licence. |
+| `test/` | Unit + widget tests (feed/cache fallback, date/time, labels, cards, disclaimer). |
+| `env.example` | Template for `SUPABASE_URL` / `SUPABASE_ANON_KEY`. |
+
+### Tamil UI labels
+
+Filters: `அனைத்தும்`, `விஜய் – அரசியல்`, `தவெக கட்சிச் செய்திகள்`, `நிர்வாகிகள்`,
+`தவெக உறுப்பினர்கள்`, `மாநாடுகள் & கூட்டங்கள்`, `அரசியல் எதிர்வினைகள்`, `சர்ச்சைகள்`,
+`முக்கிய அறிவிப்புகள்`.
+
+The English DB keys live in `NewsCategories` and match the Supabase `CHECK`
+constraint exactly (note the en dash `–` U+2013 in `Vijay – Political Updates`).
+
+**Disclaimer** (About sheet + article detail screen):
+
+> இது ஒரு சுயேச்சையான செய்தித் தொகுப்பாளர். தமிழக வெற்றிக் கழகத்துடனோ (தவெக) அதன் அமைப்புகளுடனோ இதற்கு எந்தத் தொடர்பும் இல்லை.
+
+Open it with the ⓘ button in the app bar ("செயலி பற்றி").
+
+> **Fonts:** Noto Sans Tamil covers Tamil + digits only. Latin text (the
+> "TVK News" brand, publisher names such as "Dailyhunt") is rendered with the
+> system fallback font automatically.
+
+---
+
+## 1. Run it
+
+Prerequisites: Flutter 3.38+ (Dart 3.10+), Android SDK, JDK 17.
+
+```bash
+cd app
+flutter pub get
+
+flutter run \
+  --dart-define=SUPABASE_URL=https://<project-ref>.supabase.co \
+  --dart-define=SUPABASE_ANON_KEY=<anon-or-publishable-key>
+```
+
+Or copy `env.example` to `env.json` (ignored by git) and use
+`flutter run --dart-define-from-file=env.json`.
+
+- Use the Supabase **anon / publishable** key, never the `service_role` key.
+  RLS allows public `SELECT` only.
+- Without the two values, the app shows a Tamil setup screen with the build command.
+- No Firebase or AdMob setup is needed to run: Firebase disables itself when
+  `google-services.json` is absent, and AdMob uses Google's test IDs.
+
+### Build an APK
+
+```bash
+flutter build apk --release \
+  --dart-define=SUPABASE_URL=https://<project-ref>.supabase.co \
+  --dart-define=SUPABASE_ANON_KEY=<anon-or-publishable-key>
+```
+
+Output: `app/build/app/outputs/flutter-apk/app-release.apk`.
+
+> The release build is currently signed with the debug key (Flutter default).
+> Create a keystore and `android/key.properties` before publishing to Play Store.
+
+---
+
+## 2. How the app behaves
+
+1. **Feed** — fetches the newest 20 rows from `news_cards` ordered by
+   `published_at desc` (optionally filtered by category). Each card shows the
+   article's own image (when present), Tamil category pill, relative time, bold
+   Tamil headline, Tamil summary and `மேலும் படிக்க`, which opens the original
+   publisher URL in the external browser.
+2. **Swipe** — swipe up/down to move between cards. Swipe hint appears on the
+   first card. If a category has no cards, a Tamil empty state is shown.
+3. **Categories** — 9 chips; switching category reloads from Supabase and resets
+   to the first card. Each feed is cached separately.
+4. **Offline** — a network/API failure falls back to the cached feed and shows
+   the notice "இணைய இணைப்பு இல்லை — சேமித்த செய்திகள் காட்டப்படுகின்றன".
+   The cache holds the latest 20 cards per feed in `shared_preferences`.
+5. **Images** — never bundled or invented. Cards with `image_url = null` have no
+   image area. A broken image URL falls back to a branded placeholder.
+6. **Pull to refresh** — use the refresh icon in the app bar.
+7. **About** — the ⓘ icon opens the Tamil disclaimer and explains how stories
+   and AI summaries are produced.
+
+### Analytics events (Firebase Analytics, when configured)
+
+| Event | When | Parameters |
+| --- | --- | --- |
+| `card_viewed` | A card becomes visible (first card, page change, deep link) | `article_id`, `category`, `source_name` |
+| `article_opened` | User taps `மேலும் படிக்க` / `முழு செய்தியைப் படிக்க` | `article_id`, `category`, `source_name` |
+
+---
+
+## 3. Firebase (optional — add later)
+
+The app is already wired for FCM + Analytics; it simply stays off until
+Firebase is configured.
+
+1. Create a project in the [Firebase Console](https://console.firebase.google.com).
+2. Add an **Android app** with package name **`com.tvknews.tvk_news`**
+   (must match `applicationId` in `android/app/build.gradle.kts`).
+3. Download `google-services.json` and place it at
+   `app/android/app/google-services.json`.
+4. Rebuild the app (`flutter run ...`). No Dart code changes are needed:
+   - `app/android/app/build.gradle.kts` applies the Google Services plugin only
+     when `google-services.json` exists.
+   - On startup the app asks for notification permission (Android 13+), subscribes
+     to topic **`tvk_news`**, and listens for notification taps.
+   - `MainActivity.kt` creates the **`tvk_news`** notification channel (high
+     importance) used by the pipeline's FCM messages.
+5. On the pipeline side, add the `FIREBASE_SERVICE_ACCOUNT_JSON` GitHub secret
+   (see `docs/SETUP.md`). The next run sends one notification for the newest card
+   to topic `tvk_news` with `data: {"article_id": "<uuid>"}`.
+6. Tapping the notification opens the app and shows that card (fetched by
+   `article_id`, with cache fallback if offline). While the app is open, a
+   SnackBar "புதிய செய்தி வந்துள்ளது" with a `படிக்க` action appears.
+
+> `google-services.json` contains project identifiers, not secrets, and is safe
+> to keep out of git if you prefer. Never commit a service-account JSON.
+
+---
+
+## 4. AdMob
+
+Phase 2 uses Google's official **test** IDs:
+
+| Where | Value |
+| --- | --- |
+| `lib/config/app_config.dart` → `admobAndroidAppId`, `admobAndroidBannerUnitId` | `ca-app-pub-3940256099942544~3347511713`, `ca-app-pub-3940256099942544/6300978111` |
+| `android/app/src/main/AndroidManifest.xml` → `com.google.android.gms.ads.APPLICATION_ID` meta-data | `ca-app-pub-3940256099942544~3347511713` |
+
+Before release, replace both with your real AdMob app ID (manifest + config) and
+banner unit ID (config). Set `AppConfig.showBannerAds = false` to hide the banner.
+The banner sits in `bottomNavigationBar`, collapses to zero height when it fails
+to load, and uses a 320×50 size.
+
+---
+
+## 5. Tests & static checks
+
+```bash
+cd app
+flutter analyze
+flutter test
+```
+
+---
+
+## 6. Permissions & Android details
+
+- `INTERNET` — Supabase requests and article images.
+- `POST_NOTIFICATIONS` — Android 13+ notification permission prompt.
+- Package: `com.tvknews.tvk_news`; min SDK 24; portrait orientation.
+- Notification channel: `tvk_news` ("TVK News", high importance, vibration).

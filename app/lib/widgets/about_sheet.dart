@@ -1,0 +1,137 @@
+import 'package:flutter/material.dart';
+
+import '../config/tamil_texts.dart';
+import '../theme/app_theme.dart';
+
+/// "செயலி பற்றி" bottom sheet: Tamil disclaimer + how the aggregator works.
+class AboutSheet extends StatelessWidget {
+  const AboutSheet({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      top: false,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(22, 0, 22, 28),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: AppTheme.accentSoft,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: const Icon(Icons.newspaper_rounded, color: AppTheme.accent, size: 26),
+                ),
+                const SizedBox(width: 12),
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        TamilTexts.appName,
+                        style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppTheme.ink),
+                      ),
+                      SizedBox(height: 2),
+                      Text(
+                        TamilTexts.appTagline,
+                        style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: AppTheme.muted),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 18),
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: AppTheme.accentSoft,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: AppTheme.accent.withValues(alpha: 0.22)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Row(
+                    children: [
+                      Icon(Icons.verified_user_outlined, size: 17, color: AppTheme.accent),
+                      SizedBox(width: 6),
+                      Text(
+                        'முக்கியக் குறிப்பு',
+                        style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: AppTheme.accent),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 7),
+                  const Text(
+                    TamilTexts.disclaimer,
+                    style: TextStyle(fontSize: 13, height: 1.6, color: AppTheme.ink, fontWeight: FontWeight.w500),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+            const _AboutSection(
+              title: 'செய்திகள் எங்கிருந்து வருகின்றன?',
+              body:
+                  'பல்வேறு ஊடகங்களின் பொதுவான செய்தி ஊட்டங்களிலிருந்து தமிழக வெற்றிக் கழகம் (தவெக) மற்றும் விஜய்யின் அரசியல் தொடர்பான செய்திகள் மட்டும் தானியங்கி முறையில் சேகரிக்கப்படுகின்றன. '
+                  'ஒவ்வொரு செய்தியின் முழு விவரத்திற்கும் அசல் ஊடகப் பக்கத்திற்குச் செல்லவும்.',
+            ),
+            const _AboutSection(
+              title: 'சுருக்கங்கள் எப்படி உருவாகின்றன?',
+              body:
+                  'செய்திகளின் தலைப்பும் சுருக்கமும் தமிழில் தானியங்கி முறையில் (AI உதவியுடன்) உருவாக்கப்படுகின்றன. '
+                  'தவறுகள் ஏற்படலாம்; முக்கியத் தகவல்களை அசல் செய்தியுடன் ஒப்பிட்டுச் சரிபார்க்கவும்.',
+            ),
+            const _AboutSection(
+              title: 'படங்கள் மற்றும் உரிமை',
+              body:
+                  'செய்திப் படங்கள் அசல் கட்டுரைப் பக்கத்திலிருந்து மட்டுமே எடுக்கப்படுகின்றன. படம் இல்லாத செய்திகள் படம் இல்லாமல் காட்டப்படும். '
+                  'செய்திகளின் உரிமை அந்தந்த ஊடகங்களுக்கே சொந்தம்.',
+            ),
+            const SizedBox(height: 8),
+            const Center(
+              child: Text(
+                'பதிப்பு 0.1.0',
+                style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w500, color: AppTheme.muted),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _AboutSection extends StatelessWidget {
+  const _AboutSection({required this.title, required this.body});
+
+  final String title;
+  final String body;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: AppTheme.ink),
+          ),
+          const SizedBox(height: 5),
+          Text(
+            body,
+            style: const TextStyle(fontSize: 13.5, height: 1.6, color: AppTheme.body),
+          ),
+        ],
+      ),
+    );
+  }
+}

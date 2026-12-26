@@ -1,0 +1,40 @@
+package com.tvknews.tvk_news
+
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.os.Build
+import android.os.Bundle
+import io.flutter.embedding.android.FlutterActivity
+
+class MainActivity : FlutterActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        createNewsNotificationChannel()
+    }
+
+    /**
+     * Creates the "tvk_news" notification channel used by the news pipeline
+     * (see ANDROID_NOTIFICATION_CHANNEL in pipeline/main.py). Creating it in the
+     * app lets FCM deliver high-importance notifications with sound and vibration
+     * on Android 8+.
+     */
+    private fun createNewsNotificationChannel() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        val manager = getSystemService(NotificationManager::class.java) ?: return
+        if (manager.getNotificationChannel(NEWS_CHANNEL_ID) != null) return
+
+        val channel = NotificationChannel(
+            NEWS_CHANNEL_ID,
+            "TVK News",
+            NotificationManager.IMPORTANCE_HIGH,
+        ).apply {
+            description = "தவெக செய்தி அறிவிப்புகள்"
+            enableVibration(true)
+        }
+        manager.createNotificationChannel(channel)
+    }
+
+    companion object {
+        private const val NEWS_CHANNEL_ID = "tvk_news"
+    }
+}
