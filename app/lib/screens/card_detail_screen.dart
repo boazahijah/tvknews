@@ -88,10 +88,13 @@ class _CardDetailScreenState extends State<CardDetailScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        centerTitle: true,
         title: const Text(
           'செய்தி',
           style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: AppTheme.ink),
         ),
+        // Balance the back button so the title is centred on the screen.
+        actions: const [SizedBox(width: 56)],
         bottom: const PreferredSize(
           preferredSize: Size.fromHeight(TvkFlagStripe.defaultHeight),
           child: TvkFlagStripe(),

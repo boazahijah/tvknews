@@ -255,43 +255,51 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: 62,
-        titleSpacing: 16,
-        title: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const TvkFlagBadge(width: 54, height: 36),
-            const SizedBox(width: 10),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(text: 'TVK', style: TextStyle(color: AppTheme.accent)),
-                      TextSpan(text: ' News'),
-                    ],
+        centerTitle: true,
+        titleSpacing: 0,
+        // Reserve the same width as the two trailing icon buttons on the left
+        // so the flag + title group sits in the true centre of the bar.
+        leadingWidth: 100,
+        leading: const SizedBox.shrink(),
+        title: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const TvkFlagBadge(width: 54, height: 36),
+              const SizedBox(width: 10),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(text: 'TVK', style: TextStyle(color: AppTheme.accent)),
+                        TextSpan(text: ' News'),
+                      ],
+                    ),
+                    style: TextStyle(
+                      fontSize: 21,
+                      fontWeight: FontWeight.w700,
+                      color: AppTheme.ink,
+                      height: 1.1,
+                    ),
                   ),
-                  style: TextStyle(
-                    fontSize: 21,
-                    fontWeight: FontWeight.w700,
-                    color: AppTheme.ink,
-                    height: 1.1,
+                  const SizedBox(height: 2),
+                  Text(
+                    TamilTexts.appTagline,
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                      color: AppTheme.accentDark.withValues(alpha: 0.95),
+                      height: 1.2,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  TamilTexts.appTagline,
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w600,
-                    color: AppTheme.accentDark.withValues(alpha: 0.95),
-                    height: 1.2,
-                  ),
-                ),
-              ],
-            ),
-          ],
+                ],
+              ),
+            ],
+          ),
         ),
         bottom: const PreferredSize(
           preferredSize: Size.fromHeight(TvkFlagStripe.defaultHeight),

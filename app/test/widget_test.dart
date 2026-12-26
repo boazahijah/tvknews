@@ -369,10 +369,12 @@ void main() {
 
       expect(find.byType(SwipeTutorialOverlay), findsNothing);
       expect(find.text('தலைப்பு 1'), findsOneWidget);
-      // The TVK flag sits beside the app title.
+      // The TVK flag sits beside the app title, centred in the top bar.
       expect(find.byType(TvkFlagBadge), findsOneWidget);
       expect(find.text('TVK News'), findsOneWidget);
       expect(find.byType(TvkFlagStripe), findsNWidgets(2)); // app bar + card
+      final titleGroup = find.descendant(of: find.byType(AppBar), matching: find.byType(FittedBox));
+      expect(tester.getCenter(titleGroup).dx, closeTo(210, 1)); // 420-wide test surface
 
       // Horizontal paging: drag left on the card to open the next story.
       await tester.drag(find.byType(PageView), const Offset(-340, 0));
