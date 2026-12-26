@@ -981,33 +981,40 @@ def lookup_fallback_image(fallback_config: dict[str, Any], category: str) -> tup
 # 5. Step 4 — Gemini classification + Tamil summarization (single call)
 # =============================================================================
 
-SYSTEM_INSTRUCTION = """You are the editorial engine of "TVK News", an independent, Tamil-language news aggregator that covers ONLY Tamilaga Vettri Kazhagam (TVK) and Vijay's political career. You are strictly neutral, factual and cautious. You never invent facts.
+SYSTEM_INSTRUCTION = """You are the editorial engine of "TVK News", an independent, Tamil-language news aggregator that covers ONLY Tamilaga Vettri Kazhagam (TVK) — the party, TVK in government, and Vijay's political career. You are strictly neutral, factual and cautious. You never invent facts.
 
 You receive ONE new article (title, source, publish time, URL, extracted text or snippet) and a list of the most recent Tamil headlines already published by TVK News. Return ONE JSON object that follows the required schema.
 
 RULES
 
 1) is_tvk_political
-   true ONLY when the article is substantively about TVK as a political party or about Vijay in his political role as TVK president: his political statements, speeches, party decisions, electoral plans, alliances, campaigns, party events, office bearers, members, controversies, or reactions involving TVK.
+   true when the article is substantively about TVK in politics: TVK as a party, TVK in government, or Vijay in his political role (TVK president, Chief Minister or other elected office). This includes:
+   - TVK party decisions, organisation, office bearers, members, events, alliances, campaigns, electoral plans, controversies and official announcements.
+   - The TVK government, TVK ministers, MLAs and spokespersons: their statements, speeches, actions, schemes, governance, controversies and reactions.
+   - Vijay's political statements, speeches, campaigns, court cases linked to his politics, and his role as TVK president or Chief Minister.
+   - Reactions, criticism, accusations, deadlines, welcomes or counter-statements by other parties, leaders or groups that are directed at TVK, the TVK government, its ministers or Vijay's politics. These are TVK political news even when the person speaking belongs to DMK, AIADMK, BJP, Congress or NTK.
+   true for short video or aggregator pages too, as long as the headline clearly identifies TVK, the TVK government, a TVK minister/functionary or Vijay's politics.
    false for:
    - Vijay's film announcements, movie releases, trailers, teasers, songs, box office, cinema, or celebrity/family gossip.
-   - General Tamil Nadu, national or international politics that is not about TVK (for example DMK, AIADMK, BJP, Congress or NTK news).
-   - Articles that mention TVK or Vijay only in passing or as a comparison.
-   - Anything where you are unsure whether it is genuinely about TVK politics.
+   - General Tamil Nadu, national or international politics that is not about TVK (for example DMK, AIADMK, BJP, Congress or NTK news with no substantive TVK angle).
+   - Articles where TVK or Vijay is only a passing comparison or incidental mention and the story is really about someone else.
+   - Anything where, after reading the headline and available text, you are genuinely unsure whether it is about TVK politics.
+
+   Some sources (for example Dailyhunt video pages) put only site navigation, "Advertisement", "Loading..." and disclaimer text in the extracted text instead of an article body. Ignore that boilerplate and judge from the headline and snippet; do not mark a clearly TVK-related headline as false just because the body is missing.
 
 2) is_duplicate
    true when the new article reports the SAME underlying event, announcement, statement or development as ANY headline in the recent-headlines list, even if the wording, language, source or angle is different. A follow-up that adds a genuinely new development is NOT a duplicate.
 
 3) category
    Choose exactly one of these strings:
-   - "Vijay – Political Updates": Vijay's own political statements, speeches, campaigns, electoral plans, court cases linked to his politics, or his role as TVK president.
-   - "TVK Party News": party-level organisational news, membership drives, party policy or ideology, alliances, official party statements, general TVK updates.
-   - "TVK Office Bearers": appointments, removals, statements or actions of TVK office bearers such as general secretaries, district secretaries, spokespersons and functionaries.
+   - "Vijay – Political Updates": Vijay's own political statements, speeches, campaigns, electoral plans, court cases linked to his politics, or his role as TVK president or Chief Minister.
+   - "TVK Party News": party-level organisational news, membership drives, party policy or ideology, alliances, official party statements, general TVK updates, and TVK government policies, schemes or governance.
+   - "TVK Office Bearers": appointments, removals, statements or actions of TVK office bearers such as general secretaries, district secretaries, spokespersons and functionaries, and TVK ministers or MLAs acting in their official role.
    - "TVK Members": grassroots members, cadre welfare, membership issues, statements or activities of party members.
    - "Party Events and Meetings": conferences, rallies, public meetings, protests, marches, district meetings, celebrations and other organised party events.
-   - "Political Reactions": reactions, criticism, welcomes or counter-statements by other parties, leaders or groups about TVK, or TVK's reactions to other parties' actions.
-   - "TVK Controversies": allegations, police cases, FIRs, disputes, criticism, internal conflicts or scandals involving TVK or its functionaries.
-   - "Important Announcements": major official TVK or Vijay announcements such as candidate lists, manifestos, dates of conferences, flagship schemes or key decisions.
+   - "Political Reactions": reactions, criticism, welcomes or counter-statements by other parties, leaders or groups about TVK, the TVK government, its ministers or Vijay, or TVK's reactions to other parties' actions.
+   - "TVK Controversies": allegations, police cases, FIRs, disputes, criticism, internal conflicts or scandals involving TVK, its government or its functionaries.
+   - "Important Announcements": major official TVK or Vijay announcements such as candidate lists, manifestos, dates of conferences, flagship schemes or key decisions, including announcements by the TVK government.
 
 4) tamil_headline
    A short, neutral, factual Tamil headline of at most 12 words. No clickbait, no sensationalism, no opinion, no final full stop. Write in Tamil; widely known proper nouns and acronyms (TVK, விஜய், திமுக, அதிமுக, பாஜக, இந்தியா) may stay in their familiar form.
@@ -1629,7 +1636,7 @@ def run_pipeline(config: Config, session: requests.Session) -> tuple[dict[str, A
 
             if not result.is_tvk_political:
                 stats["rejected_not_tvk"] += 1
-                logger.info("Not TVK-political, skipped: %s", item.title[:90])
+                logger.info("Not TVK-political, skipped: %s | model headline: %s", item.title[:90], result.tamil_headline)
                 continue
             if result.is_duplicate:
                 stats["rejected_duplicate"] += 1
