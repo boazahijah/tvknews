@@ -30,7 +30,9 @@ Everything here uses free tiers and Google's **test** AdMob IDs.
 | `lib/models/news_category.dart` | Exact DB category strings and the 9 Tamil filter labels. |
 | `lib/models/news_card.dart` | `news_cards` row model (`fromJson` / `toJson`). |
 | `lib/models/app_settings.dart` | Reader settings model: text scale choices (`0.9`, `1.0`, `1.15`, `1.3`), dark mode, data saver. |
-| `lib/services/supabase_service.dart` | Read-only Supabase queries (newest 20, optional category filter, by id). |
+| `lib/models/story_report.dart` | Anonymous "தவறு தெரிவிக்க" report model: reasons, Tamil labels and JSON payload. |
+| `lib/services/supabase_service.dart` | Read-only news queries (newest 20, optional category filter, by id); insert-only `story_reports` submission. |
+| `lib/services/story_report_service.dart` | Sends a report to `public.story_reports` (insert-only for anon; no account, no personal data). |
 | `lib/services/news_cache.dart` | `shared_preferences` cache: 20 cards per feed (`tvk_news_feed_v1_*`). |
 | `lib/services/news_repository.dart` | Network first, cache fallback; resolves notification `article_id`. |
 | `lib/services/notification_service.dart` | FCM permission, topic subscription, foreground + tap streams. |
@@ -43,16 +45,16 @@ Everything here uses free tiers and Google's **test** AdMob IDs.
 | `lib/services/ads_service.dart` | Initialises the Mobile Ads SDK. |
 | `lib/theme/app_theme.dart` | TVK flag palette (red `#C1121F`, yellow `#FFC72C`), warm neutrals, red/gold category accents, matching warm dark palette, Material 3 themes, `NotoSansTamil` font, theme-aware `*Of(context)` colour helpers. |
 | `lib/screens/home_screen.dart` | Light/dark app bar with the TVK flag badge and title/tagline centred + flag ribbon, saved-stories badge button, category chips + settings button, data-saver notice, horizontal `PageView` feed, tutorial overlay, states, deep links. |
-| `lib/screens/card_detail_screen.dart` | Full-screen in-app article view opened from the feed or a notification tap, with share-as-image and save/unsave actions in the app bar. |
+| `lib/screens/card_detail_screen.dart` | Full-screen in-app article view opened from the feed or a notification tap, with share-as-image and save/unsave actions in the app bar and a "தவறு தெரிவிக்க" button under the disclaimer. |
 | `lib/screens/saved_stories_screen.dart` | "சேமித்தவை" list of saved stories with remove + undo, offline note, empty state and tap-through to the article. |
-| `lib/widgets/` | `NewsCardView`, `CardImage`, `CategoryPill`, `CategoryBar`, `TvkFlagBadge`, `TvkFlagStripe`, `SwipeTutorialOverlay`, `AdBanner`, `AboutSheet`, `SettingsSheet`, `StoryShareCard`, `ShareStorySheet`, `AppSettingsScope`, status views. |
+| `lib/widgets/` | `NewsCardView`, `CardImage`, `CategoryPill`, `CategoryBar`, `TvkFlagBadge`, `TvkFlagStripe`, `SwipeTutorialOverlay`, `AdBanner`, `AboutSheet`, `SettingsSheet`, `StoryShareCard`, `ShareStorySheet`, `StoryReportSheet`, `AppSettingsScope`, status views. |
 | `lib/utils/tamil_time.dart` | Tamil relative time ("3 மணி நேரத்திற்கு முன்") and IST dates. |
 | `assets/fonts/NotoSansTamil-*.ttf` | Noto Sans Tamil 400/500/600/700 + `OFL.txt` licence. |
 | `assets/images/tvk_flag.png` | Official TVK flag artwork (CC0, Wikimedia Commons `File:Tamilaga Vettri Kazhagam (TVK) Flag.png`) used for the title badge and About sheet. |
 | `assets/images/app_icon*.png` | App icon built from the supplied Vijay + TVK flag artwork: full square icon, red gradient background and transparent adaptive foreground (plus `play_store_icon_512.png` for the Play listing later). |
 | `assets/images/splash_*.png` | Native splash images and the tight medallion used by the animated in-app splash. |
 | `design/icon_source.webp` | Original artwork the app icon and splash medallion were composed from. |
-| `test/` | Unit + widget tests (feed/cache fallback, date/time, labels, cards, disclaimer, splash/startup gate, review, saved stories, share-card PNG export, settings/dark mode/data saver). |
+| `test/` | Unit + widget tests (feed/cache fallback, date/time, labels, cards, disclaimer, splash/startup gate, review, saved stories, share-card PNG export, settings/dark mode/data saver, story reports). |
 | `env.example` | Template for `SUPABASE_URL` / `SUPABASE_ANON_KEY`. |
 
 ### Tamil UI labels

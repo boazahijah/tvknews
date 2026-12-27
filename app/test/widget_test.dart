@@ -9,6 +9,7 @@ import 'package:tvk_news/main.dart';
 import 'package:tvk_news/models/app_settings.dart';
 import 'package:tvk_news/models/news_card.dart';
 import 'package:tvk_news/models/news_category.dart';
+import 'package:tvk_news/models/story_report.dart';
 import 'package:tvk_news/screens/card_detail_screen.dart';
 import 'package:tvk_news/screens/home_screen.dart';
 import 'package:tvk_news/screens/saved_stories_screen.dart';
@@ -30,6 +31,7 @@ import 'package:tvk_news/widgets/news_card_view.dart';
 import 'package:tvk_news/widgets/settings_sheet.dart';
 import 'package:tvk_news/widgets/share_story_sheet.dart';
 import 'package:tvk_news/widgets/status_view.dart';
+import 'package:tvk_news/widgets/story_report_sheet.dart';
 import 'package:tvk_news/widgets/story_share_card.dart';
 import 'package:tvk_news/widgets/swipe_tutorial.dart';
 import 'package:tvk_news/widgets/tvk_flag_badge.dart';
@@ -57,6 +59,15 @@ NewsCard makeFeedCard(int i) => NewsCard(
     );
 
 Widget wrap(Widget child) => MaterialApp(theme: AppTheme.light, home: Scaffold(body: child));
+
+/// Resolves the [FilledButton] that renders [label] (works for `FilledButton.icon`,
+/// whose runtime type is a private subclass).
+FilledButton filledButtonWithLabel(WidgetTester tester, String label) => tester.widget<FilledButton>(
+      find.ancestor(
+        of: find.text(label),
+        matching: find.byWidgetPredicate((widget) => widget is FilledButton),
+      ),
+    );
 
 void setPhoneSurface(WidgetTester tester) {
   tester.view.physicalSize = const Size(420, 900);
@@ -509,6 +520,8 @@ void main() {
     // Share and save actions live in the app bar, balanced by the back button.
     expect(find.byIcon(Icons.ios_share_rounded), findsOneWidget);
     expect(find.byIcon(Icons.bookmark_border_rounded), findsOneWidget);
+    // Anonymous problem-report action sits below the disclaimer.
+    expect(find.text('தவறு தெரிவிக்க'), findsOneWidget);
   });
 
   testWidgets('CardDetailScreen saves/unsaves a story and opens the image share sheet', (tester) async {
@@ -597,6 +610,150 @@ void main() {
     expect(sharedText, contains('தவெக அரசுக்கு எதிர்க்கட்சி கெடு'));
     expect(sharedText, contains('முதல் வரி.\nஇரண்டாம் வரி.'));
     expect(sharedText, contains(TamilTexts.appName));
+  });
+
+  group('Story reports (தவறு தெரிவிக்க)', () {
+    test('StoryReport maps the selected reason, snapshot and optional note', () {
+      final card = makeCard();
+      final keys = StoryReportReason.values.map((r) => r.key).toSet();
+      expect(keys, {'summary_error', 'wrong_media', 'offensive', 'other'});
+      expect(
+        StoryReportReason.values.every((r) => r.label.trim().isNotEmpty),
+        isTrue,
+      );
+
+      final withoutNote = StoryReport(card: card, reason: StoryReportReason.wrongMedia, details: '   ');
+      expect(withoutNote.toJson(), {
+        'article_id': 'id-1',
+        'article_headline': card.tamilHeadline,
+        'article_url': card.originalUrl,
+        'reason': 'wrong_media',
+      });
+
+      final withNote = StoryReport(
+        card: card,
+        reason: StoryReportReason.summaryError,
+        details: '  தலைப்பில் பிழை உள்ளது  ',
+      );
+      expect(withNote.toJson()['reason'], 'summary_error');
+      expect(withNote.toJson()['details'], 'தலைப்பில் பிழை உள்ளது');
+      expect(StoryReport.maxDetailsLength, 500);
+    });
+
+    testWidgets('StoryReportSheet submits the chosen reason and note, then closes with true', (tester) async {
+      setPhoneSurface(tester);
+      StoryReport? submitted;
+      bool? result;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => Center(
+                child: ElevatedButton(
+                  onPressed: () {
+                    showStoryReportSheet(
+                      context,
+                      card: makeCard(),
+                      submit: (report) async => submitted = report,
+                    ).then((value) => result = value);
+                  },
+                  child: const Text('open report'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open report'));
+      await tester.pumpAndSettle();
+      expect(find.byType(StoryReportSheet), findsOneWidget);
+      expect(find.text('என்ன தவறு?'), findsOneWidget);
+      // No reason chosen yet → the send button is disabled.
+      expect(filledButtonWithLabel(tester, 'அனுப்பு').onPressed, isNull);
+
+      await tester.tap(find.text(StoryReportReason.summaryError.label));
+      await tester.pump();
+      await tester.enterText(find.byType(TextField), 'தலைப்பில் பிழை உள்ளது');
+      await tester.ensureVisible(find.text('அனுப்பு'));
+      await tester.tap(find.text('அனுப்பு'));
+      await tester.pumpAndSettle();
+
+      expect(submitted, isNotNull);
+      expect(submitted!.card.id, 'id-1');
+      expect(submitted!.reason, StoryReportReason.summaryError);
+      expect(submitted!.details, 'தலைப்பில் பிழை உள்ளது');
+      expect(submitted!.toJson().containsKey('user_email'), isFalse);
+      expect(result, isTrue);
+      expect(find.byType(StoryReportSheet), findsNothing);
+    });
+
+    testWidgets('StoryReportSheet keeps the sheet open with a Tamil retry message when sending fails', (tester) async {
+      setPhoneSurface(tester);
+      var attempts = 0;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: Scaffold(
+            body: StoryReportSheet(
+              card: makeCard(),
+              submit: (_) async {
+                attempts++;
+                throw Exception('offline');
+              },
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text(StoryReportReason.other.label));
+      await tester.pump();
+      await tester.ensureVisible(find.text('அனுப்பு'));
+      await tester.tap(find.text('அனுப்பு'));
+      await tester.pumpAndSettle();
+
+      expect(attempts, 1);
+      expect(find.byType(StoryReportSheet), findsOneWidget);
+      expect(
+        find.text('இப்போது அனுப்ப முடியவில்லை. இணையத்தைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.'),
+        findsOneWidget,
+      );
+      // The button is usable again for a retry.
+      expect(filledButtonWithLabel(tester, 'அனுப்பு').onPressed, isNotNull);
+    });
+
+    testWidgets('CardDetailScreen reports a story from the button under the disclaimer', (tester) async {
+      setPhoneSurface(tester);
+      StoryReport? submitted;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: CardDetailScreen(
+            card: makeCard(),
+            reportSubmitter: (report) async => submitted = report,
+          ),
+        ),
+      );
+      await tester.pump();
+
+      await tester.ensureVisible(find.text('தவறு தெரிவிக்க'));
+      await tester.tap(find.text('தவறு தெரிவிக்க'));
+      await tester.pumpAndSettle();
+      expect(find.byType(StoryReportSheet), findsOneWidget);
+
+      await tester.tap(find.text(StoryReportReason.offensive.label));
+      await tester.pump();
+      await tester.ensureVisible(find.text('அனுப்பு'));
+      await tester.tap(find.text('அனுப்பு'));
+      await tester.pumpAndSettle();
+
+      expect(submitted, isNotNull);
+      expect(submitted!.card.id, 'id-1');
+      expect(submitted!.reason, StoryReportReason.offensive);
+      expect(find.byType(StoryReportSheet), findsNothing);
+      expect(find.text('தவறு பதிவு செய்யப்பட்டது. நன்றி!'), findsOneWidget);
+    });
   });
 
   group('SwipeTutorialOverlay', () {

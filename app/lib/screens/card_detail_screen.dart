@@ -6,6 +6,7 @@ import '../models/news_category.dart';
 import '../services/analytics_service.dart';
 import '../services/news_repository.dart';
 import '../services/saved_stories_store.dart';
+import '../services/story_report_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/tamil_time.dart';
 import '../widgets/ad_banner.dart';
@@ -14,6 +15,7 @@ import '../widgets/card_image.dart';
 import '../widgets/category_pill.dart';
 import '../widgets/share_story_sheet.dart';
 import '../widgets/status_view.dart';
+import '../widgets/story_report_sheet.dart';
 import '../widgets/tvk_flag_stripe.dart';
 
 /// Full-screen, in-app reading view of one card. Opened when the user taps a
@@ -21,15 +23,24 @@ import '../widgets/tvk_flag_stripe.dart';
 /// [NewsCard]. Nothing here sends the user to an external browser.
 ///
 /// The app bar offers sharing the story as a branded Tamil image card and
-/// saving/removing it in the on-device saved list.
+/// saving/removing it in the on-device saved list; below the story there is an
+/// anonymous "தவறு தெரிவிக்க" (report a problem) action.
 class CardDetailScreen extends StatefulWidget {
-  CardDetailScreen({super.key, this.card, this.articleId, NewsRepository? repository})
-      : assert(card != null || (articleId != null && articleId != '')),
+  CardDetailScreen({
+    super.key,
+    this.card,
+    this.articleId,
+    NewsRepository? repository,
+    this.reportSubmitter,
+  })  : assert(card != null || (articleId != null && articleId != '')),
         repository = repository ?? NewsRepository();
 
   final NewsCard? card;
   final String? articleId;
   final NewsRepository repository;
+
+  /// Injectable report submitter (tests); defaults to [StoryReportService.submit].
+  final StoryReportCallback? reportSubmitter;
 
   @override
   State<CardDetailScreen> createState() => _CardDetailScreenState();
@@ -126,6 +137,25 @@ class _CardDetailScreenState extends State<CardDetailScreen> {
     showShareStorySheet(context, card: card);
   }
 
+  Future<void> _report() async {
+    final card = _card;
+    if (card == null) return;
+    final submitted = await showStoryReportSheet(
+      context,
+      card: card,
+      submit: widget.reportSubmitter,
+    );
+    if (!mounted || submitted != true) return;
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    messenger?..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(
+          content: Text('தவறு பதிவு செய்யப்பட்டது. நன்றி!'),
+          duration: Duration(seconds: 3),
+        ),
+      );
+  }
+
   @override
   Widget build(BuildContext context) {
     final card = _card;
@@ -192,14 +222,15 @@ class _CardDetailScreenState extends State<CardDetailScreen> {
         onAction: _load,
       );
     }
-    return _DetailContent(card: card);
+    return _DetailContent(card: card, onReport: _report);
   }
 }
 
 class _DetailContent extends StatelessWidget {
-  const _DetailContent({required this.card});
+  const _DetailContent({required this.card, required this.onReport});
 
   final NewsCard card;
+  final VoidCallback onReport;
 
   @override
   Widget build(BuildContext context) {
@@ -314,6 +345,17 @@ class _DetailContent extends StatelessWidget {
                       ),
                     ),
                   ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: onReport,
+                icon: const Icon(Icons.flag_outlined, size: 18),
+                label: const Text('தவறு தெரிவிக்க'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: accent,
+                  side: BorderSide(color: borderColor),
+                  minimumSize: const Size.fromHeight(46),
                 ),
               ),
             ],

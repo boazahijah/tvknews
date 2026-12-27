@@ -86,10 +86,72 @@ grant select on public.news_cards to anon, authenticated;
 grant all on public.news_cards to service_role;
 
 -- ----------------------------------------------------------------------------
+-- Table: story_reports (anonymous in-app "தவறு தெரிவிக்க" submissions)
+--   * anon / authenticated  -> INSERT only (no SELECT / UPDATE / DELETE)
+--   * service_role          -> full access (review reports in the dashboard)
+--   No personal data is sent: just the story snapshot, the reason key and an
+--   optional free-text note (max 500 characters).
+-- ----------------------------------------------------------------------------
+create table if not exists public.story_reports (
+  id               uuid        primary key default gen_random_uuid(),
+  article_id       uuid        references public.news_cards (id) on delete set null,
+  article_headline text        not null,
+  article_url      text        not null,
+  reason           text        not null,
+  details          text,
+  created_at       timestamptz not null default now(),
+
+  constraint story_reports_reason_check check (
+    reason in ('summary_error', 'wrong_media', 'offensive', 'other')
+  ),
+  constraint story_reports_details_length_check check (
+    details is null or char_length(details) <= 500
+  ),
+  constraint story_reports_headline_length_check check (
+    char_length(article_headline) <= 500
+  )
+);
+
+comment on table public.story_reports is
+  'Anonymous user reports about AI-assisted Tamil headlines/summaries or story content. Insert-only for anon; read via the Supabase dashboard / service_role.';
+comment on column public.story_reports.article_id is
+  'Reported news card; set to NULL when the card is removed by the 7-day cleanup.';
+comment on column public.story_reports.article_headline is
+  'Headline snapshot so the report stays readable after the card expires.';
+comment on column public.story_reports.reason is
+  'One of: summary_error, wrong_media, offensive, other.';
+comment on column public.story_reports.details is
+  'Optional free-text note from the reader (no contact details requested).';
+
+create index if not exists story_reports_created_at_idx
+  on public.story_reports (created_at desc);
+
+alter table public.story_reports enable row level security;
+
+drop policy if exists "Anyone can report a story" on public.story_reports;
+
+create policy "Anyone can report a story"
+  on public.story_reports
+  for insert
+  to anon, authenticated
+  with check (true);
+
+-- Defense in depth: the public API roles may only insert the report columns.
+revoke all on public.story_reports from anon, authenticated;
+
+grant insert (article_id, article_headline, article_url, reason, details)
+  on public.story_reports
+  to anon, authenticated;
+
+grant all on public.story_reports to service_role;
+
+-- ----------------------------------------------------------------------------
 -- Optional sanity checks after the first pipeline run:
 --
 --   select count(*) from public.news_cards;
 --   select category, count(*) from public.news_cards group by 1 order by 2 desc;
 --   select tamil_headline, published_at from public.news_cards
 --     order by published_at desc limit 10;
+--   select created_at, reason, article_headline, details from public.story_reports
+--     order by created_at desc limit 20;
 -- ----------------------------------------------------------------------------

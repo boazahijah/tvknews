@@ -115,13 +115,26 @@ class AboutSheet extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Center(
-              child: Text(
-                'பதிப்பு 1.0.0',
-                style: TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w500,
-                  color: AppTheme.mutedOf(context),
-                ),
+              child: Column(
+                children: [
+                  Text(
+                    'பதிப்பு 1.0.0',
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w500,
+                      color: AppTheme.mutedOf(context),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'தொடர்பு: sisuengine@gmail.com',
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w500,
+                      color: AppTheme.mutedOf(context),
+                    ),
+                  ),
+                ],
               ),
             ),
           ],

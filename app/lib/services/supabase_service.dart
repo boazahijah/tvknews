@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../config/app_config.dart';
 import '../models/news_card.dart';
+import '../models/story_report.dart';
 
 /// Read-only access to `public.news_cards` using the Supabase anon key.
 ///
@@ -63,5 +64,16 @@ class SupabaseService {
   static Future<NewsCard?> fetchCardById(String id) async {
     final row = await _client.from('news_cards').select(_cardColumns).eq('id', id).maybeSingle();
     return row == null ? null : NewsCard.fromJson(row);
+  }
+
+  /// Inserts an anonymous problem report into `public.story_reports`.
+  ///
+  /// The table is insert-only for the anon role (no SELECT policy), so this
+  /// sends the row and receives nothing back.
+  static Future<void> insertStoryReport(StoryReport report) async {
+    if (!_isReady) {
+      throw StateError('Supabase is not configured');
+    }
+    await _client.from('story_reports').insert(report.toJson());
   }
 }

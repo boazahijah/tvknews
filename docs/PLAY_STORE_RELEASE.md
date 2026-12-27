@@ -1,8 +1,7 @@
 # Phase 3 — Google Play release runbook
 
 Everything needed to publish **TVK Daily News** (`com.tvknews.tvk_news`) on Google Play.
-Items marked **ACTION REQUIRED** need information only you can provide (AdMob IDs, Play
-Console account, contact email).
+Items marked **ACTION REQUIRED** need you (AdMob IDs, Supabase SQL, Play Console, GitHub Pages).
 
 ---
 
@@ -18,8 +17,9 @@ Console account, contact email).
 | Feature graphic 1024×500 | Ready | `app/store/listing/feature_graphic_1024x500.png` |
 | Store screenshots 1080×1920 | Generated from real app captures | `app/store/listing/screenshots/` |
 | Store listing copy (Tamil + English) | Ready below | this file |
-| Privacy policy | Drafted; needs contact email + GitHub Pages | `docs/privacy.html` |
-| Real AdMob IDs | **ACTION REQUIRED** | `app/lib/config/app_config.dart`, `app/android/app/src/main/AndroidManifest.xml` |
+| Privacy policy | Ready, contact `sisuengine@gmail.com`; needs GitHub Pages enabled | `docs/privacy.html` |
+| In-app "தவறு தெரிவிக்க" report | Code done (`story_reports`, insert-only); **ACTION REQUIRED**: run the new SQL in Supabase | `app/lib/widgets/story_report_sheet.dart`, `docs/supabase_schema.sql` |
+| Real AdMob IDs | **ACTION REQUIRED** (can be created before Play launch, see §2) | `app/lib/config/app_config.dart`, `app/android/app/src/main/AndroidManifest.xml` |
 | Play Console app + upload | **ACTION REQUIRED** | Play Console (see §7) |
 
 > Keep `app/android/app/upload-keystore.jks` and `app/android/key.properties` backed up
@@ -35,23 +35,33 @@ The 6 store screenshots were captured from a release APK signed with this upload
 
 ---
 
-## 2. Real AdMob IDs (ACTION REQUIRED)
+## 2. Real AdMob IDs (ACTION REQUIRED — can be done before publishing)
 
-Create the AdMob app (Android, package `com.tvknews.tvk_news`) in
-<https://apps.admob.com> and send:
+**Yes, AdMob IDs can (and should) be created before the app is on Google Play.** The IDs are
+generated immediately when you create the app + ad unit in AdMob; they do not depend on the
+Play listing. New apps may show "not serving / new app" notices until AdMob has seen traffic
+and `app-ads.txt`, but that does not block the Play release.
 
-1. **AdMob App ID** — format `ca-app-pub-XXXXXXXXXXXXXXXX~YYYYYYYYYY`
-2. **Banner ad unit ID** — format `ca-app-pub-XXXXXXXXXXXXXXXX/ZZZZZZZZZZ` (create a
-   *Banner* ad unit, 320×50)
+Steps in <https://apps.admob.com>:
 
-They get placed in exactly two files:
+1. **Apps → Add app**: Platform **Android**, *Is the app listed on a supported app store?* →
+   **No** (not yet), App name `TVK Daily News`. (Add `com.tvknews.tvk_news` when asked for the
+   package name / link the Play listing later once it exists.)
+2. **App settings** → copy the **AdMob App ID**:
+   `ca-app-pub-XXXXXXXXXXXXXXXX~YYYYYYYYYY`.
+3. **Ad units → Add ad unit → Banner**: name e.g. `Home Banner (320x50)` → copy the
+   **Ad unit ID**: `ca-app-pub-XXXXXXXXXXXXXXXX/ZZZZZZZZZZ`.
+4. (Optional, for `app-ads.txt`) **Account → Settings** shows your publisher ID
+   `pub-XXXXXXXXXXXXXXXX`; send it too and I'll add `docs/app-ads.txt` (served at the
+   GitHub Pages root) with `google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0`.
+
+Send both IDs and they get placed in exactly two files:
 
 - `app/android/app/src/main/AndroidManifest.xml` → `com.google.android.gms.ads.APPLICATION_ID`
 - `app/lib/config/app_config.dart` → `admobAndroidAppId` and `admobAndroidBannerUnitId`
 
-Do **not** release with the Google test IDs `ca-app-pub-3940256099942544…`.
-Also publish `app-ads.txt` in the developer website root (Play requires it for ad
-verification once AdMob is live); AdMob console gives the exact line.
+Do **not** release with the Google test IDs `ca-app-pub-3940256099942544…` — the AAB script
+refuses to build while they are still in place.
 
 ---
 
@@ -114,7 +124,7 @@ TVK Daily News — தமிழில் தவெக & விஜய் செ�
 முக்கியக் குறிப்பு:
 இது ஒரு சுயேச்சையான செய்தித் தொகுப்பாளர் செயலி. தமிழக வெற்றிக் கழகத்துடனோ விஜய்யுடனோ இச்செயலிக்கு எந்தத் தொடர்பும் இல்லை. முக்கியத் தகவல்களை அசல் செய்தியுடன் ஒப்பிட்டுச் சரிபார்க்கவும்.
 
-மின்னஞ்சல்: <CONTACT_EMAIL>
+மின்னஞ்சல்: sisuengine@gmail.com
 ```
 
 **What's new (≤500):**
@@ -149,7 +159,7 @@ Stories are collected automatically from public news feeds and filtered to TVK a
 Important note
 This is an independent news aggregator. It is not affiliated with Tamilaga Vettri Kazhagam or Vijay. Please verify important details with the original reporting.
 
-Contact: <CONTACT_EMAIL>
+Contact: sisuengine@gmail.com
 ```
 
 ---
@@ -202,7 +212,8 @@ created with package name `com.tvknews.tvk_news`.
    - fresh install from Play, Feed loads, notifications prompt, push arrives;
    - real AdMob banner loads;
    - In-App Review card appears after 3 days + 8 stories (Play-installed build only);
-   - splash, icon, name, saved stories, share-as-image, dark mode, text sizes, data saver.
+   - splash, icon, name, saved stories, share-as-image, dark mode, text sizes, data saver,
+     and "தவறு தெரிவிக்க" on an article (sends a row to `story_reports`).
 7. **Production → Create release**: upload `app-release.aab`, paste "What's new", review the
    pre-launch report, then roll out (staged 10–20% first if preferred).
 8. **User feedback / crash**: Play Console → Vitals; keep an eye on ANRs/crashes.
@@ -219,6 +230,7 @@ created with package name `com.tvknews.tvk_news`.
 | Account creation | **No** — no account, so users can delete on-device data by uninstalling/clearing app data |
 | Ads / data usage purpose | **Analytics** and **Advertising or marketing** |
 | Data deletion request | No accounts; local data removed by uninstalling. Provide the contact email for privacy requests. |
+| Problem reports ("தவறு தெரிவிக்க") | Anonymous insert into `story_reports` (article ID/headline/URL, reason key, optional note ≤500 chars). No PII, no account, no identifiers; used only to correct content. |
 
 Keep this table in sync with `docs/privacy.html`. If you later add non-personalized ads or
 remove Firebase Analytics, update both.
@@ -231,26 +243,38 @@ remove Firebase Analytics, update both.
 GitHub Pages for this public repository:
 
 - Play URL once enabled: `https://boazahijah.github.io/tvknews/privacy.html`
-- Enable: GitHub repo → **Settings → Pages → Branch: `main`, folder `/docs`**.
-
-Before publishing, replace the `<CONTACT_EMAIL>` placeholder in `docs/privacy.html` (and
-in the listing copy above) with the developer contact email you want shown publicly.
+- Enable: GitHub repo → **Settings → Pages → Source: Deploy from a branch → Branch `main`,
+  folder `/docs`** → Save. After a minute the URL above serves `docs/privacy.html`.
+- The contact email is set to **sisuengine@gmail.com** in `docs/privacy.html`, the About
+  sheet and the listing copy.
 
 ---
 
-## 9. Open compliance recommendation (before production)
+## 9. AI-content reporting ("தவறு தெரிவிக்க") — implemented
 
 Google Play's **AI-Generated Content** policy expects apps that show AI-generated content to
-offer an in-app way to report offensive AI content. The app currently shows a clear Tamil
-disclaimer ("AI உதவியுடன் உருவாக்கப்படுகின்றன; தவறுகள் ஏற்படலாம்"). To be safe, add a
-small **"தவறு தெரிவிக்க"** (report a problem) action on the article screen that writes a
-report row to a new Supabase table (`story_reports`, insert-only for anon) — no account
-needed. This is a small app + schema addition; decide before production rollout.
+offer an in-app way to report offensive or wrong AI content. This is now implemented:
+
+- **App**: every article page has a **தவறு தெரிவிக்க** button below the disclaimer. The sheet
+  asks for a reason (தலைப்பு/சுருக்கம் தவறு · படம்/மூலப் பெயர் தவறு · அவதூறு/பொருத்தமற்ற உள்ளடக்கம் ·
+  வேறு ஏதாவது) and an optional note (≤500 chars), then inserts an anonymous row into
+  `public.story_reports`. No name, email or device identifier is collected; failed sends show
+  a Tamil retry message.
+- **Database (ACTION REQUIRED once)**: the table + RLS are appended to
+  `docs/supabase_schema.sql`. In **Supabase Dashboard → SQL Editor**, paste the whole file
+  (safe to re-run) and click **Run**. Until this is done, reports fail gracefully with the
+  retry message.
+- **Reviewing reports**: Supabase Dashboard → Table Editor → `story_reports` (sorted by
+  `created_at desc`), or
+  `select created_at, reason, article_headline, details from public.story_reports order by created_at desc limit 50;`
+  Anon can only INSERT; only the dashboard / `service_role` can read or delete.
 
 ---
 
 ## 10. Post-launch checklist
 
+- [ ] `docs/supabase_schema.sql` re-run in Supabase SQL Editor (`story_reports` exists).
+- [ ] GitHub Pages enabled for `/docs` and the privacy URL opens.
 - [ ] Internal testing track install verified (including real ad banner + push).
 - [ ] Production rollout approved.
 - [ ] AdMob account linked, payments/tax info complete, `app-ads.txt` live.
