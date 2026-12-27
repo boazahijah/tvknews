@@ -120,8 +120,30 @@ TVK Daily News — தமிழில் தவெக & விஜய் செ�
 மின்னஞ்சல்: sisuengine@gmail.com
 ```
 
-**What's new (≤500):**
-`முதல் வெளியீடு: சேமித்த செய்திகள், படமாகப் பகிர்வு, இருள் பயன்முறை, எழுத்து அளவு மற்றும் டேட்டா சேவர்.`
+**Release name (≤50):**
+`1.0.0 - First release`
+
+**What's new — Tamil `ta-IN` (≤500, 283 chars):**
+```text
+முதல் வெளியீடு — TVK Daily News
+• ஸ்வைப் செய்து படிக்கும் தமிழ் செய்திக் கார்டுகள்
+• 8 தமிழ் வகைப்பாடுகள்
+• சேமித்த செய்திகள் — இணையம் இல்லாமலும் படிக்கலாம்
+• செய்தியை தமிழ் படக்கார்டாகப் பகிரவும்
+• இருள் பயன்முறை, எழுத்து அளவு, டேட்டா சேவர் (உரை மட்டும்)
+• புதிய செய்தி அறிவிப்புகள்
+```
+
+**What's new — English `en-US` (optional second language, ≤500, 227 chars):**
+```text
+First release — TVK Daily News
+• Swipeable Tamil news cards
+• 8 Tamil categories
+• Saved stories for offline reading
+• Share stories as a Tamil image card
+• Dark mode, text sizes, data saver
+• Push notifications for new stories
+```
 
 ---
 
@@ -207,7 +229,7 @@ created with package name `com.tvknews.tvk_news`.
    - In-App Review card appears after 3 days + 8 stories (Play-installed build only);
    - splash, icon, name, saved stories, share-as-image, dark mode, text sizes, data saver,
      and "தவறு தெரிவிக்க" on an article (sends a row to `story_reports`).
-7. **Production → Create release**: upload `app-release.aab`, paste "What's new", review the
+7. **Production → Create release**: upload `app-release.aab`, use release name `1.0.0 - First release` and paste the "What's new" notes from §4, review the
    pre-launch report, then roll out (staged 10–20% first if preferred).
 8. **User feedback / crash**: Play Console → Vitals; keep an eye on ANRs/crashes.
 
