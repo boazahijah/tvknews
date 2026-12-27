@@ -1,0 +1,6 @@
+# Copy to android/key.properties (git-ignored) and fill in your upload keystore.
+# storeFile is resolved relative to app/android/app/.
+storePassword=your-store-password
+keyPassword=your-key-password
+keyAlias=tvk-upload
+storeFile=upload-keystore.jks

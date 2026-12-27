@@ -108,8 +108,23 @@ flutter build apk --release \
 
 Output: `app/build/app/outputs/flutter-apk/app-release.apk`.
 
-> The release build is currently signed with the debug key (Flutter default).
-> Create a keystore and `android/key.properties` before publishing to Play Store.
+### Build the signed Google Play bundle (AAB)
+
+The upload keystore lives at `app/android/app/upload-keystore.jks` and its passwords in
+`app/android/key.properties` (both git-ignored; see `app/android/key.properties.example`).
+`app/android/app/build.gradle.kts` signs release builds with it, and falls back to the debug
+key only when `key.properties` is missing (so a fresh clone still runs `flutter run --release`
+— never publish an AAB built that way).
+
+```bash
+# from the repo root: checks keys, refuses Google TEST AdMob IDs, runs analyze + tests
+scripts/build_play_release.sh
+# output: app/build/app/outputs/bundle/release/app-release.aab
+```
+
+Store art (icon, feature graphic, framed 1080×1920 screenshots) and the listing copy,
+privacy policy and Play Console checklist are in [`docs/PLAY_STORE_RELEASE.md`](../docs/PLAY_STORE_RELEASE.md).
+Screenshot builds can hide the banner with `--dart-define=SHOW_BANNER_ADS=false`.
 
 ---
 

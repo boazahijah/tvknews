@@ -30,6 +30,7 @@ class AppConfig {
   static const String admobAndroidAppId = 'ca-app-pub-3940256099942544~3347511713';
   static const String admobAndroidBannerUnitId = 'ca-app-pub-3940256099942544/6300978111';
 
-  /// Set to false to hide the banner slot completely.
-  static const bool showBannerAds = true;
+  /// Set to false to hide the banner slot completely, e.g. store-screenshot
+  /// builds: `--dart-define=SHOW_BANNER_ADS=false`.
+  static const bool showBannerAds = bool.fromEnvironment('SHOW_BANNER_ADS', defaultValue: true);
 }

@@ -372,8 +372,17 @@ FCM/Analytics automatically once `google-services.json` is present.
 - [ ] Tune icon → change text size (applies live), toggle dark mode (whole app turns warm dark) and data saver (article/saved images disappear, feed shows the text-only notice); relaunch keeps them.
 - [ ] ⓘ shows the Tamil disclaimer; the bottom banner shows Google's test ad (on a device with Play services).
 
-### Phase 3 (after Phase 2 is confirmed)
+### Phase 3 — Google Play release (started 27 Dec 2026)
 
-Release polish: real AdMob IDs, release signing keystore, Play Console listing/upload — to be
-planned once Phase 2 is approved. (App icon, adaptive icon, native + animated splash and the
-512px Play icon are already done; see `app/README.md` for regeneration.)
+See [`docs/PLAY_STORE_RELEASE.md`](PLAY_STORE_RELEASE.md) for the full runbook. Status:
+
+- **Done:** upload keystore created (`app/android/app/upload-keystore.jks`, git-ignored),
+  release signing wired in `app/android/app/build.gradle.kts`, version `1.0.0+1`, signed-AAB
+  script `scripts/build_play_release.sh` (refuses Google TEST AdMob IDs), store graphics
+  (`app/store/listing/`), Tamil + English listing copy, bilingual privacy policy
+  (`docs/privacy.html`).
+- **Needs you:** real AdMob app ID + banner unit ID (then updated in
+  `AndroidManifest.xml` + `lib/config/app_config.dart`), contact email for the privacy policy /
+  store listing, GitHub Pages enabled for `/docs`, and Play Console app creation + AAB upload.
+- **After the first internal-testing install:** verify the real AdMob banner, push notification,
+  and the in-app review card on the Play-installed build.

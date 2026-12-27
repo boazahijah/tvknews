@@ -1,0 +1,261 @@
+# Phase 3 — Google Play release runbook
+
+Everything needed to publish **TVK Daily News** (`com.tvknews.tvk_news`) on Google Play.
+Items marked **ACTION REQUIRED** need information only you can provide (AdMob IDs, Play
+Console account, contact email).
+
+---
+
+## 1. What is already prepared
+
+| Item | Status | Where |
+| --- | --- | --- |
+| App name / package / version | `TVK Daily News`, `com.tvknews.tvk_news`, `1.0.0+1` | `app/pubspec.yaml` |
+| Upload keystore + credentials | Generated locally (git-ignored) | `app/android/app/upload-keystore.jks`, `app/android/key.properties` |
+| Release signing in Gradle | Configured; debug-key fallback only when `key.properties` is absent | `app/android/app/build.gradle.kts` |
+| Signed AAB build script | Ready (refuses TEST AdMob IDs) | `scripts/build_play_release.sh` |
+| 512 px Play icon | Ready | `app/store/listing/icon_512.png` |
+| Feature graphic 1024×500 | Ready | `app/store/listing/feature_graphic_1024x500.png` |
+| Store screenshots 1080×1920 | Generated from real app captures | `app/store/listing/screenshots/` |
+| Store listing copy (Tamil + English) | Ready below | this file |
+| Privacy policy | Drafted; needs contact email + GitHub Pages | `docs/privacy.html` |
+| Real AdMob IDs | **ACTION REQUIRED** | `app/lib/config/app_config.dart`, `app/android/app/src/main/AndroidManifest.xml` |
+| Play Console app + upload | **ACTION REQUIRED** | Play Console (see §7) |
+
+> Keep `app/android/app/upload-keystore.jks` and `app/android/key.properties` backed up
+> privately (password manager / encrypted drive). They are git-ignored and must never be
+> committed. If the upload key is lost, it can be reset in Play Console (Play App Signing),
+> but keeping a backup saves time.
+
+Upload certificate (verify a built AAB/APK matches this):
+`SHA-256 BF:2B:BA:E1:DD:DD:8C:5C:56:B2:68:12:B6:C7:13:A1:3F:2D:5B:19:1C:66:EB:BB:55:4E:54:68:93:68:C0:16`
+· alias `tvk-upload` · `CN=TVK Daily News, O=TVK Daily News, L=Chennai, ST=Tamil Nadu, IN`.
+The 6 store screenshots were captured from a release APK signed with this upload key
+(banner hidden via `--dart-define=SHOW_BANNER_ADS=false`).
+
+---
+
+## 2. Real AdMob IDs (ACTION REQUIRED)
+
+Create the AdMob app (Android, package `com.tvknews.tvk_news`) in
+<https://apps.admob.com> and send:
+
+1. **AdMob App ID** — format `ca-app-pub-XXXXXXXXXXXXXXXX~YYYYYYYYYY`
+2. **Banner ad unit ID** — format `ca-app-pub-XXXXXXXXXXXXXXXX/ZZZZZZZZZZ` (create a
+   *Banner* ad unit, 320×50)
+
+They get placed in exactly two files:
+
+- `app/android/app/src/main/AndroidManifest.xml` → `com.google.android.gms.ads.APPLICATION_ID`
+- `app/lib/config/app_config.dart` → `admobAndroidAppId` and `admobAndroidBannerUnitId`
+
+Do **not** release with the Google test IDs `ca-app-pub-3940256099942544…`.
+Also publish `app-ads.txt` in the developer website root (Play requires it for ad
+verification once AdMob is live); AdMob console gives the exact line.
+
+---
+
+## 3. Build the signed release bundle
+
+```bash
+# from the repo root
+scripts/build_play_release.sh
+# or skip tests for a re-build
+scripts/build_play_release.sh --skip-tests
+```
+
+The script:
+
+1. checks `app/env.json`, `app/android/key.properties` and the upload keystore exist;
+2. refuses to build while the Google AdMob **test** IDs are still configured;
+3. runs `flutter analyze` and `flutter test`;
+4. builds `app/build/app/outputs/bundle/release/app-release.aab` signed with the upload key
+   and prints the certificate Owner.
+
+Manual equivalent:
+```bash
+cd app
+flutter build appbundle --release --dart-define-from-file=env.json
+```
+
+Screenshot builds hide the banner with `--dart-define=SHOW_BANNER_ADS=false` (never use
+that define for the Play bundle).
+
+---
+
+## 4. Store listing — Tamil (recommended default language: Tamil `ta-IN`)
+
+**App name (≤30):**
+`TVK Daily News`
+
+**Short description (≤80):**
+`தவெக மற்றும் விஜய்யின் அரசியல் செய்திகள் - தமிழில், விரைவாக, இலவசமாக.`
+
+**Full description (≤4000):**
+```text
+TVK Daily News — தமிழில் தவெக & விஜய் செய்திகள்
+
+தமிழக வெற்றிக் கழகம் (தவெக) மற்றும் விஜய்யின் அரசியல் பயணம் தொடர்பான செய்திகளை ஒரே இடத்தில், தமிழில், விரைவாகப் படிக்க ஒரு தனித்துவமான செய்திச் செயலி.
+
+முக்கிய அம்சங்கள்:
+• ஸ்வைப் செய்து படிக்கும் கார்டு வடிவம்: தலைப்பு, முழுச் செய்திச் சுருக்கம், மூலம் — அனைத்தும் செயலிக்குள்ளேயே. வெளி உலாவி தேவையில்லை.
+• 8 தமிழ் வகைப்பாடுகள்: விஜய் – அரசியல், தவெக கட்சிச் செய்திகள், நிர்வாகிகள், தவெக உறுப்பினர்கள், மாநாடுகள் & கூட்டங்கள், அரசியல் எதிர்வினைகள், சர்ச்சைகள், முக்கிய அறிவிப்புகள்.
+• சேமித்தவை: விருப்பமான செய்திகளைச் சேமித்து, இணையம் இல்லாத போதும் படிக்கலாம்.
+• படமாகப் பகிர்வு: செய்தியை அழகான தமிழ் படக்கார்டாக மாற்றி வாட்ஸ்அப், ஸ்டேட்டஸ், இன்ஸ்டாகிராம் என எங்கும் பகிரலாம்.
+• இருள் பயன்முறை: கண்களுக்கு வசதியான இருண்ட தோற்றம்.
+• எழுத்து அளவு: சிறியது முதல் மிகப் பெரியது வரை உங்களுக்கு வசதியான அளவைத் தேர்ந்தெடுக்கலாம்.
+• டேட்டா சேவர் (உரை மட்டும்): படங்களை ஏற்றாமல் உரை மட்டும் படித்து மொபைல் டேட்டாவைச் சேமிக்கலாம்.
+• புதிய செய்தி அறிவிப்புகள்: முக்கியமான புதிய செய்திகள் வந்தால் உடனே அறிவிப்பு.
+• கணக்கு தேவையில்லை; முற்றிலும் இலவசம்.
+
+செய்திகள் எங்கிருந்து வருகின்றன?
+பல்வேறு ஊடகங்களின் பொதுவான செய்தி ஊட்டங்களிலிருந்து தவெக மற்றும் விஜய் தொடர்பான செய்திகள் மட்டும் தானியங்கி முறையில் சேகரிக்கப்படுகின்றன. செய்திகளின் உரிமை அந்தந்த ஊடகங்களுக்கே சொந்தம். செய்தித் தலைப்பும் சுருக்கமும் AI உதவியுடன் தமிழில் உருவாக்கப்படுகின்றன; தவறுகள் ஏற்படலாம்.
+
+முக்கியக் குறிப்பு:
+இது ஒரு சுயேச்சையான செய்தித் தொகுப்பாளர் செயலி. தமிழக வெற்றிக் கழகத்துடனோ விஜய்யுடனோ இச்செயலிக்கு எந்தத் தொடர்பும் இல்லை. முக்கியத் தகவல்களை அசல் செய்தியுடன் ஒப்பிட்டுச் சரிபார்க்கவும்.
+
+மின்னஞ்சல்: <CONTACT_EMAIL>
+```
+
+**What's new (≤500):**
+`முதல் வெளியீடு: சேமித்த செய்திகள், படமாகப் பகிர்வு, இருள் பயன்முறை, எழுத்து அளவு மற்றும் டேட்டா சேவர்.`
+
+---
+
+## 5. Store listing — English (optional second language)
+
+**Short description (≤80):**
+`TVK and Vijay political news in Tamil - fast, swipeable and free.`
+
+**Full description (≤4000):**
+```text
+TVK Daily News — TVK & Vijay political news, in Tamil
+
+A dedicated Tamil news app for followers of Tamilaga Vettri Kazhagam (TVK) and Vijay's political journey. All stories are read inside the app — no external browser needed.
+
+Highlights:
+• Swipeable news cards: headline, full Tamil summary and source on every card.
+• 8 Tamil categories: Vijay – Political Updates, TVK Party News, Office Bearers, TVK Members, Events & Meetings, Political Reactions, Controversies, Important Announcements.
+• Saved stories: bookmark stories and read them offline, even when there is no internet.
+• Share as a Tamil image card: turn any story into a branded image for WhatsApp, Status or Instagram.
+• Dark mode and reader text sizes: comfortable reading day or night.
+• Data saver (text-only) mode: skip article images to save mobile data.
+• Push notifications for important new stories.
+• No account needed. Free.
+
+Where the news comes from
+Stories are collected automatically from public news feeds and filtered to TVK and Vijay political coverage. Article rights belong to the original publishers. Headlines and summaries are generated in Tamil with AI help and may contain errors.
+
+Important note
+This is an independent news aggregator. It is not affiliated with Tamilaga Vettri Kazhagam or Vijay. Please verify important details with the original reporting.
+
+Contact: <CONTACT_EMAIL>
+```
+
+---
+
+## 6. Graphics to upload
+
+| Play Console slot | File | Spec |
+| --- | --- | --- |
+| App icon | `app/store/listing/icon_512.png` | 512×512 PNG, 32-bit |
+| Feature graphic | `app/store/listing/feature_graphic_1024x500.png` | 1024×500 PNG (no alpha) |
+| Phone screenshots | `app/store/listing/screenshots/phone_*.png` | 1080×1920 (9:16), at least 2 (4–8 recommended) |
+
+Regenerate art after UI changes:
+```bash
+python3 app/design/make_store_graphics.py
+```
+Screenshots are composed from raw app captures in `app/store/screenshots/raw/`
+(`01_home.png` … `06_article.png`, taken with `--dart-define=SHOW_BANNER_ADS=false`).
+
+---
+
+## 7. Play Console setup checklist (ACTION REQUIRED)
+
+You need a Google Play developer account (<https://play.google.com/console>) and the app
+created with package name `com.tvknews.tvk_news`.
+
+1. **Create app**: name `TVK Daily News`, default language `Tamil (India) – ta-IN`, type
+   *App*, *Free*.
+2. **App content** (left menu → Policy → App content):
+   - **Privacy policy**: paste the GitHub Pages URL of `docs/privacy.html` (section 8).
+   - **Ads**: *Yes, my app contains ads* (AdMob banner).
+   - **App access**: *All functionality is available without special access* (no login).
+   - **Content rating**: complete the IARC questionnaire → no violence, sex, drugs, gambling or
+     user-generated content; expect *Everyone / 3+*.
+   - **Target audience**: choose the adult/general audience option (not "children"); news and
+     politics are not designed for children. Confirm the "not designed for children" box.
+   - **Data safety**: see §7.1 below.
+   - **News app declaration**: declare that this is a news app; the listing, About sheet and
+     disclaimer make clear it is an independent aggregator with sources attributed.
+   - **AI-generated content**: the app shows AI-assisted Tamil summaries. If Play asks,
+     declare that AI is used for summaries. Recommendation: add a simple in-app "report this
+     summary" path before launch (see §9).
+   - **Government app**: *No*. **COVID/health/financial features**: *No*.
+3. **Store presence → Main store listing**: paste title, short and full descriptions from
+   §4; upload icon, feature graphic and screenshots from §6.
+4. **Store settings → App category**: *News & Magazines*; tags: News, Politics.
+5. **Contact details**: contact email and developer name (shown publicly on Play).
+6. **Release → Testing → Internal testing (recommended first)**: upload the signed AAB, add
+   your own email as tester, install from the Play link and verify:
+   - fresh install from Play, Feed loads, notifications prompt, push arrives;
+   - real AdMob banner loads;
+   - In-App Review card appears after 3 days + 8 stories (Play-installed build only);
+   - splash, icon, name, saved stories, share-as-image, dark mode, text sizes, data saver.
+7. **Production → Create release**: upload `app-release.aab`, paste "What's new", review the
+   pre-launch report, then roll out (staged 10–20% first if preferred).
+8. **User feedback / crash**: Play Console → Vitals; keep an eye on ANRs/crashes.
+
+### 7.1 Data safety answers (draft — verify against final SDK setup)
+
+| Section | Answer |
+| --- | --- |
+| Does your app collect or share any of the required user data types? | **Yes** |
+| Data types collected | **App activity → App interactions** (Firebase Analytics events `card_viewed`, `article_opened`); **Device or other IDs** (FCM token, Firebase app-instance ID, AdMob advertising ID) |
+| Are these shared with third parties? | **Yes** — Device or other IDs shared with Google AdMob / Firebase for advertising and analytics |
+| Is all data encrypted in transit? | **Yes** |
+| Is data required or optional? | App activity/device IDs: required for analytics/ads (not user-controllable); Saved stories/settings stay on-device and are not collected |
+| Account creation | **No** — no account, so users can delete on-device data by uninstalling/clearing app data |
+| Ads / data usage purpose | **Analytics** and **Advertising or marketing** |
+| Data deletion request | No accounts; local data removed by uninstalling. Provide the contact email for privacy requests. |
+
+Keep this table in sync with `docs/privacy.html`. If you later add non-personalized ads or
+remove Firebase Analytics, update both.
+
+---
+
+## 8. Privacy policy hosting
+
+`docs/privacy.html` is a standalone page (Tamil + English). Recommended $0 hosting is
+GitHub Pages for this public repository:
+
+- Play URL once enabled: `https://boazahijah.github.io/tvknews/privacy.html`
+- Enable: GitHub repo → **Settings → Pages → Branch: `main`, folder `/docs`**.
+
+Before publishing, replace the `<CONTACT_EMAIL>` placeholder in `docs/privacy.html` (and
+in the listing copy above) with the developer contact email you want shown publicly.
+
+---
+
+## 9. Open compliance recommendation (before production)
+
+Google Play's **AI-Generated Content** policy expects apps that show AI-generated content to
+offer an in-app way to report offensive AI content. The app currently shows a clear Tamil
+disclaimer ("AI உதவியுடன் உருவாக்கப்படுகின்றன; தவறுகள் ஏற்படலாம்"). To be safe, add a
+small **"தவறு தெரிவிக்க"** (report a problem) action on the article screen that writes a
+report row to a new Supabase table (`story_reports`, insert-only for anon) — no account
+needed. This is a small app + schema addition; decide before production rollout.
+
+---
+
+## 10. Post-launch checklist
+
+- [ ] Internal testing track install verified (including real ad banner + push).
+- [ ] Production rollout approved.
+- [ ] AdMob account linked, payments/tax info complete, `app-ads.txt` live.
+- [ ] Privacy policy URL live and linked in Play Console.
+- [ ] GitHub secrets set: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`,
+      `GEMINI_MODEL`, `FIREBASE_SERVICE_ACCOUNT_JSON` (all confirmed set on 2026-12-27).
+- [ ] Keep `app/android/key.properties`, `upload-keystore.jks`, `env.json` and the Firebase
+      service-account JSON backed up privately and never committed.

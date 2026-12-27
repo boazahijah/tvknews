@@ -116,7 +116,7 @@ class AboutSheet extends StatelessWidget {
             const SizedBox(height: 8),
             Center(
               child: Text(
-                'பதிப்பு 0.1.0',
+                'பதிப்பு 1.0.0',
                 style: TextStyle(
                   fontSize: 11.5,
                   fontWeight: FontWeight.w500,
