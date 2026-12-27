@@ -16,6 +16,7 @@ import 'package:tvk_news/services/supabase_service.dart';
 import 'package:tvk_news/services/tutorial_store.dart';
 import 'package:tvk_news/theme/app_theme.dart';
 import 'package:tvk_news/widgets/about_sheet.dart';
+import 'package:tvk_news/widgets/ad_banner.dart';
 import 'package:tvk_news/widgets/card_image.dart';
 import 'package:tvk_news/widgets/category_bar.dart';
 import 'package:tvk_news/widgets/news_card_view.dart';
@@ -299,6 +300,8 @@ void main() {
     expect(find.text(TamilTexts.disclaimer), findsOneWidget);
     expect(find.text('முழு செய்தியைப் படிக்க'), findsNothing);
     expect(find.byIcon(Icons.open_in_new_rounded), findsNothing);
+    // The article page (opened from a notification tap, too) carries the banner.
+    expect(find.byType(AdBanner), findsOneWidget);
   });
 
   group('SwipeTutorialOverlay', () {

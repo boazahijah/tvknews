@@ -4,7 +4,8 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 import '../config/app_config.dart';
 import '../services/ads_service.dart';
 
-/// 320x50 AdMob banner pinned to the bottom of the home screen.
+/// 320x50 AdMob banner pinned to the bottom of the home feed and the
+/// full-screen article (`செய்தி`) page.
 ///
 /// Uses Google's official test ad unit (see [AppConfig]) and collapses to zero
 /// height when ads are disabled, not initialised, or fail to load.

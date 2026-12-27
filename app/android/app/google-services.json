@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "216712812950",
+    "project_id": "tvkdailynews-f185f",
+    "storage_bucket": "tvkdailynews-f185f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:216712812950:android:3df0d63a205617faabe5b7",
+        "android_client_info": {
+          "package_name": "com.tvknews.tvk_news"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBqNOFDztkkJI9TSo9CTmgPKaO93c4ZFyM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

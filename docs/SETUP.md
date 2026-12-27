@@ -303,11 +303,13 @@ What it includes:
   cache and offline fallback notice.
 - Tamil disclaimer "இது ஒரு சுயேச்சையான செய்தித் தொகுப்பாளர்…" in the ⓘ *About* sheet and on the
   article detail screen.
-- Optional Firebase: FCM topic `tvk_news` + `article_id` deep link, notification channel
+- Firebase: FCM topic `tvk_news` + `article_id` deep link, notification channel
   `tvk_news`, Android 13 `POST_NOTIFICATIONS` permission, and `card_viewed` / `article_opened`
-  Analytics events. All of it stays off until `app/android/app/google-services.json` is added.
-- Google's **test** AdMob IDs for the bottom banner (see `app/lib/config/app_config.dart` and
-  `app/android/app/src/main/AndroidManifest.xml`).
+  Analytics events. Enabled by `app/android/app/google-services.json` (project
+  `tvkdailynews-f185f`); the pipeline still needs the `FIREBASE_SERVICE_ACCOUNT_JSON` secret for
+  sending. Without the file, everything Firebase-related stays off automatically.
+- Google's **test** AdMob IDs for the bottom banner on the home feed and article page (see
+  `app/lib/config/app_config.dart` and `app/android/app/src/main/AndroidManifest.xml`).
 - Play **In-App Review** prompt (`in_app_review`): after 3 different days of use and 8 stories
   read, the native Play rating card (stars + optional comment) is requested automatically,
   at most once every 30 days. Play does not reveal whether the user actually reviewed, so the

@@ -7,6 +7,7 @@ import '../services/analytics_service.dart';
 import '../services/news_repository.dart';
 import '../theme/app_theme.dart';
 import '../utils/tamil_time.dart';
+import '../widgets/ad_banner.dart';
 import '../widgets/card_image.dart';
 import '../widgets/category_pill.dart';
 import '../widgets/status_view.dart';
@@ -101,6 +102,8 @@ class _CardDetailScreenState extends State<CardDetailScreen> {
         ),
       ),
       body: _buildBody(),
+      // Same 320x50 test banner as the home feed, pinned below the article.
+      bottomNavigationBar: const AdBanner(),
     );
   }
 

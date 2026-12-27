@@ -14,6 +14,10 @@ venv/
 .env.*
 !.env.example
 
+# Firebase Admin service-account keys (never commit — use GitHub secrets)
+*firebase-adminsdk*.json
+service-account*.json
+
 # Flutter / Android build output (Phase 2+)
 app/.dart_tool/
 app/.flutter-plugins

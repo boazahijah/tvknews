@@ -5,7 +5,7 @@ Phase 1 pipeline. Inshorts-style horizontal swipe cards (each card holds the
 image, headline and complete Tamil summary — read entirely in-app), 8 category
 filters, a one-time animated swipe tutorial on first launch, offline cache of
 the latest 20 cards per feed, optional push notifications (FCM) and Firebase
-Analytics, and a bottom AdMob banner. The UI is themed around the TVK party
+Analytics, and a bottom AdMob banner on the home feed and the article page. The UI is themed around the TVK party
 colours — the deep red and golden yellow of the TVK flag.
 
 Everything here uses free tiers and Google's **test** AdMob IDs.
@@ -236,8 +236,9 @@ Phase 2 uses Google's official **test** IDs:
 
 Before release, replace both with your real AdMob app ID (manifest + config) and
 banner unit ID (config). Set `AppConfig.showBannerAds = false` to hide the banner.
-The banner sits in `bottomNavigationBar`, collapses to zero height when it fails
-to load, and uses a 320×50 size.
+The banner sits in `bottomNavigationBar` on both `HomeScreen` and
+`CardDetailScreen` (so it is also shown on the page opened from a notification
+tap), collapses to zero height when it fails to load, and uses a 320×50 size.
 
 ---
 
