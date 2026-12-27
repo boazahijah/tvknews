@@ -7,6 +7,10 @@ import '../models/news_category.dart';
 /// red and golden yellow of the TVK flag. Surfaces stay warm and readable for
 /// long Tamil text, while the app bar, chips, cards and category accents carry
 /// the red–yellow identity.
+///
+/// A matching warm dark palette powers the optional dark mode. The [Color]
+/// constants below are the light palette (also used by the share card); widgets
+/// that follow the active theme use the `*Of(context)` helpers instead.
 class AppTheme {
   const AppTheme._();
 
@@ -19,7 +23,7 @@ class AppTheme {
   static const Color tvkYellowBorder = Color(0xFFEFCF7E);
   static const Color onAccent = Color(0xFFFFFFFF);
 
-  // -- Warm neutrals derived from the brand palette ---------------------------
+  // -- Warm neutrals derived from the brand palette (light theme) -------------
   static const Color ink = Color(0xFF221614);
   static const Color body = Color(0xFF463632);
   static const Color muted = Color(0xFF7C6B65);
@@ -32,6 +36,59 @@ class AppTheme {
   static const Color cachedBackground = tvkYellowSoft;
   static const Color cachedBorder = tvkYellowBorder;
   static const Color cachedText = Color(0xFF6B4A00);
+
+  // -- Warm dark palette (dark mode) ------------------------------------------
+  static const Color darkBackground = Color(0xFF130E0D);
+  static const Color darkSurface = Color(0xFF1F1715);
+  static const Color darkSurfaceRaised = Color(0xFF2A201D);
+  static const Color darkBorder = Color(0xFF3B2C28);
+  static const Color darkInk = Color(0xFFFFF4E8);
+  static const Color darkBody = Color(0xFFE7D8D1);
+  static const Color darkMuted = Color(0xFFBBAAA3);
+  static const Color darkAccent = Color(0xFFFF6E75);
+  static const Color darkAccentDark = Color(0xFFFFB4B7);
+  static const Color darkAccentSoft = Color(0xFF3A1A1D);
+  static const Color darkCachedBackground = Color(0xFF352B12);
+  static const Color darkCachedBorder = Color(0xFF6B571F);
+  static const Color darkCachedText = Color(0xFFFFD66B);
+
+  static bool isDark(BuildContext context) => Theme.of(context).brightness == Brightness.dark;
+
+  static Color inkOf(BuildContext context) => isDark(context) ? darkInk : ink;
+  static Color bodyOf(BuildContext context) => isDark(context) ? darkBody : body;
+  static Color mutedOf(BuildContext context) => isDark(context) ? darkMuted : muted;
+  static Color surfaceOf(BuildContext context) => isDark(context) ? darkSurface : surface;
+  static Color raisedSurfaceOf(BuildContext context) =>
+      isDark(context) ? darkSurfaceRaised : surface;
+  static Color backgroundOf(BuildContext context) => isDark(context) ? darkBackground : background;
+  static Color borderOf(BuildContext context) => isDark(context) ? darkBorder : border;
+  static Color accentOf(BuildContext context) => isDark(context) ? darkAccent : accent;
+  static Color accentDarkOf(BuildContext context) => isDark(context) ? darkAccentDark : accentDark;
+  static Color accentSoftOf(BuildContext context) => isDark(context) ? darkAccentSoft : accentSoft;
+  static Color cachedBackgroundOf(BuildContext context) =>
+      isDark(context) ? darkCachedBackground : cachedBackground;
+  static Color cachedBorderOf(BuildContext context) =>
+      isDark(context) ? darkCachedBorder : cachedBorder;
+  static Color cachedTextOf(BuildContext context) => isDark(context) ? darkCachedText : cachedText;
+
+  static List<BoxShadow> cardShadowOf(BuildContext context) {
+    if (isDark(context)) {
+      return [
+        BoxShadow(
+          color: Colors.black.withValues(alpha: 0.42),
+          blurRadius: 22,
+          offset: const Offset(0, 8),
+        ),
+      ];
+    }
+    return [
+      BoxShadow(
+        color: tvkRedDark.withValues(alpha: 0.10),
+        blurRadius: 20,
+        offset: const Offset(0, 7),
+      ),
+    ];
+  }
 
   /// Accent colour for a stored category key. All eight accents live in the
   /// TVK family — reds, maroons, rusts and golds — so category pills stay
@@ -59,48 +116,71 @@ class AppTheme {
     }
   }
 
-  static ThemeData get light {
+  /// Category accent that stays legible on the active theme's surfaces: the
+  /// deep colours above on cream, lightened versions on the warm dark surface.
+  static Color categoryColorOf(BuildContext context, String category) {
+    final base = categoryColor(category);
+    if (!isDark(context)) return base;
+    return Color.lerp(base, Colors.white, 0.42)!;
+  }
+
+  static ThemeData get light => _build(Brightness.light);
+
+  static ThemeData get dark => _build(Brightness.dark);
+
+  static ThemeData _build(Brightness brightness) {
+    final isDarkTheme = brightness == Brightness.dark;
+    final bg = isDarkTheme ? darkBackground : background;
+    final surfaceColor = isDarkTheme ? darkSurface : surface;
+    final inkColor = isDarkTheme ? darkInk : ink;
+    final mutedColor = isDarkTheme ? darkMuted : muted;
+    final borderColor = isDarkTheme ? darkBorder : border;
+    final accentColor = isDarkTheme ? darkAccent : accent;
+    final accentDarkColor = isDarkTheme ? darkAccentDark : accentDark;
+
     final scheme = ColorScheme.fromSeed(
-      seedColor: accent,
-      brightness: Brightness.light,
+      seedColor: tvkRed,
+      brightness: brightness,
     ).copyWith(
-      primary: accent,
+      primary: tvkRed,
       onPrimary: onAccent,
       secondary: tvkYellow,
       onSecondary: tvkRedDeep,
-      surface: background,
-      onSurface: ink,
-      outline: border,
+      surface: bg,
+      onSurface: inkColor,
+      outline: borderColor,
+      outlineVariant: borderColor,
     );
 
     final base = ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
-      scaffoldBackgroundColor: background,
+      brightness: brightness,
+      scaffoldBackgroundColor: bg,
       fontFamily: 'NotoSansTamil',
     );
 
     return base.copyWith(
-      // Light header so news photos (often red-backed for TVK stories) and the
-      // red–yellow flag badge do not merge into the bar. The party identity
-      // sits in the badge, the flag ribbon below the bar and red icons.
-      appBarTheme: const AppBarTheme(
-        backgroundColor: surface,
-        foregroundColor: ink,
-        systemOverlayStyle: SystemUiOverlayStyle.dark,
+      // The header follows the theme (light cream bar in light mode, warm dark
+      // surface in dark mode) so news photos and the flag badge stand out. The
+      // party identity sits in the badge, the flag ribbon and the accent icons.
+      appBarTheme: AppBarTheme(
+        backgroundColor: surfaceColor,
+        foregroundColor: inkColor,
+        systemOverlayStyle: isDarkTheme ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
-        iconTheme: IconThemeData(color: accent),
-        actionsIconTheme: IconThemeData(color: accent),
+        iconTheme: IconThemeData(color: accentColor),
+        actionsIconTheme: IconThemeData(color: accentColor),
         titleTextStyle: TextStyle(
           fontFamily: 'NotoSansTamil',
           fontSize: 20,
           fontWeight: FontWeight.w700,
-          color: ink,
+          color: inkColor,
         ),
       ),
-      dividerTheme: const DividerThemeData(color: border, thickness: 1, space: 1),
+      dividerTheme: DividerThemeData(color: borderColor, thickness: 1, space: 1),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: tvkRedDeep,
@@ -113,15 +193,34 @@ class AppTheme {
         actionTextColor: tvkYellow,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
-      bottomSheetTheme: const BottomSheetThemeData(
-        backgroundColor: surface,
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: surfaceColor,
+        modalBackgroundColor: surfaceColor,
         surfaceTintColor: Colors.transparent,
         showDragHandle: true,
       ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: surfaceColor,
+        surfaceTintColor: Colors.transparent,
+        titleTextStyle: TextStyle(
+          fontFamily: 'NotoSansTamil',
+          fontSize: 18,
+          fontWeight: FontWeight.w700,
+          color: inkColor,
+        ),
+        contentTextStyle: TextStyle(
+          fontFamily: 'NotoSansTamil',
+          fontSize: 14,
+          height: 1.55,
+          color: isDarkTheme ? darkBody : body,
+        ),
+      ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: accent,
+          backgroundColor: tvkRed,
           foregroundColor: onAccent,
+          disabledBackgroundColor: tvkRed.withValues(alpha: 0.45),
+          disabledForegroundColor: Colors.white.withValues(alpha: 0.8),
           textStyle: const TextStyle(
             fontFamily: 'NotoSansTamil',
             fontSize: 15.5,
@@ -131,9 +230,21 @@ class AppTheme {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         ),
       ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: accentColor,
+          side: BorderSide(color: accentColor),
+          textStyle: const TextStyle(
+            fontFamily: 'NotoSansTamil',
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
+          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        ),
+      ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: accent,
+          foregroundColor: accentColor,
           textStyle: const TextStyle(
             fontFamily: 'NotoSansTamil',
             fontSize: 14,
@@ -142,7 +253,32 @@ class AppTheme {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         ),
       ),
-      progressIndicatorTheme: const ProgressIndicatorThemeData(color: accent),
+      iconTheme: IconThemeData(color: isDarkTheme ? darkInk : ink),
+      listTileTheme: ListTileThemeData(
+        textColor: inkColor,
+        iconColor: accentColor,
+        subtitleTextStyle: TextStyle(
+          fontFamily: 'NotoSansTamil',
+          fontSize: 12.5,
+          height: 1.45,
+          color: mutedColor,
+        ),
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(color: accentColor),
+      tooltipTheme: TooltipThemeData(
+        textStyle: TextStyle(
+          fontFamily: 'NotoSansTamil',
+          fontSize: 12.5,
+          fontWeight: FontWeight.w500,
+          color: isDarkTheme ? darkBackground : Colors.white,
+        ),
+      ),
+      // Keep the aux accent variables referenced for readability/contrast.
+      textSelectionTheme: TextSelectionThemeData(
+        cursorColor: accentDarkColor,
+        selectionColor: tvkRed.withValues(alpha: 0.28),
+        selectionHandleColor: accentDarkColor,
+      ),
     );
   }
 }

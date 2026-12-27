@@ -14,6 +14,10 @@ class CategoryBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ink = AppTheme.inkOf(context);
+    final surface = AppTheme.surfaceOf(context);
+    final borderColor = AppTheme.borderOf(context);
+
     return SizedBox(
       height: 46,
       child: ListView.separated(
@@ -29,10 +33,10 @@ class CategoryBar extends StatelessWidget {
               button: true,
               selected: isSelected,
               child: Material(
-                color: isSelected ? AppTheme.accent : AppTheme.surface,
+                color: isSelected ? AppTheme.tvkRed : surface,
                 shape: StadiumBorder(
                   side: BorderSide(
-                    color: isSelected ? AppTheme.tvkYellow : AppTheme.border,
+                    color: isSelected ? AppTheme.tvkYellow : borderColor,
                     width: isSelected ? 2 : 1,
                   ),
                 ),
@@ -47,7 +51,7 @@ class CategoryBar extends StatelessWidget {
                         fontSize: 13.5,
                         height: 1.3,
                         fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                        color: isSelected ? Colors.white : AppTheme.ink,
+                        color: isSelected ? Colors.white : ink,
                       ),
                     ),
                   ),

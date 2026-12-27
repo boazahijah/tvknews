@@ -26,7 +26,11 @@ class LoadingView extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: AppTheme.muted),
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+                color: AppTheme.mutedOf(context),
+              ),
             ),
           ],
         ),
@@ -55,6 +59,7 @@ class MessageView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final label = actionLabel;
+    final accent = AppTheme.accentOf(context);
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
@@ -66,20 +71,29 @@ class MessageView extends StatelessWidget {
               Container(
                 width: 64,
                 height: 64,
-                decoration: const BoxDecoration(color: AppTheme.surface, shape: BoxShape.circle),
-                child: Icon(icon, size: 30, color: AppTheme.accent),
+                decoration: BoxDecoration(color: AppTheme.surfaceOf(context), shape: BoxShape.circle),
+                child: Icon(icon, size: 30, color: accent),
               ),
               const SizedBox(height: 18),
               Text(
                 title,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 17.5, fontWeight: FontWeight.w700, color: AppTheme.ink, height: 1.4),
+                style: TextStyle(
+                  fontSize: 17.5,
+                  fontWeight: FontWeight.w700,
+                  color: AppTheme.inkOf(context),
+                  height: 1.4,
+                ),
               ),
               const SizedBox(height: 8),
               Text(
                 message,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 14, height: 1.6, color: AppTheme.muted),
+                style: TextStyle(
+                  fontSize: 14,
+                  height: 1.6,
+                  color: AppTheme.mutedOf(context),
+                ),
               ),
               if (label != null && onAction != null) ...[
                 const SizedBox(height: 20),
@@ -88,10 +102,14 @@ class MessageView extends StatelessWidget {
                   icon: const Icon(Icons.refresh_rounded, size: 18),
                   label: Text(label),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: AppTheme.accent,
-                    side: const BorderSide(color: AppTheme.accent),
+                    foregroundColor: accent,
+                    side: BorderSide(color: accent),
                     padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                    textStyle: const TextStyle(fontFamily: 'NotoSansTamil', fontSize: 14, fontWeight: FontWeight.w700),
+                    textStyle: const TextStyle(
+                      fontFamily: 'NotoSansTamil',
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                    ),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                 ),
@@ -111,6 +129,7 @@ class ConfigMissingView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final accent = AppTheme.accentOf(context);
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
@@ -122,35 +141,49 @@ class ConfigMissingView extends StatelessWidget {
               Container(
                 width: 64,
                 height: 64,
-                decoration: const BoxDecoration(color: AppTheme.surface, shape: BoxShape.circle),
-                child: const Icon(Icons.settings_ethernet_rounded, size: 30, color: AppTheme.accent),
+                decoration: BoxDecoration(color: AppTheme.surfaceOf(context), shape: BoxShape.circle),
+                child: Icon(Icons.settings_ethernet_rounded, size: 30, color: accent),
               ),
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 'செயலி இன்னும் அமைக்கப்படவில்லை',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 17.5, fontWeight: FontWeight.w700, color: AppTheme.ink, height: 1.4),
+                style: TextStyle(
+                  fontSize: 17.5,
+                  fontWeight: FontWeight.w700,
+                  color: AppTheme.inkOf(context),
+                  height: 1.4,
+                ),
               ),
               const SizedBox(height: 8),
-              const Text(
+              Text(
                 'Supabase இணைப்புத் தகவல்கள் (SUPABASE_URL, SUPABASE_ANON_KEY) இல்லாமல் செய்திகள் காட்டப்படாது. '
                 'இவற்றை --dart-define மூலம் வழங்கி செயலியை மீண்டும் இயக்கவும்.',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 13.5, height: 1.65, color: AppTheme.muted),
+                style: TextStyle(
+                  fontSize: 13.5,
+                  height: 1.65,
+                  color: AppTheme.mutedOf(context),
+                ),
               ),
               const SizedBox(height: 16),
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: AppTheme.ink,
+                  color: AppTheme.isDark(context) ? const Color(0xFF0E0A09) : AppTheme.ink,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: const SelectableText(
                   'flutter run \\\n'
                   '  --dart-define=SUPABASE_URL=https://<project-ref>.supabase.co \\\n'
                   '  --dart-define=SUPABASE_ANON_KEY=<anon-key>',
-                  style: TextStyle(fontFamily: 'monospace', fontSize: 11.5, height: 1.55, color: Color(0xFFE8ECF2)),
+                  style: TextStyle(
+                    fontFamily: 'monospace',
+                    fontSize: 11.5,
+                    height: 1.55,
+                    color: Color(0xFFE8ECF2),
+                  ),
                 ),
               ),
             ],

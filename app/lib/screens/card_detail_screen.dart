@@ -5,17 +5,23 @@ import '../models/news_card.dart';
 import '../models/news_category.dart';
 import '../services/analytics_service.dart';
 import '../services/news_repository.dart';
+import '../services/saved_stories_store.dart';
 import '../theme/app_theme.dart';
 import '../utils/tamil_time.dart';
 import '../widgets/ad_banner.dart';
+import '../widgets/app_settings_scope.dart';
 import '../widgets/card_image.dart';
 import '../widgets/category_pill.dart';
+import '../widgets/share_story_sheet.dart';
 import '../widgets/status_view.dart';
 import '../widgets/tvk_flag_stripe.dart';
 
 /// Full-screen, in-app reading view of one card. Opened when the user taps a
-/// push notification (`data.article_id` deep link) or programmatically with an
+/// push notification (`data.article_id` deep link) or programmatically with a
 /// [NewsCard]. Nothing here sends the user to an external browser.
+///
+/// The app bar offers sharing the story as a branded Tamil image card and
+/// saving/removing it in the on-device saved list.
 class CardDetailScreen extends StatefulWidget {
   CardDetailScreen({super.key, this.card, this.articleId, NewsRepository? repository})
       : assert(card != null || (articleId != null && articleId != '')),
@@ -36,6 +42,7 @@ class _CardDetailScreenState extends State<CardDetailScreen> {
   bool _loading = false;
   _DetailError? _error;
   bool _loggedView = false;
+  bool _saved = false;
 
   @override
   void initState() {
@@ -45,6 +52,7 @@ class _CardDetailScreenState extends State<CardDetailScreen> {
       _load();
     } else {
       _logViewed();
+      _syncSaved();
     }
   }
 
@@ -66,7 +74,10 @@ class _CardDetailScreenState extends State<CardDetailScreen> {
         _loading = false;
         _error = card == null ? _DetailError.notFound : null;
       });
-      if (card != null) _logViewed();
+      if (card != null) {
+        _logViewed();
+        _syncSaved();
+      }
     } catch (error) {
       debugPrint('Could not load article $id: $error');
       if (!mounted) return;
@@ -85,17 +96,70 @@ class _CardDetailScreenState extends State<CardDetailScreen> {
     AnalyticsService.logArticleOpened(card);
   }
 
+  Future<void> _syncSaved() async {
+    final card = _card;
+    if (card == null) return;
+    final saved = await SavedStoriesStore.isSaved(card.id);
+    if (!mounted) return;
+    setState(() => _saved = saved);
+  }
+
+  Future<void> _toggleSaved() async {
+    final card = _card;
+    if (card == null) return;
+    final saved = await SavedStoriesStore.toggle(card);
+    if (!mounted) return;
+    setState(() => _saved = saved);
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    messenger?..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(saved ? 'சேமித்தவையில் சேர்க்கப்பட்டது' : 'சேமித்தவையிலிருந்து நீக்கப்பட்டது'),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+  }
+
+  void _share() {
+    final card = _card;
+    if (card == null) return;
+    showShareStorySheet(context, card: card);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final card = _card;
+    final canPop = ModalRoute.of(context)?.canPop ?? false;
     return Scaffold(
       appBar: AppBar(
         centerTitle: true,
-        title: const Text(
+        // Balance the two trailing actions (96 + 8 = 104) so the title stays
+        // centred on the screen.
+        leadingWidth: 104,
+        leading: canPop
+            ? const Align(alignment: Alignment.centerLeft, child: BackButton())
+            : const SizedBox.shrink(),
+        title: Text(
           'செய்தி',
-          style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: AppTheme.ink),
+          style: TextStyle(
+            fontSize: 19,
+            fontWeight: FontWeight.w700,
+            color: AppTheme.inkOf(context),
+          ),
         ),
-        // Balance the back button so the title is centred on the screen.
-        actions: const [SizedBox(width: 56)],
+        actions: [
+          IconButton(
+            onPressed: card == null ? null : _share,
+            tooltip: 'படமாகப் பகிர்',
+            icon: const Icon(Icons.ios_share_rounded),
+          ),
+          IconButton(
+            onPressed: card == null ? null : _toggleSaved,
+            tooltip: _saved ? 'சேமித்தவையிலிருந்து நீக்கு' : 'சேமி',
+            icon: Icon(_saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded),
+          ),
+          const SizedBox(width: 8),
+        ],
         bottom: const PreferredSize(
           preferredSize: Size.fromHeight(TvkFlagStripe.defaultHeight),
           child: TvkFlagStripe(),
@@ -139,9 +203,16 @@ class _DetailContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = AppTheme.categoryColor(card.category);
+    final settings = AppSettingsScope.of(context);
+    final accent = AppTheme.categoryColorOf(context, card.category);
+    final ink = AppTheme.inkOf(context);
+    final body = AppTheme.bodyOf(context);
+    final muted = AppTheme.mutedOf(context);
+    final surface = AppTheme.surfaceOf(context);
+    final borderColor = AppTheme.borderOf(context);
     final source = card.sourceName.trim();
-    final hasImage = card.hasImage;
+    // Data saver (text-only mode) skips the article image entirely.
+    final hasImage = card.hasImage && !settings.dataSaver;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 6, 16, 28),
@@ -173,49 +244,49 @@ class _DetailContent extends StatelessWidget {
                   CategoryPill(category: card.category),
                   Text(
                     formatTamilRelativeTime(card.publishedAt),
-                    style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: AppTheme.muted),
+                    style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: muted),
                   ),
                 ],
               ),
               const SizedBox(height: 12),
               Text(
                 card.tamilHeadline,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 23,
                   fontWeight: FontWeight.w700,
                   height: 1.42,
-                  color: AppTheme.ink,
+                  color: ink,
                 ),
               ),
               const SizedBox(height: 14),
               Text(
                 card.tamilSummary,
-                style: const TextStyle(fontSize: 16, height: 1.68, color: AppTheme.body),
+                style: TextStyle(fontSize: 16, height: 1.68, color: body),
               ),
               const SizedBox(height: 20),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
                 decoration: BoxDecoration(
-                  color: AppTheme.surface,
+                  color: surface,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppTheme.border),
+                  border: Border.all(color: borderColor),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.article_outlined, size: 18, color: AppTheme.muted),
+                    Icon(Icons.article_outlined, size: 18, color: muted),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         source.isEmpty ? 'மூலம்: ${TamilTexts.appName}' : 'மூலம்: $source',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: AppTheme.ink),
+                        style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: ink),
                       ),
                     ),
                     const SizedBox(width: 8),
                     Text(
                       formatTamilDate(card.publishedAt),
-                      style: const TextStyle(fontSize: 12.5, color: AppTheme.muted),
+                      style: TextStyle(fontSize: 12.5, color: muted),
                     ),
                   ],
                 ),
@@ -224,22 +295,22 @@ class _DetailContent extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(13),
                 decoration: BoxDecoration(
-                  color: AppTheme.surface,
+                  color: surface,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppTheme.border),
+                  border: Border.all(color: borderColor),
                 ),
-                child: const Row(
+                child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Padding(
-                      padding: EdgeInsets.only(top: 1),
-                      child: Icon(Icons.info_outline_rounded, size: 16, color: AppTheme.muted),
+                      padding: const EdgeInsets.only(top: 1),
+                      child: Icon(Icons.info_outline_rounded, size: 16, color: muted),
                     ),
-                    SizedBox(width: 8),
+                    const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         TamilTexts.disclaimer,
-                        style: TextStyle(fontSize: 12, height: 1.6, color: AppTheme.muted),
+                        style: TextStyle(fontSize: 12, height: 1.6, color: muted),
                       ),
                     ),
                   ],

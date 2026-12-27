@@ -11,11 +11,11 @@ class CategoryPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = AppTheme.categoryColor(category);
+    final accent = AppTheme.categoryColorOf(context, category);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: accent.withValues(alpha: 0.11),
+        color: accent.withValues(alpha: AppTheme.isDark(context) ? 0.20 : 0.11),
         borderRadius: BorderRadius.circular(999),
       ),
       child: Text(

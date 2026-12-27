@@ -5,8 +5,12 @@ Phase 1 pipeline. Inshorts-style horizontal swipe cards (each card holds the
 image, headline and complete Tamil summary — read entirely in-app), 8 category
 filters, a one-time animated swipe tutorial on first launch, offline cache of
 the latest 20 cards per feed, optional push notifications (FCM) and Firebase
-Analytics, and a bottom AdMob banner on the home feed and the article page. The UI is themed around the TVK party
-colours — the deep red and golden yellow of the TVK flag.
+Analytics, saved stories (readable offline even after Supabase's 7-day cleanup),
+share-as-Tamil-image-card for WhatsApp/Status/Instagram, and reader settings for
+text size, dark mode and a text-only data-saver mode. A bottom AdMob banner sits
+on the home feed, the article page and the saved-stories list. The UI is themed
+around the TVK party colours — the deep red and golden yellow of the TVK flag,
+with a matching warm dark theme.
 
 Everything here uses free tiers and Google's **test** AdMob IDs.
 
@@ -16,7 +20,7 @@ Everything here uses free tiers and Google's **test** AdMob IDs.
 
 | Path | Purpose |
 | --- | --- |
-| `lib/main.dart` | Locks portrait and immediately draws the animated splash via `StartupGate`. |
+| `lib/main.dart` | Locks portrait, loads reader settings, and draws the animated splash via `StartupGate`. `TvkNewsApp` applies dark/light theme and the chosen text size live. |
 | `lib/screens/splash_screen.dart` | Animated TVK splash (medallion, grey trunk-raising elephants, golden sparkles, title, tagline, flag ribbon) matching the native splash's first frame. |
 | `lib/widgets/trunk_elephant.dart` | The grey elephant cut directly from the TVK flag artwork (`assets/images/flag_elephant.png`); leans in on arrival, then rears up into the exact flag pose (bent raised front legs, trunk up). Used in mirrored pairs on the splash. |
 | `lib/screens/startup_gate.dart` | Runs bootstrap behind the splash, mounts `HomeScreen` underneath once ready, then zoom-fades the splash away. |
@@ -25,25 +29,30 @@ Everything here uses free tiers and Google's **test** AdMob IDs.
 | `lib/config/tamil_texts.dart` | App name/tagline and the Tamil independence disclaimer. |
 | `lib/models/news_category.dart` | Exact DB category strings and the 9 Tamil filter labels. |
 | `lib/models/news_card.dart` | `news_cards` row model (`fromJson` / `toJson`). |
+| `lib/models/app_settings.dart` | Reader settings model: text scale choices (`0.9`, `1.0`, `1.15`, `1.3`), dark mode, data saver. |
 | `lib/services/supabase_service.dart` | Read-only Supabase queries (newest 20, optional category filter, by id). |
 | `lib/services/news_cache.dart` | `shared_preferences` cache: 20 cards per feed (`tvk_news_feed_v1_*`). |
 | `lib/services/news_repository.dart` | Network first, cache fallback; resolves notification `article_id`. |
 | `lib/services/notification_service.dart` | FCM permission, topic subscription, foreground + tap streams. |
 | `lib/services/tutorial_store.dart` | Remembers the one-time swipe tutorial (`tvk_news_swipe_tutorial_seen_v1`). |
+| `lib/services/saved_stories_store.dart` | On-device saved stories in `shared_preferences` (`tvk_news_saved_v1`, newest first, up to 200, full cards stored for offline reading). |
+| `lib/services/app_settings_store.dart` | Persists reader settings (`tvk_news_settings_*_v1`) and `AppSettingsController`, which saves changes in order so the latest choice always wins. |
+| `lib/services/story_share_service.dart` | Writes the Tamil caption and hands the PNG + text to the system share sheet (`share_plus`). |
 | `lib/services/analytics_service.dart` | `card_viewed` and `article_opened` events (no-op without Firebase). |
 | `lib/services/review_service.dart` | Play In-App Review prompt after 3 days + 8 stories read (30-day cooldown, no custom pre-prompt; thresholds overrideable with `REVIEW_MIN_DAYS`/`REVIEW_MIN_CARDS` dart-defines for Play testing). |
 | `lib/services/ads_service.dart` | Initialises the Mobile Ads SDK. |
-| `lib/theme/app_theme.dart` | TVK flag palette (red `#C1121F`, yellow `#FFC72C`), warm neutrals, red/gold category accents, Material 3 theme, `NotoSansTamil` font. |
-| `lib/screens/home_screen.dart` | Light app bar with the TVK flag badge and title/tagline centred + flag ribbon, category chips, horizontal `PageView` feed, tutorial overlay, states, deep links. |
-| `lib/screens/card_detail_screen.dart` | Full-screen in-app article view opened from a notification tap (deep link). |
-| `lib/widgets/` | `NewsCardView`, `CardImage`, `CategoryPill`, `CategoryBar`, `TvkFlagBadge`, `TvkFlagStripe`, `SwipeTutorialOverlay`, `AdBanner`, `AboutSheet`, status views. |
+| `lib/theme/app_theme.dart` | TVK flag palette (red `#C1121F`, yellow `#FFC72C`), warm neutrals, red/gold category accents, matching warm dark palette, Material 3 themes, `NotoSansTamil` font, theme-aware `*Of(context)` colour helpers. |
+| `lib/screens/home_screen.dart` | Light/dark app bar with the TVK flag badge and title/tagline centred + flag ribbon, saved-stories badge button, category chips + settings button, data-saver notice, horizontal `PageView` feed, tutorial overlay, states, deep links. |
+| `lib/screens/card_detail_screen.dart` | Full-screen in-app article view opened from the feed or a notification tap, with share-as-image and save/unsave actions in the app bar. |
+| `lib/screens/saved_stories_screen.dart` | "சேமித்தவை" list of saved stories with remove + undo, offline note, empty state and tap-through to the article. |
+| `lib/widgets/` | `NewsCardView`, `CardImage`, `CategoryPill`, `CategoryBar`, `TvkFlagBadge`, `TvkFlagStripe`, `SwipeTutorialOverlay`, `AdBanner`, `AboutSheet`, `SettingsSheet`, `StoryShareCard`, `ShareStorySheet`, `AppSettingsScope`, status views. |
 | `lib/utils/tamil_time.dart` | Tamil relative time ("3 மணி நேரத்திற்கு முன்") and IST dates. |
 | `assets/fonts/NotoSansTamil-*.ttf` | Noto Sans Tamil 400/500/600/700 + `OFL.txt` licence. |
 | `assets/images/tvk_flag.png` | Official TVK flag artwork (CC0, Wikimedia Commons `File:Tamilaga Vettri Kazhagam (TVK) Flag.png`) used for the title badge and About sheet. |
 | `assets/images/app_icon*.png` | App icon built from the supplied Vijay + TVK flag artwork: full square icon, red gradient background and transparent adaptive foreground (plus `play_store_icon_512.png` for the Play listing later). |
 | `assets/images/splash_*.png` | Native splash images and the tight medallion used by the animated in-app splash. |
 | `design/icon_source.webp` | Original artwork the app icon and splash medallion were composed from. |
-| `test/` | Unit + widget tests (feed/cache fallback, date/time, labels, cards, disclaimer, splash/startup gate, review). |
+| `test/` | Unit + widget tests (feed/cache fallback, date/time, labels, cards, disclaimer, splash/startup gate, review, saved stories, share-card PNG export, settings/dark mode/data saver). |
 | `env.example` | Template for `SUPABASE_URL` / `SUPABASE_ANON_KEY`. |
 
 ### Tamil UI labels
@@ -132,7 +141,25 @@ Output: `app/build/app/outputs/flutter-apk/app-release.apk`.
    cards, a Tamil empty state is shown.
 8. **About** — the ⓘ icon opens the Tamil disclaimer and explains how stories
    and AI summaries are produced.
-9. **In-app review** — once the app has been opened on 3 different days and 8
+9. **Saved stories ("சேமித்தவை")** — the bookmark icon on each feed card or in
+   the article app bar saves/removes the full story on the device. The bookmarks
+   button at the left of the home app bar (with a count badge) opens the saved
+   list, where stories can be read offline, removed with undo, and stay
+   available even after the pipeline deletes them from Supabase after 7 days.
+   Up to 200 stories are kept (`tvk_news_saved_v1`).
+10. **Share as a Tamil image card** — the share icon on a feed card or article
+    page opens a preview of a branded 1080×1350 PNG (TVK flag header, category,
+    headline, summary, source/date, flag ribbon) and hands the image plus a
+    Tamil caption (`share_plus`) to WhatsApp, Status, Instagram, etc. The image
+    always uses the light TVK palette and has no network images, so export is
+    fast and reliable even in data-saver/dark mode.
+11. **Reader settings** — the tune icon at the right of the category chips opens
+    "அமைப்புகள்": text size (`சிறியது`, `சாதாரணம்`, `பெரியது`, `மிகப் பெரியது`
+    = 0.9×–1.3× on top of the system font scale), dark mode (warm dark theme),
+    and data saver ("உரை மட்டும் முறை"), which skips every article image in
+    the feed, article page and saved list. Changes apply live and persist on
+    the device (`tvk_news_settings_*_v1`); the splash always stays red.
+12. **In-app review** — once the app has been opened on 3 different days and 8
    stories have been read, the app asks Google Play (In-App Review API) to show
    its native bottom card with 1–5 stars + optional comment, so the rating is
    saved without leaving the app. It is never triggered from a button and never
@@ -143,7 +170,7 @@ Output: `app/build/app/outputs/flutter-apk/app-release.apk`.
    Play Store (internal testing track or production) — on a sideloaded APK the
    request completes silently. No Play listing/package registration = no card
    yet; this activates automatically once the app is published to a Play track.
-10. **App icon & animated splash** — the launcher icon is a circular medallion
+13. **App icon & animated splash** — the launcher icon is a circular medallion
     (Vijay + TVK flag with a golden ring) on a red gradient, with an Android
     adaptive icon (background + foreground layers, safe-zone compliant). On
     launch, Android shows the native splash (same red `#B0111E` and the same
@@ -236,9 +263,10 @@ Phase 2 uses Google's official **test** IDs:
 
 Before release, replace both with your real AdMob app ID (manifest + config) and
 banner unit ID (config). Set `AppConfig.showBannerAds = false` to hide the banner.
-The banner sits in `bottomNavigationBar` on both `HomeScreen` and
-`CardDetailScreen` (so it is also shown on the page opened from a notification
-tap), collapses to zero height when it fails to load, and uses a 320×50 size.
+The banner sits in `bottomNavigationBar` on `HomeScreen`, `CardDetailScreen`
+(so it is also shown on the page opened from a notification tap) and
+`SavedStoriesScreen`, collapses to zero height when it fails to load, and uses a
+320×50 size.
 
 ---
 
@@ -254,8 +282,10 @@ flutter test
 
 ## 6. Permissions & Android details
 
-- `INTERNET` — Supabase requests and article images.
+- `INTERNET` — Supabase requests and article images (skipped in data-saver mode).
 - `POST_NOTIFICATIONS` — Android 13+ notification permission prompt.
+- Share sheet: `share_plus` needs no extra permission on Android; the PNG is
+  passed to the system chooser as `image/png` (`tvk_daily_news_<id>.png`).
 - Package: `com.tvknews.tvk_news`; min SDK 24; portrait orientation.
 - App name: **TVK Daily News** (launcher label, app bar, splash, About sheet,
   notification channel display name; package ID stays `com.tvknews.tvk_news`

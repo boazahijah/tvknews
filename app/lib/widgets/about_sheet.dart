@@ -23,25 +23,33 @@ class AboutSheet extends StatelessWidget {
                   width: 48,
                   height: 48,
                   decoration: BoxDecoration(
-                    color: AppTheme.accentSoft,
+                    color: AppTheme.accentSoftOf(context),
                     borderRadius: BorderRadius.circular(14),
                   ),
                   alignment: Alignment.center,
                   child: const TvkFlagBadge(width: 48, height: 32),
                 ),
                 const SizedBox(width: 12),
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         TamilTexts.appName,
-                        style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppTheme.ink),
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
+                          color: AppTheme.inkOf(context),
+                        ),
                       ),
-                      SizedBox(height: 2),
+                      const SizedBox(height: 2),
                       Text(
                         TamilTexts.appTagline,
-                        style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: AppTheme.muted),
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w500,
+                          color: AppTheme.mutedOf(context),
+                        ),
                       ),
                     ],
                   ),
@@ -52,27 +60,36 @@ class AboutSheet extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: AppTheme.tvkYellowSoft,
+                color: AppTheme.cachedBackgroundOf(context),
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppTheme.tvkYellow.withValues(alpha: 0.6)),
+                border: Border.all(color: AppTheme.cachedBorderOf(context)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Row(
+                  Row(
                     children: [
-                      Icon(Icons.verified_user_outlined, size: 17, color: AppTheme.accent),
-                      SizedBox(width: 6),
+                      Icon(Icons.verified_user_outlined, size: 17, color: AppTheme.accentOf(context)),
+                      const SizedBox(width: 6),
                       Text(
                         'முக்கியக் குறிப்பு',
-                        style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: AppTheme.accentDark),
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w700,
+                          color: AppTheme.cachedTextOf(context),
+                        ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 7),
-                  const Text(
+                  Text(
                     TamilTexts.disclaimer,
-                    style: TextStyle(fontSize: 13, height: 1.6, color: AppTheme.ink, fontWeight: FontWeight.w500),
+                    style: TextStyle(
+                      fontSize: 13,
+                      height: 1.6,
+                      color: AppTheme.inkOf(context),
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ],
               ),
@@ -97,10 +114,14 @@ class AboutSheet extends StatelessWidget {
                   'செய்திகளின் உரிமை அந்தந்த ஊடகங்களுக்கே சொந்தம்.',
             ),
             const SizedBox(height: 8),
-            const Center(
+            Center(
               child: Text(
                 'பதிப்பு 0.1.0',
-                style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w500, color: AppTheme.muted),
+                style: TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w500,
+                  color: AppTheme.mutedOf(context),
+                ),
               ),
             ),
           ],
@@ -125,12 +146,20 @@ class _AboutSection extends StatelessWidget {
         children: [
           Text(
             title,
-            style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: AppTheme.ink),
+            style: TextStyle(
+              fontSize: 14.5,
+              fontWeight: FontWeight.w700,
+              color: AppTheme.inkOf(context),
+            ),
           ),
           const SizedBox(height: 5),
           Text(
             body,
-            style: const TextStyle(fontSize: 13.5, height: 1.6, color: AppTheme.body),
+            style: TextStyle(
+              fontSize: 13.5,
+              height: 1.6,
+              color: AppTheme.bodyOf(context),
+            ),
           ),
         ],
       ),

@@ -1,26 +1,36 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tvk_news/config/tamil_texts.dart';
+import 'package:tvk_news/main.dart';
+import 'package:tvk_news/models/app_settings.dart';
 import 'package:tvk_news/models/news_card.dart';
 import 'package:tvk_news/models/news_category.dart';
 import 'package:tvk_news/screens/card_detail_screen.dart';
 import 'package:tvk_news/screens/home_screen.dart';
+import 'package:tvk_news/screens/saved_stories_screen.dart';
 import 'package:tvk_news/screens/splash_screen.dart';
 import 'package:tvk_news/screens/startup_gate.dart';
+import 'package:tvk_news/services/app_settings_store.dart';
 import 'package:tvk_news/services/news_repository.dart';
 import 'package:tvk_news/services/review_service.dart';
+import 'package:tvk_news/services/saved_stories_store.dart';
 import 'package:tvk_news/services/supabase_service.dart';
 import 'package:tvk_news/services/tutorial_store.dart';
 import 'package:tvk_news/theme/app_theme.dart';
 import 'package:tvk_news/widgets/about_sheet.dart';
 import 'package:tvk_news/widgets/ad_banner.dart';
+import 'package:tvk_news/widgets/app_settings_scope.dart';
 import 'package:tvk_news/widgets/card_image.dart';
 import 'package:tvk_news/widgets/category_bar.dart';
 import 'package:tvk_news/widgets/news_card_view.dart';
+import 'package:tvk_news/widgets/settings_sheet.dart';
+import 'package:tvk_news/widgets/share_story_sheet.dart';
 import 'package:tvk_news/widgets/status_view.dart';
+import 'package:tvk_news/widgets/story_share_card.dart';
 import 'package:tvk_news/widgets/swipe_tutorial.dart';
 import 'package:tvk_news/widgets/tvk_flag_badge.dart';
 import 'package:tvk_news/widgets/tvk_flag_stripe.dart';
@@ -111,6 +121,165 @@ void main() {
       expect(await ReviewService.maybeAskForReview(), isFalse);
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getInt(ReviewService.lastAskedKey), isNull);
+    });
+  });
+
+  group('Saved stories', () {
+    test('SavedStoriesStore adds newest first, removes and survives a reload', () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      expect(await SavedStoriesStore.loadAll(), isEmpty);
+
+      expect(await SavedStoriesStore.toggle(makeFeedCard(1)), isTrue);
+      expect(await SavedStoriesStore.toggle(makeFeedCard(2)), isTrue);
+      var cards = await SavedStoriesStore.loadAll();
+      expect(cards.map((card) => card.id), ['feed-2', 'feed-1']);
+      expect(await SavedStoriesStore.savedIds(), {'feed-1', 'feed-2'});
+      expect(await SavedStoriesStore.isSaved('feed-1'), isTrue);
+
+      // Saving the same story again removes it instead of duplicating it.
+      expect(await SavedStoriesStore.toggle(makeFeedCard(1)), isFalse);
+      cards = await SavedStoriesStore.loadAll();
+      expect(cards.map((card) => card.id), ['feed-2']);
+
+      await SavedStoriesStore.remove('feed-2');
+      expect(await SavedStoriesStore.loadAll(), isEmpty);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString(SavedStoriesStore.storageKey), isNotNull);
+    });
+  });
+
+  group('Reader settings (text size, dark mode, data saver)', () {
+    test('AppSettings normalises text sizes and AppSettingsStore round-trips values', () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      expect(await AppSettingsStore.load(), const AppSettings());
+      expect(AppSettings.normalizeTextScale(null), 1.0);
+      expect(AppSettings.normalizeTextScale(9.0), 1.3);
+      expect(AppSettings.normalizeTextScale(1.14), 1.15);
+      expect(AppSettings.labelForTextScale(1.3), 'மிகப் பெரியது');
+
+      await AppSettingsStore.save(const AppSettings(textScale: 1.15, darkMode: true, dataSaver: true));
+      expect(
+        await AppSettingsStore.load(),
+        const AppSettings(textScale: 1.15, darkMode: true, dataSaver: true),
+      );
+    });
+
+    test('AppSettingsController notifies listeners and persists each change', () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      final controller = AppSettingsController();
+      addTearDown(controller.dispose);
+      var notifications = 0;
+      controller.addListener(() => notifications++);
+
+      controller.setTextScale(1.3);
+      controller.setDarkMode(true);
+      controller.setDataSaver(true);
+      controller.setTextScale(1.3); // unchanged: no extra notification
+      expect(notifications, 3);
+      expect(controller.value, const AppSettings(textScale: 1.3, darkMode: true, dataSaver: true));
+      const expected = AppSettings(textScale: 1.3, darkMode: true, dataSaver: true);
+      var stored = await AppSettingsStore.load();
+      for (var i = 0; i < 40 && stored != expected; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+        stored = await AppSettingsStore.load();
+      }
+      expect(stored, expected);
+    });
+
+    test('AppTheme.dark is a readable warm dark theme built on the TVK colours', () {
+      final dark = AppTheme.dark;
+      expect(dark.brightness, Brightness.dark);
+      expect(dark.scaffoldBackgroundColor, AppTheme.darkBackground);
+      expect(dark.appBarTheme.backgroundColor, AppTheme.darkSurface);
+      expect(dark.appBarTheme.titleTextStyle?.color, AppTheme.darkInk);
+      expect(dark.colorScheme.primary, AppTheme.tvkRed);
+      // Light Tamil text and accent icons keep strong contrast on the dark background.
+      double contrast(Color a, Color b) {
+        final la = a.computeLuminance();
+        final lb = b.computeLuminance();
+        final hi = la > lb ? la : lb;
+        final lo = la > lb ? lb : la;
+        return (hi + 0.05) / (lo + 0.05);
+      }
+
+      expect(contrast(AppTheme.darkInk, AppTheme.darkBackground), greaterThan(7));
+      expect(contrast(AppTheme.darkMuted, AppTheme.darkBackground), greaterThan(4.5));
+      expect(contrast(AppTheme.darkAccent, AppTheme.darkBackground), greaterThan(4.5));
+    });
+
+    testWidgets('SettingsSheet applies and saves size, dark mode and data saver immediately', (tester) async {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      final controller = AppSettingsController();
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(
+        AppSettingsScope(
+          controller: controller,
+          child: MaterialApp(
+            theme: AppTheme.light,
+            home: Scaffold(body: SettingsSheet(controller: controller)),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('அமைப்புகள்'), findsOneWidget);
+      await tester.tap(find.text('பெரியது'));
+      await tester.pump();
+      expect(controller.value.textScale, 1.15);
+
+      await tester.ensureVisible(find.text('இருள் பயன்முறை'));
+      await tester.tap(find.text('இருள் பயன்முறை'));
+      await tester.pump();
+      expect(controller.value.darkMode, isTrue);
+
+      await tester.ensureVisible(find.text('உரை மட்டும் முறை'));
+      await tester.tap(find.text('உரை மட்டும் முறை'));
+      await tester.pump();
+      expect(controller.value.dataSaver, isTrue);
+
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(
+        await AppSettingsStore.load(),
+        const AppSettings(textScale: 1.15, darkMode: true, dataSaver: true),
+      );
+    });
+
+    testWidgets('TvkNewsApp applies dark mode and text size, then updates live', (tester) async {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      setPhoneSurface(tester);
+      final controller = AppSettingsController(initial: const AppSettings(textScale: 1.3, darkMode: true));
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(
+        TvkNewsApp(
+          controller: controller,
+          bootstrap: () async {},
+          splashDuration: const Duration(milliseconds: 50),
+          fadeDuration: const Duration(milliseconds: 20),
+        ),
+      );
+      await tester.pump();
+
+      var app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+      expect(app.themeMode, ThemeMode.dark);
+      expect(app.darkTheme?.brightness, Brightness.dark);
+      expect(
+        MediaQuery.textScalerOf(tester.element(find.byType(StartupGate))),
+        const TextScaler.linear(1.3),
+      );
+
+      controller.setDarkMode(false);
+      controller.setTextScale(1.0);
+      await tester.pump();
+      app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+      expect(app.themeMode, ThemeMode.light);
+      expect(
+        MediaQuery.textScalerOf(tester.element(find.byType(StartupGate))),
+        const TextScaler.linear(1.0),
+      );
+
+      await tester.pumpAndSettle();
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
   });
 
@@ -242,6 +411,41 @@ void main() {
     expect(find.text('அரசியல் எதிர்வினைகள்'), findsNWidgets(2));
   });
 
+  testWidgets('NewsCardView hides the image in data saver mode and reports bookmark/share taps', (tester) async {
+    setPhoneSurface(tester);
+    final controller = AppSettingsController(initial: const AppSettings(dataSaver: true));
+    addTearDown(controller.dispose);
+    var savedTaps = 0;
+    var shareTaps = 0;
+
+    await tester.pumpWidget(
+      AppSettingsScope(
+        controller: controller,
+        child: wrap(
+          SizedBox(
+            height: 640,
+            width: 400,
+            child: NewsCardView(
+              card: makeCard(imageUrl: 'https://example.invalid/image.jpg'),
+              onToggleSaved: () => savedTaps++,
+              onShare: () => shareTaps++,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    // Text-only mode: no network image and no placeholder for the hidden image.
+    expect(find.byType(Image), findsNothing);
+    expect(find.byIcon(Icons.newspaper_rounded), findsNothing);
+    await tester.tap(find.byIcon(Icons.share_rounded));
+    await tester.tap(find.byIcon(Icons.bookmark_border_rounded));
+    await tester.pump();
+    expect(shareTaps, 1);
+    expect(savedTaps, 1);
+  });
+
   testWidgets('CardImage placeholder renders for an empty URL', (tester) async {
     await tester.pumpWidget(
       wrap(
@@ -302,6 +506,97 @@ void main() {
     expect(find.byIcon(Icons.open_in_new_rounded), findsNothing);
     // The article page (opened from a notification tap, too) carries the banner.
     expect(find.byType(AdBanner), findsOneWidget);
+    // Share and save actions live in the app bar, balanced by the back button.
+    expect(find.byIcon(Icons.ios_share_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.bookmark_border_rounded), findsOneWidget);
+  });
+
+  testWidgets('CardDetailScreen saves/unsaves a story and opens the image share sheet', (tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    setPhoneSurface(tester);
+    await tester.pumpWidget(MaterialApp(theme: AppTheme.light, home: CardDetailScreen(card: makeCard())));
+    await tester.pump();
+
+    await tester.tap(find.byTooltip('சேமி'));
+    await tester.pumpAndSettle();
+    expect(await SavedStoriesStore.isSaved('id-1'), isTrue);
+    expect(find.byIcon(Icons.bookmark_rounded), findsOneWidget);
+
+    await tester.tap(find.byTooltip('படமாகப் பகிர்'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ShareStorySheet), findsOneWidget);
+    expect(find.byType(StoryShareCard), findsOneWidget);
+    expect(find.text('செய்தியைப் பகிரவும்'), findsOneWidget);
+
+    // Close the sheet and remove the saved story again.
+    await tester.tap(find.byTooltip('மூடு'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('சேமித்தவையிலிருந்து நீக்கு'));
+    await tester.pumpAndSettle();
+    expect(await SavedStoriesStore.isSaved('id-1'), isFalse);
+    expect(find.byIcon(Icons.bookmark_border_rounded), findsOneWidget);
+  });
+
+  testWidgets('ShareStorySheet exports a 1080x1350 PNG with the headline and Tamil caption', (tester) async {
+    setPhoneSurface(tester);
+    Uint8List? sharedBytes;
+    String? sharedFileName;
+    String? sharedText;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => Center(
+              child: ElevatedButton(
+                onPressed: () {
+                  showShareStorySheet(
+                    context,
+                    card: makeCard(),
+                    share: ({
+                      required Uint8List imageBytes,
+                      required String fileName,
+                      required String text,
+                      Rect? sharePositionOrigin,
+                    }) async {
+                      sharedBytes = imageBytes;
+                      sharedFileName = fileName;
+                      sharedText = text;
+                    },
+                  );
+                },
+                child: const Text('open share'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open share'));
+    await tester.pumpAndSettle();
+    expect(find.byType(StoryShareCard), findsOneWidget);
+    expect(find.text('தவெக அரசுக்கு எதிர்க்கட்சி கெடு'), findsOneWidget);
+
+    await tester.tap(find.text('படமாகப் பகிர்'));
+    await tester.pump();
+    await tester.runAsync(() async {
+      for (var i = 0; i < 40 && sharedBytes == null; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      }
+    });
+    await tester.pumpAndSettle();
+
+    expect(sharedBytes, isNotNull);
+    final bytes = sharedBytes!;
+    expect(bytes.sublist(0, 8), [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]);
+    final header = ByteData.sublistView(bytes, 16, 24);
+    expect(header.getUint32(0), 1080);
+    expect(header.getUint32(4), 1350);
+    expect(sharedFileName, 'tvk_daily_news_id-1.png');
+    expect(sharedText, contains('தவெக அரசுக்கு எதிர்க்கட்சி கெடு'));
+    expect(sharedText, contains('முதல் வரி.\nஇரண்டாம் வரி.'));
+    expect(sharedText, contains(TamilTexts.appName));
   });
 
   group('SwipeTutorialOverlay', () {
@@ -508,6 +803,57 @@ void main() {
     });
   });
 
+  group('SavedStoriesScreen', () {
+    testWidgets('lists saved stories, removes one with undo and shows an empty state afterwards', (tester) async {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      await SavedStoriesStore.toggle(makeFeedCard(1));
+      await SavedStoriesStore.toggle(makeFeedCard(2));
+      setPhoneSurface(tester);
+
+      await tester.pumpWidget(MaterialApp(theme: AppTheme.light, home: const SavedStoriesScreen()));
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text('சேமித்தவை'), findsOneWidget);
+      expect(find.text('தலைப்பு 1'), findsOneWidget);
+      expect(find.text('தலைப்பு 2'), findsOneWidget);
+      expect(find.textContaining('2 செய்திகள் சேமிக்கப்பட்டுள்ளன'), findsOneWidget);
+
+      final newestTile = find.byKey(const ValueKey<String>('saved-feed-2'));
+      await tester.tap(
+        find.descendant(of: newestTile, matching: find.byIcon(Icons.bookmark_rounded)),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('தலைப்பு 2'), findsNothing);
+      expect(find.text('தலைப்பு 1'), findsOneWidget);
+      expect(await SavedStoriesStore.savedIds(), {'feed-1'});
+
+      // Undo restores the removed story.
+      await tester.tap(find.text('மீண்டும் சேர்'));
+      await tester.pumpAndSettle();
+      expect(find.text('தலைப்பு 2'), findsOneWidget);
+      expect(await SavedStoriesStore.savedIds(), {'feed-1', 'feed-2'});
+
+      // Removing every story shows the friendly empty state.
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const ValueKey<String>('saved-feed-2')),
+          matching: find.byIcon(Icons.bookmark_rounded),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const ValueKey<String>('saved-feed-1')),
+          matching: find.byIcon(Icons.bookmark_rounded),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('சேமித்த செய்திகள் இல்லை'), findsOneWidget);
+      expect(await SavedStoriesStore.loadAll(), isEmpty);
+    });
+  });
+
   group('HomeScreen feed + tutorial', () {
     testWidgets('first launch shows the swipe tutorial once; a left swipe moves to the next card', (tester) async {
       SharedPreferences.setMockInitialValues(<String, Object>{});
@@ -564,6 +910,70 @@ void main() {
       await tester.drag(find.byType(PageView), const Offset(-340, 0));
       await tester.pumpAndSettle();
       expect(find.text('தலைப்பு 2'), findsOneWidget);
+    });
+
+    testWidgets('a feed card can be bookmarked and opened from the saved-stories list', (tester) async {
+      SharedPreferences.setMockInitialValues(<String, Object>{TutorialStore.swipeTutorialKey: true});
+      SupabaseService.debugSetReady(true);
+      addTearDown(() => SupabaseService.debugSetReady(false));
+      setPhoneSurface(tester);
+
+      final repo = NewsRepository(
+        fetchCards: ({String? category, int limit = 20}) async => [makeFeedCard(1), makeFeedCard(2)],
+      );
+      await tester.pumpWidget(MaterialApp(theme: AppTheme.light, home: HomeScreen(repository: repo)));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(find.byTooltip('அமைப்புகள்'), findsOneWidget);
+      expect(find.byTooltip('சேமித்தவை'), findsOneWidget);
+      await tester.tap(find.byTooltip('சேமி'));
+      await tester.pumpAndSettle();
+      expect(await SavedStoriesStore.savedIds(), {'feed-1'});
+      expect(find.text('சேமித்தவையில் சேர்க்கப்பட்டது'), findsOneWidget);
+      expect(find.byIcon(Icons.bookmark_rounded), findsOneWidget);
+
+      await tester.tap(find.byTooltip('சேமித்தவை'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SavedStoriesScreen), findsOneWidget);
+      expect(find.text('தலைப்பு 1'), findsOneWidget);
+      expect(find.textContaining('1 செய்திகள் சேமிக்கப்பட்டுள்ளன'), findsOneWidget);
+    });
+
+    testWidgets('the tune button opens reader settings and data saver shows the text-only notice', (tester) async {
+      SharedPreferences.setMockInitialValues(<String, Object>{TutorialStore.swipeTutorialKey: true});
+      SupabaseService.debugSetReady(true);
+      addTearDown(() => SupabaseService.debugSetReady(false));
+      setPhoneSurface(tester);
+
+      final controller = AppSettingsController();
+      addTearDown(controller.dispose);
+      final repo = NewsRepository(
+        fetchCards: ({String? category, int limit = 20}) async => [makeFeedCard(1), makeFeedCard(2)],
+      );
+      await tester.pumpWidget(
+        AppSettingsScope(
+          controller: controller,
+          child: MaterialApp(theme: AppTheme.light, home: HomeScreen(repository: repo)),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(milliseconds: 100));
+
+      await tester.tap(find.byTooltip('அமைப்புகள்'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SettingsSheet), findsOneWidget);
+
+      await tester.ensureVisible(find.text('உரை மட்டும் முறை'));
+      await tester.tap(find.text('உரை மட்டும் முறை'));
+      await tester.pumpAndSettle();
+      expect(controller.value.dataSaver, isTrue);
+
+      await tester.tap(find.byTooltip('மூடு'));
+      await tester.pumpAndSettle();
+      expect(find.text('டேட்டா சேவர்: படங்கள் இல்லாமல் உரை மட்டும்'), findsOneWidget);
     });
   });
 

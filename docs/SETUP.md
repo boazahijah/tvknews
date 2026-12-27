@@ -308,8 +308,23 @@ What it includes:
   Analytics events. Enabled by `app/android/app/google-services.json` (project
   `tvkdailynews-f185f`); the pipeline still needs the `FIREBASE_SERVICE_ACCOUNT_JSON` secret for
   sending. Without the file, everything Firebase-related stays off automatically.
-- Google's **test** AdMob IDs for the bottom banner on the home feed and article page (see
-  `app/lib/config/app_config.dart` and `app/android/app/src/main/AndroidManifest.xml`).
+- **Saved stories ("சேமித்தவை")**: bookmark button on every feed card and article page; the
+  bookmarks button at the left of the home app bar (with count badge) lists saved stories for
+  offline reading, with remove + undo. Full cards are stored on-device (`tvk_news_saved_v1`, up
+  to 200) so they survive the pipeline's 7-day cleanup.
+- **Share as a Tamil image card**: share button on feed cards and the article page opens a
+  preview of a branded 1080×1350 PNG (TVK flag header, category, headline, summary, source/date,
+  red–yellow–red ribbon) and sends the image + Tamil caption through the system share sheet
+  (`share_plus`) for WhatsApp, Status, Instagram, etc. Always uses the light TVK palette and no
+  network images, so it works offline/in dark mode.
+- **Reader settings** (tune icon beside the category chips): four text sizes (`சிறியது` 0.9×,
+  `சாதாரணம்` 1.0×, `பெரியது` 1.15×, `மிகப் பெரியது` 1.3× applied on top of the system font
+  scale), **dark mode** (matching warm dark theme; splash stays red) and **data saver**
+  ("உரை மட்டும் முறை") which skips all article images and shows a text-only notice on the
+  feed. Settings apply live and persist on-device (`tvk_news_settings_*_v1`).
+- Google's **test** AdMob IDs for the bottom banner on the home feed, article page and saved
+  stories list (see `app/lib/config/app_config.dart` and
+  `app/android/app/src/main/AndroidManifest.xml`).
 - Play **In-App Review** prompt (`in_app_review`): after 3 different days of use and 8 stories
   read, the native Play rating card (stars + optional comment) is requested automatically,
   at most once every 30 days. Play does not reveal whether the user actually reviewed, so the
@@ -318,7 +333,8 @@ What it includes:
   production); sideloaded APKs complete the request silently. For Play testing, lower the
   gate with `--dart-define=REVIEW_MIN_DAYS=1 --dart-define=REVIEW_MIN_CARDS=1` (production
   builds keep the 3/8 defaults).
-- TVK party-colour theme: light/ivory app bar with the real TVK flag artwork
+- TVK party-colour theme (light and warm dark): light/ivory app bar (warm dark surface in dark
+  mode) with the real TVK flag artwork
   (`assets/images/tvk_flag.png`, `TvkFlagBadge`, CC0 via Wikimedia Commons) beside the title
   and a thin red–yellow–red flag ribbon beneath it (also on each card),
   red `#C1121F` and golden-yellow `#FFC72C` accents, warm cream background, and category
@@ -351,6 +367,9 @@ FCM/Analytics automatically once `google-services.json` is present.
 - [ ] Category chips filter cards; swipe left/right moves between cards; each card shows the full news in-app (no external browser).
 - [ ] First launch shows the animated left-swipe tutorial; it is not shown again after dismissal/relaunch.
 - [ ] Airplane mode after one load shows the cached cards with the offline notice.
+- [ ] Bookmark a card or article → the home bookmarks badge increments and the saved story opens offline from "சேமித்தவை"; removing it offers undo.
+- [ ] Share icon → branded image preview → share sheet sends the 1080×1350 PNG + Tamil caption (e.g. to WhatsApp/Notes).
+- [ ] Tune icon → change text size (applies live), toggle dark mode (whole app turns warm dark) and data saver (article/saved images disappear, feed shows the text-only notice); relaunch keeps them.
 - [ ] ⓘ shows the Tamil disclaimer; the bottom banner shows Google's test ad (on a device with Play services).
 
 ### Phase 3 (after Phase 2 is confirmed)

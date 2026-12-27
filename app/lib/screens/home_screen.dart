@@ -9,18 +9,23 @@ import '../services/analytics_service.dart';
 import '../services/news_repository.dart';
 import '../services/notification_service.dart';
 import '../services/review_service.dart';
+import '../services/saved_stories_store.dart';
 import '../services/supabase_service.dart';
 import '../services/tutorial_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/about_sheet.dart';
 import '../widgets/ad_banner.dart';
+import '../widgets/app_settings_scope.dart';
 import '../widgets/category_bar.dart';
 import '../widgets/news_card_view.dart';
+import '../widgets/settings_sheet.dart';
+import '../widgets/share_story_sheet.dart';
 import '../widgets/status_view.dart';
 import '../widgets/swipe_tutorial.dart';
 import '../widgets/tvk_flag_badge.dart';
 import '../widgets/tvk_flag_stripe.dart';
 import 'card_detail_screen.dart';
+import 'saved_stories_screen.dart';
 
 /// Inshorts-style horizontal swipe feed with Tamil category filters.
 ///
@@ -28,6 +33,11 @@ import 'card_detail_screen.dart';
 /// read in-app; long summaries scroll vertically inside the card). Swiping
 /// left/right moves between stories. A one-time animated tutorial teaches the
 /// horizontal swipe on first launch.
+///
+/// The app bar leads to "சேமித்தவை" (saved stories); each card can be
+/// bookmarked or shared as a branded Tamil image card, and the tune button
+/// beside the categories opens reader settings (text size, dark mode, data
+/// saver).
 class HomeScreen extends StatefulWidget {
   HomeScreen({super.key, NewsRepository? repository}) : repository = repository ?? NewsRepository();
 
@@ -43,6 +53,7 @@ class _HomeScreenState extends State<HomeScreen> {
   StreamSubscription<String>? _foregroundSubscription;
 
   List<NewsCard> _cards = const <NewsCard>[];
+  Set<String> _savedIds = <String>{};
   String? _selectedCategory;
   bool _loading = true;
   bool _refreshing = false;
@@ -58,14 +69,16 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    _openSubscription = NotificationService.instance.onOpenArticle.listen(_openArticleById);
+    _openSubscription =
+        NotificationService.instance.onOpenArticle.listen((id) => unawaited(_openArticleById(id)));
     _foregroundSubscription = NotificationService.instance.onForegroundArticle.listen(_showForegroundNotice);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final pending = NotificationService.instance.takePendingArticle();
       if (pending != null) {
-        _openArticleById(pending);
+        unawaited(_openArticleById(pending));
       }
     });
+    unawaited(_loadSavedIds());
     if (SupabaseService.isReady) {
       _loadFeed();
     } else {
@@ -82,6 +95,12 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   // -- data --------------------------------------------------------------------
+
+  Future<void> _loadSavedIds() async {
+    final ids = await SavedStoriesStore.savedIds();
+    if (!mounted) return;
+    setState(() => _savedIds = ids);
+  }
 
   Future<void> _loadFeed({bool refresh = false}) async {
     final token = ++_loadToken;
@@ -132,6 +151,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _onRefresh() {
     if (!SupabaseService.isReady || _loading || _refreshing) return;
+    unawaited(_loadSavedIds());
     _loadFeed(refresh: _cards.isNotEmpty);
   }
 
@@ -214,17 +234,64 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  // -- saved stories / sharing / settings ---------------------------------------
+
+  Future<void> _toggleSaved(NewsCard card) async {
+    final saved = await SavedStoriesStore.toggle(card);
+    if (!mounted) return;
+    setState(() {
+      final next = _savedIds.toSet();
+      if (saved) {
+        next.add(card.id);
+      } else {
+        next.remove(card.id);
+      }
+      _savedIds = next;
+    });
+    _showSnackBar(
+      saved ? 'சேமித்தவையில் சேர்க்கப்பட்டது' : 'சேமித்தவையிலிருந்து நீக்கப்பட்டது',
+      actionLabel: saved ? 'பார்க்க' : null,
+      onAction: saved ? () => unawaited(_openSavedStories()) : null,
+    );
+  }
+
+  Future<void> _openSavedStories() async {
+    if (!mounted) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const SavedStoriesScreen()),
+    );
+    if (!mounted) return;
+    await _loadSavedIds();
+  }
+
+  void _openShare(NewsCard card) {
+    showShareStorySheet(context, card: card);
+  }
+
+  Future<void> _showSettings() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.88),
+      builder: (context) => const SettingsSheet(),
+    );
+  }
+
   // -- notifications -----------------------------------------------------------
 
-  void _openArticleById(String articleId) {
+  Future<void> _openArticleById(String articleId) async {
     final id = articleId.trim();
     if (!mounted || id.isEmpty) return;
     ScaffoldMessenger.maybeOf(context)?.hideCurrentSnackBar();
-    Navigator.of(context).push(
+    await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (context) => CardDetailScreen(articleId: id, repository: widget.repository),
       ),
     );
+    if (!mounted) return;
+    // The article may have been saved or unsaved from the reader.
+    await _loadSavedIds();
   }
 
   void _showForegroundNotice(String articleId) {
@@ -235,16 +302,25 @@ class _HomeScreenState extends State<HomeScreen> {
       SnackBar(
         content: const Text('புதிய செய்தி வந்துள்ளது'),
         duration: const Duration(seconds: 8),
-        action: SnackBarAction(label: 'படிக்க', onPressed: () => _openArticleById(articleId)),
+        action: SnackBarAction(label: 'படிக்க', onPressed: () => unawaited(_openArticleById(articleId))),
       ),
     );
   }
 
-  void _showSnackBar(String message) {
+  void _showSnackBar(String message, {String? actionLabel, VoidCallback? onAction}) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    if (messenger == null) return;
+    messenger
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message),
+          action: (actionLabel != null && onAction != null)
+              ? SnackBarAction(label: actionLabel, onPressed: onAction)
+              : null,
+        ),
+      );
   }
 
   void _showAbout() {
@@ -261,6 +337,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final settings = AppSettingsScope.of(context);
+    final accent = AppTheme.accentOf(context);
+    final ink = AppTheme.inkOf(context);
     final tutorialVisible = _showTutorial &&
         _cards.length > 1 &&
         SupabaseService.isReady &&
@@ -271,10 +350,27 @@ class _HomeScreenState extends State<HomeScreen> {
         toolbarHeight: 62,
         centerTitle: true,
         titleSpacing: 0,
-        // Reserve the same width as the two trailing icon buttons on the left
+        // Reserve the same width on both sides of the title: the saved-stories
+        // button on the left and the two trailing icon buttons on the right,
         // so the flag + title group sits in the true centre of the bar.
         leadingWidth: 100,
-        leading: const SizedBox.shrink(),
+        leading: Align(
+          alignment: Alignment.centerLeft,
+          child: Padding(
+            padding: const EdgeInsets.only(left: 4),
+            child: IconButton(
+              onPressed: _openSavedStories,
+              tooltip: 'சேமித்தவை',
+              icon: Badge.count(
+                count: _savedIds.length,
+                isLabelVisible: _savedIds.isNotEmpty,
+                backgroundColor: AppTheme.tvkRed,
+                textColor: Colors.white,
+                child: const Icon(Icons.bookmarks_rounded),
+              ),
+            ),
+          ),
+        ),
         title: FittedBox(
           fit: BoxFit.scaleDown,
           child: Row(
@@ -286,17 +382,17 @@ class _HomeScreenState extends State<HomeScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text.rich(
+                  Text.rich(
                     TextSpan(
                       children: [
-                        TextSpan(text: 'TVK', style: TextStyle(color: AppTheme.accent)),
-                        TextSpan(text: ' Daily News'),
+                        TextSpan(text: 'TVK', style: TextStyle(color: accent)),
+                        const TextSpan(text: ' Daily News'),
                       ],
                     ),
                     style: TextStyle(
                       fontSize: 19.5,
                       fontWeight: FontWeight.w700,
-                      color: AppTheme.ink,
+                      color: ink,
                       height: 1.1,
                     ),
                   ),
@@ -306,7 +402,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
-                      color: AppTheme.accentDark.withValues(alpha: 0.95),
+                      color: AppTheme.accentDarkOf(context).withValues(alpha: 0.95),
                       height: 1.2,
                     ),
                   ),
@@ -340,8 +436,23 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             Column(
               children: [
-                CategoryBar(selected: _selectedCategory, onSelected: _onCategorySelected),
+                Row(
+                  children: [
+                    Expanded(
+                      child: CategoryBar(selected: _selectedCategory, onSelected: _onCategorySelected),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(right: 4),
+                      child: IconButton(
+                        onPressed: _showSettings,
+                        tooltip: 'அமைப்புகள்',
+                        icon: Icon(Icons.tune_rounded, color: accent),
+                      ),
+                    ),
+                  ],
+                ),
                 if (_fromCache && _cards.isNotEmpty) const _CachedNotice(),
+                if (settings.dataSaver && _cards.isNotEmpty) const _DataSaverNotice(),
                 if (_refreshing) const LinearProgressIndicator(minHeight: 2),
                 Expanded(child: _buildBody()),
               ],
@@ -399,6 +510,9 @@ class _HomeScreenState extends State<HomeScreen> {
           child: NewsCardView(
             key: ValueKey<String>(card.id),
             card: card,
+            isSaved: _savedIds.contains(card.id),
+            onToggleSaved: () => unawaited(_toggleSaved(card)),
+            onShare: () => _openShare(card),
           ),
         );
       },
@@ -416,21 +530,56 @@ class _CachedNotice extends StatelessWidget {
       margin: const EdgeInsets.fromLTRB(12, 2, 12, 6),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: AppTheme.cachedBackground,
+        color: AppTheme.cachedBackgroundOf(context),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppTheme.cachedBorder),
+        border: Border.all(color: AppTheme.cachedBorderOf(context)),
       ),
-      child: const Row(
+      child: Row(
         children: [
-          Icon(Icons.wifi_off_rounded, size: 16, color: AppTheme.cachedText),
-          SizedBox(width: 8),
+          Icon(Icons.wifi_off_rounded, size: 16, color: AppTheme.cachedTextOf(context)),
+          const SizedBox(width: 8),
           Expanded(
             child: Text(
               'இணைய இணைப்பு இல்லை — சேமித்த செய்திகள் காட்டப்படுகின்றன',
               style: TextStyle(
                 fontSize: 12.5,
                 fontWeight: FontWeight.w500,
-                color: AppTheme.cachedText,
+                color: AppTheme.cachedTextOf(context),
+                height: 1.4,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DataSaverNotice extends StatelessWidget {
+  const _DataSaverNotice();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.fromLTRB(12, 2, 12, 6),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: AppTheme.accentSoftOf(context),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppTheme.accentOf(context).withValues(alpha: 0.35)),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.data_saver_on_rounded, size: 16, color: AppTheme.accentOf(context)),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              'டேட்டா சேவர்: படங்கள் இல்லாமல் உரை மட்டும்',
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+                color: AppTheme.accentDarkOf(context),
                 height: 1.4,
               ),
             ),
