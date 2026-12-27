@@ -19,7 +19,8 @@ Items marked **ACTION REQUIRED** need you (AdMob IDs, Supabase SQL, Play Console
 | Store listing copy (Tamil + English) | Ready below | this file |
 | Privacy policy | Ready, contact `sisuengine@gmail.com`; needs GitHub Pages enabled | `docs/privacy.html` |
 | In-app "தவறு தெரிவிக்க" report | Code done (`story_reports`, insert-only); **ACTION REQUIRED**: run the new SQL in Supabase | `app/lib/widgets/story_report_sheet.dart`, `docs/supabase_schema.sql` |
-| Real AdMob IDs | **ACTION REQUIRED** (can be created before Play launch, see §2) | `app/lib/config/app_config.dart`, `app/android/app/src/main/AndroidManifest.xml` |
+| Real AdMob IDs | Configured: App ID `ca-app-pub-6011745360835714~3165865445`, Banner `ca-app-pub-6011745360835714/3663403941` | `app/lib/config/app_config.dart`, `app/android/app/src/main/AndroidManifest.xml` |
+| `app-ads.txt` | Ready (`pub-6011745360835714`) — live at GitHub Pages root after Pages is enabled | `docs/app-ads.txt` |
 | Play Console app + upload | **ACTION REQUIRED** | Play Console (see §7) |
 
 > Keep `app/android/app/upload-keystore.jks` and `app/android/key.properties` backed up
@@ -35,33 +36,25 @@ The 6 store screenshots were captured from a release APK signed with this upload
 
 ---
 
-## 2. Real AdMob IDs (ACTION REQUIRED — can be done before publishing)
+## 2. Real AdMob IDs — configured
 
-**Yes, AdMob IDs can (and should) be created before the app is on Google Play.** The IDs are
-generated immediately when you create the app + ad unit in AdMob; they do not depend on the
-Play listing. New apps may show "not serving / new app" notices until AdMob has seen traffic
-and `app-ads.txt`, but that does not block the Play release.
+The real AdMob account for TVK Daily News is wired in:
 
-Steps in <https://apps.admob.com>:
+| Item | Value | Where |
+| --- | --- | --- |
+| AdMob App ID | `ca-app-pub-6011745360835714~3165865445` | `AndroidManifest.xml` + `app_config.dart` |
+| Banner unit ID (320×50) | `ca-app-pub-6011745360835714/3663403941` | `app_config.dart` |
+| Publisher / `app-ads.txt` | `pub-6011745360835714` | `docs/app-ads.txt` → `https://boazahijah.github.io/tvknews/app-ads.txt` |
 
-1. **Apps → Add app**: Platform **Android**, *Is the app listed on a supported app store?* →
-   **No** (not yet), App name `TVK Daily News`. (Add `com.tvknews.tvk_news` when asked for the
-   package name / link the Play listing later once it exists.)
-2. **App settings** → copy the **AdMob App ID**:
-   `ca-app-pub-XXXXXXXXXXXXXXXX~YYYYYYYYYY`.
-3. **Ad units → Add ad unit → Banner**: name e.g. `Home Banner (320x50)` → copy the
-   **Ad unit ID**: `ca-app-pub-XXXXXXXXXXXXXXXX/ZZZZZZZZZZ`.
-4. (Optional, for `app-ads.txt`) **Account → Settings** shows your publisher ID
-   `pub-XXXXXXXXXXXXXXXX`; send it too and I'll add `docs/app-ads.txt` (served at the
-   GitHub Pages root) with `google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0`.
+AdMob checks `https://boazahijah.github.io/tvknews/app-ads.txt` for authorised sellers, so
+make sure **GitHub Pages is enabled** (§8) and the developer website in the Play listing is
+`https://boazahijah.github.io/tvknews/` (or your own domain). In AdMob, link the app to the
+Play listing once it exists (**App settings → App store → Google Play**).
 
-Send both IDs and they get placed in exactly two files:
-
-- `app/android/app/src/main/AndroidManifest.xml` → `com.google.android.gms.ads.APPLICATION_ID`
-- `app/lib/config/app_config.dart` → `admobAndroidAppId` and `admobAndroidBannerUnitId`
-
-Do **not** release with the Google test IDs `ca-app-pub-3940256099942544…` — the AAB script
-refuses to build while they are still in place.
+> Do **not** tap your own live banner on a test device — that risks the AdMob account being
+> flagged for invalid traffic. Register test devices in AdMob → **Privacy & messaging → Ads**
+> or temporarily build with Google's test IDs (`ca-app-pub-3940256099942544…`);
+> `scripts/build_play_release.sh` refuses to build while test IDs are configured.
 
 ---
 
@@ -277,7 +270,8 @@ offer an in-app way to report offensive or wrong AI content. This is now impleme
 - [ ] GitHub Pages enabled for `/docs` and the privacy URL opens.
 - [ ] Internal testing track install verified (including real ad banner + push).
 - [ ] Production rollout approved.
-- [ ] AdMob account linked, payments/tax info complete, `app-ads.txt` live.
+- [ ] AdMob app linked to the Play listing, payments/tax info complete,
+      `https://boazahijah.github.io/tvknews/app-ads.txt` live and verified in AdMob.
 - [ ] Privacy policy URL live and linked in Play Console.
 - [ ] GitHub secrets set: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`,
       `GEMINI_MODEL`, `FIREBASE_SERVICE_ACCOUNT_JSON` (all confirmed set on 2026-12-27).

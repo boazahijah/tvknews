@@ -25,10 +25,14 @@ class AppConfig {
   /// Number of cards requested from Supabase per feed.
   static const int feedFetchLimit = 20;
 
-  /// Google's official **test** AdMob IDs (safe for development).
-  /// Replace both with real AdMob IDs before publishing the app.
-  static const String admobAndroidAppId = 'ca-app-pub-3940256099942544~3347511713';
-  static const String admobAndroidBannerUnitId = 'ca-app-pub-3940256099942544/6300978111';
+  /// Real AdMob IDs for TVK Daily News (`com.tvknews.tvk_news`).
+  ///
+  /// Keep [admobAndroidAppId] in sync with `AndroidManifest.xml`. For local
+  /// development without serving real ads, temporarily switch both values to
+  /// Google's official test IDs (listed in docs/PLAY_STORE_RELEASE.md §2);
+  /// never ship those — the Play release script refuses test IDs.
+  static const String admobAndroidAppId = 'ca-app-pub-6011745360835714~3165865445';
+  static const String admobAndroidBannerUnitId = 'ca-app-pub-6011745360835714/3663403941';
 
   /// Set to false to hide the banner slot completely, e.g. store-screenshot
   /// builds: `--dart-define=SHOW_BANNER_ADS=false`.

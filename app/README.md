@@ -25,7 +25,7 @@ Everything here uses free tiers and Google's **test** AdMob IDs.
 | `lib/widgets/trunk_elephant.dart` | The grey elephant cut directly from the TVK flag artwork (`assets/images/flag_elephant.png`); leans in on arrival, then rears up into the exact flag pose (bent raised front legs, trunk up). Used in mirrored pairs on the splash. |
 | `lib/screens/startup_gate.dart` | Runs bootstrap behind the splash, mounts `HomeScreen` underneath once ready, then zoom-fades the splash away. |
 | `lib/services/app_bootstrap.dart` | Startup work behind the splash: Supabase, optional Firebase, AdMob, review session counter. |
-| `lib/config/app_config.dart` | `--dart-define` values, FCM topic `tvk_news`, cache/fetch limits (20), AdMob test IDs. |
+| `lib/config/app_config.dart` | `--dart-define` values, FCM topic `tvk_news`, cache/fetch limits (20), real AdMob app/banner IDs. |
 | `lib/config/tamil_texts.dart` | App name/tagline and the Tamil independence disclaimer. |
 | `lib/models/news_category.dart` | Exact DB category strings and the 9 Tamil filter labels. |
 | `lib/models/news_card.dart` | `news_cards` row model (`fromJson` / `toJson`). |
@@ -98,7 +98,8 @@ Or copy `env.example` to `env.json` (ignored by git) and use
   RLS allows public `SELECT` only.
 - Without the two values, the app shows a Tamil setup screen with the build command.
 - No Firebase or AdMob setup is needed to run: Firebase disables itself when
-  `google-services.json` is absent, and AdMob uses Google's test IDs.
+  `google-services.json` is absent. AdMob uses the real TVK Daily News IDs — for local
+  development without real ads, temporarily switch to Google's test IDs (see §4).
 
 ### Build an APK
 
@@ -271,19 +272,26 @@ Firebase is configured.
 
 ## 4. AdMob
 
-Phase 2 uses Google's official **test** IDs:
+The app now uses the real **TVK Daily News** AdMob IDs:
 
 | Where | Value |
 | --- | --- |
-| `lib/config/app_config.dart` → `admobAndroidAppId`, `admobAndroidBannerUnitId` | `ca-app-pub-3940256099942544~3347511713`, `ca-app-pub-3940256099942544/6300978111` |
-| `android/app/src/main/AndroidManifest.xml` → `com.google.android.gms.ads.APPLICATION_ID` meta-data | `ca-app-pub-3940256099942544~3347511713` |
+| `lib/config/app_config.dart` → `admobAndroidAppId` | `ca-app-pub-6011745360835714~3165865445` |
+| `lib/config/app_config.dart` → `admobAndroidBannerUnitId` | `ca-app-pub-6011745360835714/3663403941` |
+| `android/app/src/main/AndroidManifest.xml` → `com.google.android.gms.ads.APPLICATION_ID` meta-data | `ca-app-pub-6011745360835714~3165865445` |
+| `docs/app-ads.txt` (served at GitHub Pages root as `/app-ads.txt`) | `google.com, pub-6011745360835714, DIRECT, f08c47fec0942fa0` |
 
-Before release, replace both with your real AdMob app ID (manifest + config) and
-banner unit ID (config). Set `AppConfig.showBannerAds = false` to hide the banner.
+> Do **not** tap your own live banner on a test device — that can get the AdMob account
+> flagged for invalid traffic. Register the phone as a test device in AdMob (or temporarily
+> switch both files to Google's test IDs `ca-app-pub-3940256099942544~3347511713` /
+> `ca-app-pub-3940256099942544/6300978111`) during development.
+
 The banner sits in `bottomNavigationBar` on `HomeScreen`, `CardDetailScreen`
 (so it is also shown on the page opened from a notification tap) and
 `SavedStoriesScreen`, collapses to zero height when it fails to load, and uses a
-320×50 size.
+320×50 size. Set `AppConfig.showBannerAds = false` (or build with
+`--dart-define=SHOW_BANNER_ADS=false`) to hide the banner, e.g. for store screenshots.
+`scripts/build_play_release.sh` refuses to build if the Google test IDs are still configured.
 
 ---
 

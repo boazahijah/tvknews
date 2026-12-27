@@ -37,11 +37,12 @@
             android:name="flutterEmbedding"
             android:value="2" />
 
-        <!-- Google Mobile Ads (AdMob). This is Google's official TEST app ID;
-             replace it together with AppConfig.admobAndroidAppId before release. -->
+        <!-- Google Mobile Ads (AdMob) app ID for TVK Daily News. Keep in sync
+             with AppConfig.admobAndroidAppId. For local development you can
+             temporarily switch both back to Google's official test IDs. -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-3940256099942544~3347511713" />
+            android:value="ca-app-pub-6011745360835714~3165865445" />
 
         <!-- FCM falls back to this channel when a message does not name one.
              MainActivity creates the same channel (id: tvk_news) on startup. -->

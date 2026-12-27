@@ -62,7 +62,7 @@ Other optional environment variables (usable locally, not wired into the workflo
 | `SUPABASE_URL` | Same as above | `--dart-define=SUPABASE_URL=...` |
 | `SUPABASE_ANON_KEY` | Supabase → Project Settings → API keys → `anon` / `publishable` key | `--dart-define=SUPABASE_ANON_KEY=...` (safe to ship; RLS allows SELECT only) |
 | `google-services.json` | Firebase Console → Project settings → Your Android app → download | Placed at `app/android/app/google-services.json` (Phase 2/3) |
-| AdMob IDs | AdMob console (later) | Phase 2 uses Google's official **test** IDs; real IDs come from AdMob |
+| AdMob IDs | AdMob console | Real IDs configured: app `ca-app-pub-6011745360835714~3165865445`, banner `ca-app-pub-6011745360835714/3663403941`; `docs/app-ads.txt` has `pub-6011745360835714` |
 
 ---
 
@@ -322,9 +322,9 @@ What it includes:
   scale), **dark mode** (matching warm dark theme; splash stays red) and **data saver**
   ("உரை மட்டும் முறை") which skips all article images and shows a text-only notice on the
   feed. Settings apply live and persist on-device (`tvk_news_settings_*_v1`).
-- Google's **test** AdMob IDs for the bottom banner on the home feed, article page and saved
-  stories list (see `app/lib/config/app_config.dart` and
-  `app/android/app/src/main/AndroidManifest.xml`).
+- Real AdMob IDs for the bottom banner on the home feed, article page and saved stories list
+  (see `app/lib/config/app_config.dart` and `app/android/app/src/main/AndroidManifest.xml`;
+  temporarily swap in Google's test IDs for dev builds without serving live ads).
 - Play **In-App Review** prompt (`in_app_review`): after 3 different days of use and 8 stories
   read, the native Play rating card (stars + optional comment) is requested automatically,
   at most once every 30 days. Play does not reveal whether the user actually reviewed, so the
@@ -382,9 +382,10 @@ See [`docs/PLAY_STORE_RELEASE.md`](PLAY_STORE_RELEASE.md) for the full runbook. 
   script `scripts/build_play_release.sh` (refuses Google TEST AdMob IDs), store graphics
   (`app/store/listing/`), Tamil + English listing copy, bilingual privacy policy
   (`docs/privacy.html`, contact `sisuengine@gmail.com`), and the in-app "தவறு தெரிவிக்க"
-  report sheet writing anonymous rows to `story_reports`.
-- **Needs you:** real AdMob app ID + banner unit ID (created before publishing is fine; see
-  the runbook §2), re-run `docs/supabase_schema.sql` in the Supabase SQL Editor to create
-  `story_reports`, GitHub Pages enabled for `/docs`, and Play Console app creation + AAB upload.
+  report sheet writing anonymous rows to `story_reports`, and real AdMob IDs + `docs/app-ads.txt`
+  (`pub-6011745360835714`).
+- **Needs you:** re-run `docs/supabase_schema.sql` in the Supabase SQL Editor to create
+  `story_reports`, GitHub Pages enabled for `/docs` (serves `privacy.html` + `app-ads.txt`),
+  and Play Console app creation + AAB upload.
 - **After the first internal-testing install:** verify the real AdMob banner, push notification,
   and the in-app review card on the Play-installed build.
