@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
 
 import '../config/tamil_texts.dart';
+import '../services/external_link.dart';
 import '../theme/app_theme.dart';
+import 'official_source_links.dart';
 import 'tvk_flag_badge.dart';
 
 /// "செயலி பற்றி" bottom sheet: Tamil disclaimer + how the aggregator works.
 class AboutSheet extends StatelessWidget {
-  const AboutSheet({super.key});
+  const AboutSheet({super.key, this.linkOpener});
+
+  /// Injectable external-link opener (tests); defaults to `url_launcher`.
+  final ExternalLinkOpener? linkOpener;
 
   @override
   Widget build(BuildContext context) {
@@ -113,12 +118,22 @@ class AboutSheet extends StatelessWidget {
                   'செய்திப் படங்கள் அசல் கட்டுரைப் பக்கத்திலிருந்து மட்டுமே எடுக்கப்படுகின்றன. படம் இல்லாத செய்திகள் படம் இல்லாமல் காட்டப்படும். '
                   'செய்திகளின் உரிமை அந்தந்த ஊடகங்களுக்கே சொந்தம்.',
             ),
+            const _AboutSection(
+              title: 'அரசு தொடர்பான தகவல்கள் & ஆதாரங்கள்',
+              body: TamilTexts.governmentDisclaimer,
+            ),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: OfficialSourceLinks(
+                onOpen: (source) => openExternalLink(context, source.url, opener: linkOpener),
+              ),
+            ),
             const SizedBox(height: 8),
             Center(
               child: Column(
                 children: [
                   Text(
-                    'பதிப்பு 1.0.0',
+                    'பதிப்பு ${TamilTexts.appVersion}',
                     style: TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w500,

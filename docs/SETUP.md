@@ -378,12 +378,15 @@ FCM/Analytics automatically once `google-services.json` is present.
 See [`docs/PLAY_STORE_RELEASE.md`](PLAY_STORE_RELEASE.md) for the full runbook. Status:
 
 - **Done:** upload keystore created (`app/android/app/upload-keystore.jks`, git-ignored),
-  release signing wired in `app/android/app/build.gradle.kts`, version `1.0.0+1`, signed-AAB
+  release signing wired in `app/android/app/build.gradle.kts`, version `1.0.1+2`, signed-AAB
   script `scripts/build_play_release.sh` (refuses Google TEST AdMob IDs), store graphics
   (`app/store/listing/`), Tamil + English listing copy, bilingual privacy policy
   (`docs/privacy.html`, contact `sisuengine@gmail.com`), and the in-app "தவறு தெரிவிக்க"
-  report sheet writing anonymous rows to `story_reports`, and real AdMob IDs + `docs/app-ads.txt`
-  (`pub-6011745360835714`).
+  report sheet writing anonymous rows to `story_reports`, real AdMob IDs + `docs/app-ads.txt`
+  (`pub-6011745360835714`), and the Misleading Claims fix in `1.0.1+2`: every article has a
+  tappable original-source link (URL shown), official government source links (`india.gov.in`,
+  `pib.gov.in`, `eci.gov.in`, `mygov.in`, `meity.gov.in`) and an explicit disclaimer that the
+  app does not represent any government body or political party.
 - **Needs you:** re-run `docs/supabase_schema.sql` in the Supabase SQL Editor to create
   `story_reports`, GitHub Pages enabled for `/docs` (serves `privacy.html` + `app-ads.txt`),
   and Play Console app creation + AAB upload.

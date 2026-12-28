@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tvk_news/config/official_sources.dart';
 import 'package:tvk_news/config/tamil_texts.dart';
 import 'package:tvk_news/main.dart';
 import 'package:tvk_news/models/app_settings.dart';
@@ -16,6 +17,7 @@ import 'package:tvk_news/screens/saved_stories_screen.dart';
 import 'package:tvk_news/screens/splash_screen.dart';
 import 'package:tvk_news/screens/startup_gate.dart';
 import 'package:tvk_news/services/app_settings_store.dart';
+import 'package:tvk_news/services/external_link.dart';
 import 'package:tvk_news/services/news_repository.dart';
 import 'package:tvk_news/services/review_service.dart';
 import 'package:tvk_news/services/saved_stories_store.dart';
@@ -492,20 +494,66 @@ void main() {
     expect(tapped?.label, 'சர்ச்சைகள்');
   });
 
-  testWidgets('AboutSheet shows the Tamil independence disclaimer', (tester) async {
-    await tester.pumpWidget(MaterialApp(theme: AppTheme.light, home: const Scaffold(body: AboutSheet())));
+  testWidgets('AboutSheet shows the Tamil independence disclaimer and official source links', (tester) async {
+    setPhoneSurface(tester);
+    final opened = <Uri>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(
+          body: AboutSheet(
+            linkOpener: (uri) async {
+              opened.add(uri);
+              return true;
+            },
+          ),
+        ),
+      ),
+    );
 
     expect(find.text(TamilTexts.appName), findsOneWidget);
     expect(find.text('முக்கியக் குறிப்பு'), findsOneWidget);
     expect(find.text(TamilTexts.disclaimer), findsOneWidget);
     expect(TamilTexts.disclaimer, contains('சுயேச்சையான செய்தித் தொகுப்பாளர்'));
     expect(TamilTexts.disclaimer, contains('தமிழக வெற்றிக் கழகத்துடனோ'));
+    expect(TamilTexts.disclaimer, contains('தமிழ்நாடு அரசு'));
+    expect(TamilTexts.disclaimer, contains('இந்திய அரசு'));
+    expect(TamilTexts.disclaimer, contains('எந்த அரசு அமைப்பு'));
     expect(find.text('செய்திகள் எங்கிருந்து வருகின்றன?'), findsOneWidget);
+    // Government-information disclaimer + official source links with visible domains.
+    expect(find.text('அரசு தொடர்பான தகவல்கள் & ஆதாரங்கள்'), findsOneWidget);
+    expect(find.text(TamilTexts.governmentDisclaimer), findsOneWidget);
+    expect(TamilTexts.governmentDisclaimer, contains('பிரதிநிதித்துவப்படுத்தவில்லை'));
+    for (final source in OfficialSources.all) {
+      final chip = find.text('${source.label} · ${source.domain}');
+      await tester.ensureVisible(chip);
+      expect(chip, findsOneWidget);
+    }
+    final indiaChip = find.text(
+      '${OfficialSources.governmentOfIndia.label} · ${OfficialSources.governmentOfIndia.domain}',
+    );
+    await tester.ensureVisible(indiaChip);
+    await tester.tap(indiaChip);
+    await tester.pump();
+    expect(opened.map((uri) => uri.toString()), contains('https://www.india.gov.in/'));
   });
 
-  testWidgets('CardDetailScreen renders the complete article in-app with the disclaimer and no browser button', (tester) async {
+  testWidgets('CardDetailScreen renders the article in-app with source links, official sources and disclaimers',
+      (tester) async {
     setPhoneSurface(tester);
-    await tester.pumpWidget(MaterialApp(theme: AppTheme.light, home: CardDetailScreen(card: makeCard())));
+    final opened = <Uri>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: CardDetailScreen(
+          card: makeCard(),
+          linkOpener: (uri) async {
+            opened.add(uri);
+            return true;
+          },
+        ),
+      ),
+    );
 
     expect(find.text('செய்தி'), findsOneWidget);
     expect(find.text('தவெக அரசுக்கு எதிர்க்கட்சி கெடு'), findsOneWidget);
@@ -513,8 +561,7 @@ void main() {
     expect(find.text('அரசியல் எதிர்வினைகள்'), findsOneWidget);
     expect(find.textContaining('மூலம்: Example News'), findsOneWidget);
     expect(find.text(TamilTexts.disclaimer), findsOneWidget);
-    expect(find.text('முழு செய்தியைப் படிக்க'), findsNothing);
-    expect(find.byIcon(Icons.open_in_new_rounded), findsNothing);
+    expect(find.byIcon(Icons.open_in_new_rounded), findsWidgets);
     // The article page (opened from a notification tap, too) carries the banner.
     expect(find.byType(AdBanner), findsOneWidget);
     // Share and save actions live in the app bar, balanced by the back button.
@@ -522,6 +569,68 @@ void main() {
     expect(find.byIcon(Icons.bookmark_border_rounded), findsOneWidget);
     // Anonymous problem-report action sits below the disclaimer.
     expect(find.text('தவறு தெரிவிக்க'), findsOneWidget);
+
+    // The original source link is visible (URL shown) and opens in the browser.
+    expect(find.text('மூலச் செய்தியைத் திற'), findsOneWidget);
+    expect(find.text('https://example.com/news/1'), findsOneWidget);
+    await tester.ensureVisible(find.text('மூலச் செய்தியைத் திற'));
+    await tester.tap(find.text('மூலச் செய்தியைத் திற'));
+    await tester.pump();
+    expect(opened.map((uri) => uri.toString()), contains('https://example.com/news/1'));
+
+    // Official government sources + non-affiliation disclaimer are on the page.
+    expect(find.text('அரசு தொடர்பான தகவல்களுக்கான அதிகாரப்பூர்வ ஆதாரங்கள்:'), findsOneWidget);
+    expect(find.text(TamilTexts.governmentDisclaimer), findsOneWidget);
+    final pibChip = find.text('${OfficialSources.pib.label} · ${OfficialSources.pib.domain}');
+    await tester.ensureVisible(pibChip);
+    expect(pibChip, findsOneWidget);
+    await tester.tap(pibChip);
+    await tester.pump();
+    expect(opened.map((uri) => uri.toString()), contains('https://pib.gov.in/'));
+  });
+
+  group('External source links', () {
+    test('OfficialSources lists only valid https official government portals', () {
+      expect(OfficialSources.all, isNotEmpty);
+      for (final source in OfficialSources.all) {
+        final uri = parseExternalUri(source.url);
+        expect(uri, isNotNull, reason: source.url);
+        expect(uri!.scheme, 'https');
+        expect(uri.host, source.domain);
+        expect(uri.host, anyOf(endsWith('.gov.in'), endsWith('.in')));
+        expect(source.label.trim(), isNotEmpty);
+      }
+    });
+
+    testWidgets('openExternalLink shows a Tamil retry message when the browser cannot open a link',
+        (tester) async {
+      await tester.pumpWidget(
+        wrap(
+          Builder(
+            builder: (context) => Center(
+              child: ElevatedButton(
+                onPressed: () => openExternalLink(
+                  context,
+                  'https://www.india.gov.in/',
+                  opener: (_) async => false,
+                ),
+                child: const Text('open link'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open link'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('இணைப்பைத் திறக்க முடியவில்லை. இணையத்தைச் சரிபார்க்கவும்.'),
+        findsOneWidget,
+      );
+      // Non-http(s) links are rejected before any browser launch.
+      expect(parseExternalUri('javascript:alert(1)'), isNull);
+      expect(parseExternalUri('example.com/no-scheme'), isNull);
+      expect(parseExternalUri('https://www.india.gov.in/')?.host, 'www.india.gov.in');
+    });
   });
 
   testWidgets('CardDetailScreen saves/unsaves a story and opens the image share sheet', (tester) async {

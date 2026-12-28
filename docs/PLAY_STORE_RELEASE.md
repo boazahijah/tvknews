@@ -9,7 +9,7 @@ Items marked **ACTION REQUIRED** need you (AdMob IDs, Supabase SQL, Play Console
 
 | Item | Status | Where |
 | --- | --- | --- |
-| App name / package / version | `TVK Daily News`, `com.tvknews.tvk_news`, `1.0.0+1` | `app/pubspec.yaml` |
+| App name / package / version | `TVK Daily News`, `com.tvknews.tvk_news`, `1.0.1+2` | `app/pubspec.yaml` |
 | Upload keystore + credentials | Generated locally (git-ignored) | `app/android/app/upload-keystore.jks`, `app/android/key.properties` |
 | Release signing in Gradle | Configured; debug-key fallback only when `key.properties` is absent | `app/android/app/build.gradle.kts` |
 | Signed AAB build script | Ready (refuses TEST AdMob IDs) | `scripts/build_play_release.sh` |
@@ -100,8 +100,20 @@ TVK Daily News — தமிழில் தவெக & விஜய் செ�
 
 தமிழக வெற்றிக் கழகம் (தவெக) மற்றும் விஜய்யின் அரசியல் பயணம் தொடர்பான செய்திகளை ஒரே இடத்தில், தமிழில், விரைவாகப் படிக்க ஒரு தனித்துவமான செய்திச் செயலி.
 
+அரசு/கட்சி தொடர்பு பற்றிய முக்கிய அறிவிப்பு:
+TVK Daily News ஒரு தனியார், சுயேச்சையான செய்தித் தொகுப்பாளர் செயலி. இது தமிழ்நாடு அரசு, இந்திய அரசு, எந்த அரசு அமைப்பையும் அல்லது தமிழக வெற்றிக் கழகத்தையும் (தவெக) பிரதிநிதித்துவப்படுத்தவில்லை; அவற்றுடன் எந்த அதிகாரப்பூர்வத் தொடர்பும் இல்லை. இச்செயலியில் காட்டப்படும் அரசு தொடர்பான தகவல்கள் பிற செய்தி ஊடகங்களின் அறிக்கைகளிலிருந்து மட்டுமே எடுக்கப்பட்டவை.
+
+அரசு தகவல்களுக்கான அதிகாரப்பூர்வ ஆதாரங்கள்:
+செய்திகளில் உள்ள அரசு தொடர்பான தகவல்களை கீழே உள்ள அதிகாரப்பூர்வ அரசு இணையதளங்களில் சரிபார்க்கவும்:
+• இந்திய அரசு: https://www.india.gov.in/
+• செய்தி மக்கள் தொடர்பு அமைச்சகம் (PIB): https://pib.gov.in/
+• இந்தியத் தேர்தல் ஆணையம்: https://www.eci.gov.in/
+• MyGov: https://www.mygov.in/
+• மின்னணு மற்றும் தகவல் தொழில்நுட்ப அமைச்சகம் (MeitY): https://www.meity.gov.in/
+ஒவ்வொரு செய்தி பக்கத்திலும் அதன் மூலச் செய்தி இணைப்பு (மூலச் செய்தியைத் திற) மற்றும் இந்த அதிகாரப்பூர்வ ஆதார இணைப்புகள் செயலிக்குள்ளேயே கொடுக்கப்பட்டுள்ளன.
+
 முக்கிய அம்சங்கள்:
-• ஸ்வைப் செய்து படிக்கும் கார்டு வடிவம்: தலைப்பு, முழுச் செய்திச் சுருக்கம், மூலம் — அனைத்தும் செயலிக்குள்ளேயே. வெளி உலாவி தேவையில்லை.
+• ஸ்வைப் செய்து படிக்கும் கார்டு வடிவம்: தலைப்பு, முழுச் செய்திச் சுருக்கம், மூலம் — அனைத்தும் செயலிக்குள்ளேயே படிக்கலாம்.
 • 8 தமிழ் வகைப்பாடுகள்: விஜய் – அரசியல், தவெக கட்சிச் செய்திகள், நிர்வாகிகள், தவெக உறுப்பினர்கள், மாநாடுகள் & கூட்டங்கள், அரசியல் எதிர்வினைகள், சர்ச்சைகள், முக்கிய அறிவிப்புகள்.
 • சேமித்தவை: விருப்பமான செய்திகளைச் சேமித்து, இணையம் இல்லாத போதும் படிக்கலாம்.
 • படமாகப் பகிர்வு: செய்தியை அழகான தமிழ் படக்கார்டாக மாற்றி வாட்ஸ்அப், ஸ்டேட்டஸ், இன்ஸ்டாகிராம் என எங்கும் பகிரலாம்.
@@ -112,33 +124,35 @@ TVK Daily News — தமிழில் தவெக & விஜய் செ�
 • கணக்கு தேவையில்லை; முற்றிலும் இலவசம்.
 
 செய்திகள் எங்கிருந்து வருகின்றன?
-பல்வேறு ஊடகங்களின் பொதுவான செய்தி ஊட்டங்களிலிருந்து தவெக மற்றும் விஜய் தொடர்பான செய்திகள் மட்டும் தானியங்கி முறையில் சேகரிக்கப்படுகின்றன. செய்திகளின் உரிமை அந்தந்த ஊடகங்களுக்கே சொந்தம். செய்தித் தலைப்பும் சுருக்கமும் AI உதவியுடன் தமிழில் உருவாக்கப்படுகின்றன; தவறுகள் ஏற்படலாம்.
+பல்வேறு ஊடகங்களின் பொதுவான செய்தி ஊட்டங்களிலிருந்து தவெக மற்றும் விஜய் தொடர்பான செய்திகள் மட்டும் தானியங்கி முறையில் சேகரிக்கப்படுகின்றன. ஒவ்வொரு செய்தியும் அதன் மூல ஊடகத்தின் பெயர் மற்றும் மூலச் செய்தி இணைப்புடன் காட்டப்படுகிறது. செய்திகளின் உரிமை அந்தந்த ஊடகங்களுக்கே சொந்தம். செய்தித் தலைப்பும் சுருக்கமும் AI உதவியுடன் தமிழில் உருவாக்கப்படுகின்றன; தவறுகள் ஏற்படலாம்.
 
 முக்கியக் குறிப்பு:
-இது ஒரு சுயேச்சையான செய்தித் தொகுப்பாளர் செயலி. தமிழக வெற்றிக் கழகத்துடனோ விஜய்யுடனோ இச்செயலிக்கு எந்தத் தொடர்பும் இல்லை. முக்கியத் தகவல்களை அசல் செய்தியுடன் ஒப்பிட்டுச் சரிபார்க்கவும்.
+முக்கியத் தகவல்களை அசல் செய்தியுடனும் மேலே உள்ள அதிகாரப்பூர்வ அரசு ஆதாரங்களுடனும் ஒப்பிட்டுச் சரிபார்க்கவும்.
 
 மின்னஞ்சல்: sisuengine@gmail.com
 ```
 
 **Release name (≤50):**
-`1.0.0 - First release`
+`1.0.1 - First release`
 
-**What's new — Tamil `ta-IN` (≤500, 283 chars):**
+**What's new — Tamil `ta-IN` (≤500, 335 chars):**
 ```text
 முதல் வெளியீடு — TVK Daily News
 • ஸ்வைப் செய்து படிக்கும் தமிழ் செய்திக் கார்டுகள்
 • 8 தமிழ் வகைப்பாடுகள்
+• மூலச் செய்தி & அதிகாரப்பூர்வ அரசு ஆதார இணைப்புகள்
 • சேமித்த செய்திகள் — இணையம் இல்லாமலும் படிக்கலாம்
 • செய்தியை தமிழ் படக்கார்டாகப் பகிரவும்
 • இருள் பயன்முறை, எழுத்து அளவு, டேட்டா சேவர் (உரை மட்டும்)
 • புதிய செய்தி அறிவிப்புகள்
 ```
 
-**What's new — English `en-US` (optional second language, ≤500, 227 chars):**
+**What's new — English `en-US` (optional second language, ≤500, 280 chars):**
 ```text
 First release — TVK Daily News
 • Swipeable Tamil news cards
 • 8 Tamil categories
+• Original source & official government source links
 • Saved stories for offline reading
 • Share stories as a Tamil image card
 • Dark mode, text sizes, data saver
@@ -156,7 +170,19 @@ First release — TVK Daily News
 ```text
 TVK Daily News — TVK & Vijay political news, in Tamil
 
-A dedicated Tamil news app for followers of Tamilaga Vettri Kazhagam (TVK) and Vijay's political journey. All stories are read inside the app — no external browser needed.
+A dedicated Tamil news app for followers of Tamilaga Vettri Kazhagam (TVK) and Vijay's political journey. All stories are read inside the app, with a link to the original source on every article.
+
+Important notice — no government or party affiliation:
+TVK Daily News is an independent, private news aggregator. It is not affiliated with, endorsed by, or representing the Government of Tamil Nadu, the Government of India, any government body, or Tamilaga Vettri Kazhagam (TVK). Any government-related information shown in the app comes only from reports published by third-party news media.
+
+Official sources for government information:
+You can verify government-related information shown in stories on these official government websites:
+• Government of India: https://www.india.gov.in/
+• Press Information Bureau (PIB): https://pib.gov.in/
+• Election Commission of India: https://www.eci.gov.in/
+• MyGov: https://www.mygov.in/
+• Ministry of Electronics & IT (MeitY): https://www.meity.gov.in/
+Every article screen also includes the original source link (Open original story) and these official source links.
 
 Highlights:
 • Swipeable news cards: headline, full Tamil summary and source on every card.
@@ -169,10 +195,10 @@ Highlights:
 • No account needed. Free.
 
 Where the news comes from
-Stories are collected automatically from public news feeds and filtered to TVK and Vijay political coverage. Article rights belong to the original publishers. Headlines and summaries are generated in Tamil with AI help and may contain errors.
+Stories are collected automatically from public news feeds and filtered to TVK and Vijay political coverage. Every story is shown with its original publisher name and original source link. Article rights belong to the original publishers. Headlines and summaries are generated in Tamil with AI help and may contain errors.
 
 Important note
-This is an independent news aggregator. It is not affiliated with Tamilaga Vettri Kazhagam or Vijay. Please verify important details with the original reporting.
+Please verify important details with the original reporting and the official government sources listed above.
 
 Contact: sisuengine@gmail.com
 ```
@@ -217,7 +243,13 @@ created with package name `com.tvknews.tvk_news`.
    - **AI-generated content**: the app shows AI-assisted Tamil summaries. If Play asks,
      declare that AI is used for summaries. Recommendation: add a simple in-app "report this
      summary" path before launch (see §9).
-   - **Government app**: *No*. **COVID/health/financial features**: *No*.
+   - **Government app / government affiliation**: *No* — the app is an independent, private news
+     aggregator; it does not represent any government entity or political party. **COVID/health/financial
+     features**: *No*.
+   - **Government information source links (Misleading Claims policy)**: the full description in §4
+     lists official `gov.in` sources (india.gov.in, pib.gov.in, eci.gov.in, mygov.in, meity.gov.in) and a
+     clear non-affiliation disclaimer; the app itself shows the original article link and the same
+     official links on every article screen and in the About sheet. Keep all of this in place.
 3. **Store presence → Main store listing**: paste title, short and full descriptions from
    §4; upload icon, feature graphic and screenshots from §6.
 4. **Store settings → App category**: *News & Magazines*; tags: News, Politics.
@@ -229,7 +261,7 @@ created with package name `com.tvknews.tvk_news`.
    - In-App Review card appears after 3 days + 8 stories (Play-installed build only);
    - splash, icon, name, saved stories, share-as-image, dark mode, text sizes, data saver,
      and "தவறு தெரிவிக்க" on an article (sends a row to `story_reports`).
-7. **Production → Create release**: upload `app-release.aab`, use release name `1.0.0 - First release` and paste the "What's new" notes from §4, review the
+7. **Production → Create release**: upload `app-release.aab`, use release name `1.0.1 - First release` and paste the "What's new" notes from §4, review the
    pre-launch report, then roll out (staged 10–20% first if preferred).
 8. **User feedback / crash**: Play Console → Vitals; keep an eye on ANRs/crashes.
 
@@ -286,7 +318,29 @@ offer an in-app way to report offensive or wrong AI content. This is now impleme
 
 ---
 
-## 10. Post-launch checklist
+## 10. If rejected for "Misleading Claims — Missing Source Link for Government Information"
+
+This exact rejection was received for the first upload (issue area: **Full description**). Because the
+app has no government affiliation, do **not** appeal with government-authorisation documents. Instead
+ship the compliance update (already in `1.0.1+2`):
+
+1. **Push** the repo (`git push`) and rebuild the signed bundle with `scripts/build_play_release.sh`
+   (`versionCode` 2).
+2. **Play Console → Store presence → Main store listing → Full description**: replace the text with the
+   §4 copy (Tamil default language; English too if added) that starts with the government/party
+   non-affiliation disclaimer and lists the official `.gov.in` source URLs. Save.
+3. **Play Console → Policy → App content**: make sure the government-affiliation declaration is **No**.
+4. **Release → Testing (or Production) → Create new release**: upload the new
+   `app-release.aab` (`1.0.1+2`), add the "What's new" notes from §4, and **submit the app update** for
+   review. There is no separate appeal needed when you are not claiming government affiliation.
+5. What the update contains in-app: every article shows a tappable **மூலச் செய்தியைத் திற** link with
+   the original URL, the disclaimer now names the Governments of Tamil Nadu/India and any government
+   body, and both the article screen and the About sheet list the official government source links
+   (`india.gov.in`, `pib.gov.in`, `eci.gov.in`, `mygov.in`, `meity.gov.in`).
+
+---
+
+## 11. Post-launch checklist
 
 - [ ] `docs/supabase_schema.sql` re-run in Supabase SQL Editor (`story_reports` exists).
 - [ ] GitHub Pages enabled for `/docs` and the privacy URL opens.
@@ -295,6 +349,8 @@ offer an in-app way to report offensive or wrong AI content. This is now impleme
 - [ ] AdMob app linked to the Play listing, payments/tax info complete,
       `https://boazahijah.github.io/tvknews/app-ads.txt` live and verified in AdMob.
 - [ ] Privacy policy URL live and linked in Play Console.
+- [ ] Full description shows the government non-affiliation disclaimer + official `.gov.in` source
+      URLs; app `1.0.1+2` (source links + official source links) is the build submitted for review.
 - [ ] GitHub secrets set: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`,
       `GEMINI_MODEL`, `FIREBASE_SERVICE_ACCOUNT_JSON` (all confirmed set on 2026-12-27).
 - [ ] Keep `app/android/key.properties`, `upload-keystore.jks`, `env.json` and the Firebase

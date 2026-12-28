@@ -4,6 +4,7 @@ import '../config/tamil_texts.dart';
 import '../models/news_card.dart';
 import '../models/news_category.dart';
 import '../services/analytics_service.dart';
+import '../services/external_link.dart';
 import '../services/news_repository.dart';
 import '../services/saved_stories_store.dart';
 import '../services/story_report_service.dart';
@@ -13,6 +14,7 @@ import '../widgets/ad_banner.dart';
 import '../widgets/app_settings_scope.dart';
 import '../widgets/card_image.dart';
 import '../widgets/category_pill.dart';
+import '../widgets/official_source_links.dart';
 import '../widgets/share_story_sheet.dart';
 import '../widgets/status_view.dart';
 import '../widgets/story_report_sheet.dart';
@@ -20,7 +22,8 @@ import '../widgets/tvk_flag_stripe.dart';
 
 /// Full-screen, in-app reading view of one card. Opened when the user taps a
 /// push notification (`data.article_id` deep link) or programmatically with a
-/// [NewsCard]. Nothing here sends the user to an external browser.
+/// [NewsCard]. Reading happens in-app; the original article link and the
+/// official government source links open explicitly in the device browser.
 ///
 /// The app bar offers sharing the story as a branded Tamil image card and
 /// saving/removing it in the on-device saved list; below the story there is an
@@ -32,6 +35,7 @@ class CardDetailScreen extends StatefulWidget {
     this.articleId,
     NewsRepository? repository,
     this.reportSubmitter,
+    this.linkOpener,
   })  : assert(card != null || (articleId != null && articleId != '')),
         repository = repository ?? NewsRepository();
 
@@ -41,6 +45,9 @@ class CardDetailScreen extends StatefulWidget {
 
   /// Injectable report submitter (tests); defaults to [StoryReportService.submit].
   final StoryReportCallback? reportSubmitter;
+
+  /// Injectable external-link opener (tests); defaults to `url_launcher`.
+  final ExternalLinkOpener? linkOpener;
 
   @override
   State<CardDetailScreen> createState() => _CardDetailScreenState();
@@ -222,15 +229,16 @@ class _CardDetailScreenState extends State<CardDetailScreen> {
         onAction: _load,
       );
     }
-    return _DetailContent(card: card, onReport: _report);
+    return _DetailContent(card: card, onReport: _report, linkOpener: widget.linkOpener);
   }
 }
 
 class _DetailContent extends StatelessWidget {
-  const _DetailContent({required this.card, required this.onReport});
+  const _DetailContent({required this.card, required this.onReport, this.linkOpener});
 
   final NewsCard card;
   final VoidCallback onReport;
+  final ExternalLinkOpener? linkOpener;
 
   @override
   Widget build(BuildContext context) {
@@ -296,29 +304,71 @@ class _DetailContent extends StatelessWidget {
               ),
               const SizedBox(height: 20),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                padding: const EdgeInsets.fromLTRB(14, 11, 14, 8),
                 decoration: BoxDecoration(
                   color: surface,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: borderColor),
                 ),
-                child: Row(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Icon(Icons.article_outlined, size: 18, color: muted),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        source.isEmpty ? 'மூலம்: ${TamilTexts.appName}' : 'மூலம்: $source',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: ink),
+                    Row(
+                      children: [
+                        Icon(Icons.article_outlined, size: 18, color: muted),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            source.isEmpty ? 'மூலம்: ${TamilTexts.appName}' : 'மூலம்: $source',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: ink),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          formatTamilDate(card.publishedAt),
+                          style: TextStyle(fontSize: 12.5, color: muted),
+                        ),
+                      ],
+                    ),
+                    if (card.originalUrl.trim().isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      InkWell(
+                        borderRadius: BorderRadius.circular(8),
+                        onTap: () => openExternalLink(context, card.originalUrl, opener: linkOpener),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 4),
+                          child: Row(
+                            children: [
+                              Icon(Icons.open_in_new_rounded, size: 16, color: accent),
+                              const SizedBox(width: 6),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'மூலச் செய்தியைத் திற',
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w700,
+                                        color: accent,
+                                      ),
+                                    ),
+                                    Text(
+                                      card.originalUrl.trim(),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(fontSize: 11.5, color: muted),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      formatTamilDate(card.publishedAt),
-                      style: TextStyle(fontSize: 12.5, color: muted),
-                    ),
+                    ],
                   ],
                 ),
               ),
@@ -330,19 +380,54 @@ class _DetailContent extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: borderColor),
                 ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Padding(
-                      padding: const EdgeInsets.only(top: 1),
-                      child: Icon(Icons.info_outline_rounded, size: 16, color: muted),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(top: 1),
+                          child: Icon(Icons.info_outline_rounded, size: 16, color: muted),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            TamilTexts.disclaimer,
+                            style: TextStyle(fontSize: 12, height: 1.6, color: muted),
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        TamilTexts.disclaimer,
-                        style: TextStyle(fontSize: 12, height: 1.6, color: muted),
-                      ),
+                    const SizedBox(height: 10),
+                    Divider(height: 1, color: borderColor),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Icon(Icons.account_balance_outlined, size: 14, color: muted),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            'அரசு தொடர்பான தகவல்களுக்கான அதிகாரப்பூர்வ ஆதாரங்கள்:',
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              height: 1.5,
+                              fontWeight: FontWeight.w700,
+                              color: body,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 7),
+                    OfficialSourceLinks(
+                      onOpen: (officialSource) =>
+                          openExternalLink(context, officialSource.url, opener: linkOpener),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      TamilTexts.governmentDisclaimer,
+                      style: TextStyle(fontSize: 12, height: 1.6, color: muted),
                     ),
                   ],
                 ),

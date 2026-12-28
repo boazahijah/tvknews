@@ -26,13 +26,15 @@ Everything here uses free tiers and Google's **test** AdMob IDs.
 | `lib/screens/startup_gate.dart` | Runs bootstrap behind the splash, mounts `HomeScreen` underneath once ready, then zoom-fades the splash away. |
 | `lib/services/app_bootstrap.dart` | Startup work behind the splash: Supabase, optional Firebase, AdMob, review session counter. |
 | `lib/config/app_config.dart` | `--dart-define` values, FCM topic `tvk_news`, cache/fetch limits (20), real AdMob app/banner IDs. |
-| `lib/config/tamil_texts.dart` | App name/tagline and the Tamil independence disclaimer. |
+| `lib/config/tamil_texts.dart` | App name/tagline/version and the Tamil non-affiliation disclaimer (government + party) and government-information disclaimer. |
+| `lib/config/official_sources.dart` | Official government portals linked for verifying government information: `india.gov.in`, `pib.gov.in`, `eci.gov.in`, `mygov.in`, `meity.gov.in`. |
 | `lib/models/news_category.dart` | Exact DB category strings and the 9 Tamil filter labels. |
 | `lib/models/news_card.dart` | `news_cards` row model (`fromJson` / `toJson`). |
 | `lib/models/app_settings.dart` | Reader settings model: text scale choices (`0.9`, `1.0`, `1.15`, `1.3`), dark mode, data saver. |
 | `lib/models/story_report.dart` | Anonymous "தவறு தெரிவிக்க" report model: reasons, Tamil labels and JSON payload. |
 | `lib/services/supabase_service.dart` | Read-only news queries (newest 20, optional category filter, by id); insert-only `story_reports` submission. |
 | `lib/services/story_report_service.dart` | Sends a report to `public.story_reports` (insert-only for anon; no account, no personal data). |
+| `lib/services/external_link.dart` | Opens source/official links in the device browser (`url_launcher`, external application mode) with a Tamil failure message. |
 | `lib/services/news_cache.dart` | `shared_preferences` cache: 20 cards per feed (`tvk_news_feed_v1_*`). |
 | `lib/services/news_repository.dart` | Network first, cache fallback; resolves notification `article_id`. |
 | `lib/services/notification_service.dart` | FCM permission, topic subscription, foreground + tap streams. |
@@ -45,9 +47,9 @@ Everything here uses free tiers and Google's **test** AdMob IDs.
 | `lib/services/ads_service.dart` | Initialises the Mobile Ads SDK. |
 | `lib/theme/app_theme.dart` | TVK flag palette (red `#C1121F`, yellow `#FFC72C`), warm neutrals, red/gold category accents, matching warm dark palette, Material 3 themes, `NotoSansTamil` font, theme-aware `*Of(context)` colour helpers. |
 | `lib/screens/home_screen.dart` | Light/dark app bar with the TVK flag badge and title/tagline centred + flag ribbon, saved-stories badge button, category chips + settings button, data-saver notice, horizontal `PageView` feed, tutorial overlay, states, deep links. |
-| `lib/screens/card_detail_screen.dart` | Full-screen in-app article view opened from the feed or a notification tap, with share-as-image and save/unsave actions in the app bar and a "தவறு தெரிவிக்க" button under the disclaimer. |
+| `lib/screens/card_detail_screen.dart` | Full-screen in-app article view opened from the feed or a notification tap, with share-as-image and save/unsave actions in the app bar, a tappable original-source link, the official government source links + non-affiliation disclaimer, and a "தவறு தெரிவிக்க" button. |
 | `lib/screens/saved_stories_screen.dart` | "சேமித்தவை" list of saved stories with remove + undo, offline note, empty state and tap-through to the article. |
-| `lib/widgets/` | `NewsCardView`, `CardImage`, `CategoryPill`, `CategoryBar`, `TvkFlagBadge`, `TvkFlagStripe`, `SwipeTutorialOverlay`, `AdBanner`, `AboutSheet`, `SettingsSheet`, `StoryShareCard`, `ShareStorySheet`, `StoryReportSheet`, `AppSettingsScope`, status views. |
+| `lib/widgets/` | `NewsCardView`, `CardImage`, `CategoryPill`, `CategoryBar`, `TvkFlagBadge`, `TvkFlagStripe`, `SwipeTutorialOverlay`, `AdBanner`, `AboutSheet`, `SettingsSheet`, `StoryShareCard`, `ShareStorySheet`, `StoryReportSheet`, `OfficialSourceLinks`, `AppSettingsScope`, status views. |
 | `lib/utils/tamil_time.dart` | Tamil relative time ("3 மணி நேரத்திற்கு முன்") and IST dates. |
 | `assets/fonts/NotoSansTamil-*.ttf` | Noto Sans Tamil 400/500/600/700 + `OFL.txt` licence. |
 | `assets/images/tvk_flag.png` | Official TVK flag artwork (CC0, Wikimedia Commons `File:Tamilaga Vettri Kazhagam (TVK) Flag.png`) used for the title badge and About sheet. |
