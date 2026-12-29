@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import '../models/news_category.dart';
 
 /// Visual language for Arasiyal Seithi, built around an original brand palette:
-/// deep red, golden yellow and warm cream (matching the news-card app mark).
+/// deep red, golden yellow and warm cream (matching the app mark palette).
 /// Surfaces stay warm and readable for long Tamil text, while the app bar,
 /// chips, cards and category accents carry the red–gold identity.
 ///

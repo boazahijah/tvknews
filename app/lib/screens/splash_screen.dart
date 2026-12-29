@@ -11,8 +11,7 @@ import '../widgets/brand_mark.dart';
 /// Animated splash screen shown while [AppBootstrap] runs.
 ///
 /// The first frame matches the native Android splash: the same red background
-/// and the same 160dp original app mark (a fan of news cards) at the centre of
-/// the screen. It then comes alive:
+/// and the same 160dp app mark at the centre of the screen. It then comes alive:
 ///   1. a warm glow and golden sparkles fade in around the mark;
 ///   2. the mark pops and glides up;
 ///   3. “Arasiyal Seithi” rises in, followed by the Tamil tagline
@@ -169,7 +168,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                       ),
                     ),
 
-                    // Original app mark (fan of news cards).
+                    // App mark (the illustration from assets/images/app_icon.png).
                     Positioned(
                       left: iconCenter.dx - _iconBox / 2,
                       top: iconCenter.dy - _iconBox / 2,

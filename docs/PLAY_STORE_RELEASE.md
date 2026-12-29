@@ -32,7 +32,7 @@ Upload certificate (verify a built AAB/APK matches this):
 `SHA-256 BF:2B:BA:E1:DD:DD:8C:5C:56:B2:68:12:B6:C7:13:A1:3F:2D:5B:19:1C:66:EB:BB:55:4E:54:68:93:68:C0:16`
 · alias `tvk-upload` · `CN=TVK Daily News, O=TVK Daily News, L=Chennai, ST=Tamil Nadu, IN`
 (the upload keystore and its certificate identity are unchanged from the initial setup and are
-not shown to users — the app title/icon are now `Arasiyal Seithi` and the original card icon).
+not shown to users — the app title/icon are now `Arasiyal Seithi` and the illustrated app mark).
 The 6 store screenshots are captured from the `1.0.2` release APK signed with this upload key
 (banner hidden via `--dart-define=SHOW_BANNER_ADS=false`).
 
@@ -140,7 +140,7 @@ Arasiyal Seithi ஒரு தனியார், சுயேச்சையா�
 **What's new — Tamil `ta-IN` (≤500):**
 ```text
 புதுப்பிப்பு — Arasiyal Seithi
-• புதிய சுயேச்சையான பெயர் & ஒரிஜினல் செய்திக் கார்டு சின்னம்
+• புதிய சுயேச்சையான பெயர் & புதிய விளக்கப்பட சின்னம்
 • ஸ்வைப் செய்து படிக்கும் தமிழ் செய்திக் கார்டுகள்
 • 8 தமிழ் வகைப்பாடுகள்
 • மூலச் செய்தி & அதிகாரப்பூர்வ அரசு ஆதார இணைப்புகள்
@@ -150,7 +150,7 @@ Arasiyal Seithi ஒரு தனியார், சுயேச்சையா�
 **What's new — English `en-US` (optional second language, ≤500):**
 ```text
 Update — Arasiyal Seithi
-• New independent name and original news-card icon
+• New independent name and illustrated icon
 • Swipeable Tamil news cards
 • 8 Tamil categories
 • Original source & official government source links
@@ -171,7 +171,7 @@ Arasiyal Seithi — TVK & Vijay political news, in Tamil
 A dedicated Tamil news app for followers of Tamilaga Vettri Kazhagam (TVK) and Vijay's political journey. All stories are read inside the app, with a link to the original source on every article.
 
 Important notice — no government or party affiliation:
-Arasiyal Seithi is an independent, private news aggregator. It is not affiliated with, endorsed by, or representing the Government of Tamil Nadu, the Government of India, any government body, or Tamilaga Vettri Kazhagam (TVK). The app's name and icon are original and independent; they are not the official name or emblem of any political party or government body. Any government-related information shown in the app comes only from reports published by third-party news media.
+Arasiyal Seithi is an independent, private news aggregator. It is not affiliated with, endorsed by, or representing the Government of Tamil Nadu, the Government of India, any government body, or Tamilaga Vettri Kazhagam (TVK). The app's name and icon are independent; they are not the official name or emblem of any political party or government body. Any government-related information shown in the app comes only from reports published by third-party news media.
 
 Official sources for government information:
 You can verify government-related information shown in stories on these official government websites:
@@ -213,7 +213,7 @@ Contact: sisuengine@gmail.com
 
 Regenerate art after UI changes:
 ```bash
-# app icon + adaptive layers + splash images (original news-card mark)
+# app icon + adaptive layers + splash images (from design/icon_source.png)
 python3 app/design/make_app_icon.py
 # Android launcher icons + native splash resources
 cd app && dart run flutter_launcher_icons && dart run flutter_native_splash:create && cd ..
@@ -223,9 +223,13 @@ python3 app/design/make_store_graphics.py
 Screenshots are composed from raw app captures in `app/store/screenshots/raw/`
 (`01_home.png` … `06_article.png`, taken from the `1.0.2` build with
 `--dart-define=SHOW_BANNER_ADS=false`). The branding in the icon, feature graphic, app bar,
-splash and share-card header is the neutral `Arasiyal Seithi` name and original news-card mark
-— no party flag, elephant, medallion or figure imagery. Screenshots still show news story
-photos (which may include Vijay) because those are editorial article content, not app branding.
+splash and share-card header is the neutral `Arasiyal Seithi` name and the supplied portrait
+illustration (`app/design/icon_source.png`, artist watermark retained). The old TVK flag
+badge/ribbons, elephant sprites and medallion are gone. Note: the illustration depicts a
+political figure on red/yellow (party) colours, so Play may still flag it under the
+Impersonation policy; if rejected, replace `app/design/icon_source.png` with a neutral mark and
+re-run the commands above. Screenshots still show news story photos (which may include Vijay)
+because those are editorial article content, not app branding.
 
 ---
 
@@ -358,9 +362,12 @@ flag/emblem artwork in the icon as impersonating a political entity. The fix is 
 
 1. **New neutral identity** — app title / launcher label `Arasiyal Seithi` (no party acronym, no
    political figure), tagline `தவெக மற்றும் விஜய் செய்திகள்` keeps the TVK/Vijay focus in the
-   header, splash, share card and store description only. New original icon: a fan of three news
-   cards with a gold bookmark on a red gradient (no faces, flags, elephants, party symbols,
-   government emblems or lettering), generated by `app/design/make_app_icon.py`.
+   header, splash, share card and store description only. Icon: the user-supplied portrait
+   illustration (`app/design/icon_source.png`, artist watermark retained; full-bleed adaptive
+   background with transparent foreground), generated by `app/design/make_app_icon.py`. Note:
+   because this illustration depicts a political figure on party colours, Google may treat it as
+   a misleading icon again; the earlier neutral news-card mark can be restored by replacing
+   `app/design/icon_source.png` and regenerating the assets.
 2. **Full de-branding in the app** — the TVK flag badge, red–yellow–red flag ribbons, elephant
    sprites and old medallion splash were removed; `BrandMark` and the smooth red-to-gold
    `BrandAccentBar` replace them on home, article, saved, share card and About; the splash was
@@ -371,7 +378,7 @@ flag/emblem artwork in the icon as impersonating a political entity. The fix is 
    topic/channel `tvk_news` and the upload keystore are unchanged.
 3. **Store listing** — title `Arasiyal Seithi`; replace short/full descriptions (§4 Tamil,
    §5 English), which keep the TVK/Vijay topic and add the explicit line that the app's name and
-   icon are original/independent, not the official name/emblem of any party or government.
+   icon are independent, not the official name/emblem of any party or government.
    Replace icon (`icon_512.png`), feature graphic and all 6 screenshots (§6).
 4. **Build & resubmit** — push the repo, run `scripts/build_play_release.sh` (versionCode 3,
    versionName 1.0.2), then in Play Console:
@@ -400,11 +407,13 @@ flag/emblem artwork in the icon as impersonating a political entity. The fix is 
       `https://boazahijah.github.io/tvknews/app-ads.txt` live and verified in AdMob.
 - [ ] Privacy policy URL live and linked in Play Console.
 - [ ] Full description shows the government non-affiliation disclaimer + official `.gov.in` source
-      URLs; app `1.0.2+3` (neutral `Arasiyal Seithi` title + original card icon + source links) is
+      URLs; app `1.0.2+3` (neutral `Arasiyal Seithi` title + illustrated icon + source links) is
       the build submitted for review.
-- [ ] Store listing title, icon, feature graphic and screenshot UI headers show the neutral
-      `Arasiyal Seithi` branding; no TVK flag, party symbol, medallion or figure artwork in the
-      icon, feature graphic, app header, splash or share-card header.
+- [ ] Store listing title, icon, feature graphic and screenshot UI headers show the
+      `Arasiyal Seithi` branding and the supplied illustrated mark; no TVK flag, elephant,
+      medallion or old party emblem in the icon, feature graphic, app header, splash or
+      share-card header. (The icon illustration itself depicts a political figure on party
+      colours by user choice — accepted risk of another Impersonation rejection.)
 - [ ] GitHub secrets set: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`,
       `GEMINI_MODEL`, `FIREBASE_SERVICE_ACCOUNT_JSON` (all confirmed set on 2026-12-27).
 - [ ] Keep `app/android/key.properties`, `upload-keystore.jks`, `env.json` and the Firebase

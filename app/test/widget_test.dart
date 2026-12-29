@@ -333,7 +333,7 @@ void main() {
     expect(accents.toSet(), hasLength(8));
   });
 
-  testWidgets('BrandMark shows the original news-card app icon in the app bar', (tester) async {
+  testWidgets('BrandMark shows the bundled app icon in the app bar', (tester) async {
     await tester.pumpWidget(wrap(const Center(child: BrandMark())));
     expect(find.bySemanticsLabel('Arasiyal Seithi சின்னம்'), findsOneWidget);
     final image = tester.widget<Image>(

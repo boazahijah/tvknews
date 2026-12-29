@@ -3,10 +3,9 @@ import 'package:flutter/material.dart';
 import '../config/tamil_texts.dart';
 import '../theme/app_theme.dart';
 
-/// The original Arasiyal Seithi app mark (a fan of news cards with a gold
-/// bookmark on a red gradient), shown beside the app name and in the About
-/// sheet. It deliberately contains no party flag, party symbol, political
-/// figure, government emblem or lettering.
+/// The Arasiyal Seithi app mark — the supplied stylised leader illustration on
+/// a red-and-gold backdrop — shown beside the app name, in the About sheet,
+/// on the splash and on the share card.
 class BrandMark extends StatelessWidget {
   const BrandMark({super.key, this.size = 38});
 

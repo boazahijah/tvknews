@@ -105,6 +105,7 @@ def brand_accent_bar(width: int, height: int) -> Image.Image:
 
 def rounded_icon(size: int, radius: int) -> Image.Image:
     icon = Image.open(ASSETS / "play_store_icon_512.png").convert("RGB").resize((size, size), Image.Resampling.LANCZOS)
+    # The supplied portrait mark is used full-bleed inside a rounded frame.
     mask = Image.new("L", (size, size), 0)
     ImageDraw.Draw(mask).rounded_rectangle([0, 0, size - 1, size - 1], radius=radius, fill=255)
     out = Image.new("RGBA", (size, size), (0, 0, 0, 0))

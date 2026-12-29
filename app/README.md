@@ -11,8 +11,8 @@ text size, dark mode and a text-only data-saver mode. A bottom AdMob banner sits
 on the home feed, the article page and the saved-stories list. The UI is themed
 around an original deep-red, golden-yellow and warm-cream brand palette with a
 matching warm dark theme; the app title, icon, splash and share card use the
-neutral brand **Arasiyal Seithi** and an original news-card mark (no party flag,
-party symbol, political figure or government emblem).
+neutral brand **Arasiyal Seithi** and the supplied portrait illustration mark
+(`design/icon_source.png`; artist watermark retained).
 
 Everything here uses free tiers.
 
@@ -23,8 +23,8 @@ Everything here uses free tiers.
 | Path | Purpose |
 | --- | --- |
 | `lib/main.dart` | Locks portrait, loads reader settings, and draws the animated splash via `StartupGate`. `TvkNewsApp` applies dark/light theme and the chosen text size live. |
-| `lib/screens/splash_screen.dart` | Animated splash (original news-card app mark, golden sparkles, `Arasiyal Seithi` title, `தவெக மற்றும் விஜய் செய்திகள்` tagline, red-to-gold accent bar) matching the native splash's first frame. |
-| `lib/widgets/brand_mark.dart` | The original app mark (fan of three news cards + gold bookmark on red) shown beside the app name, in the About sheet and on the share card. |
+| `lib/screens/splash_screen.dart` | Animated splash (app mark illustration, golden sparkles, `Arasiyal Seithi` title, `தவெக மற்றும் விஜய் செய்திகள்` tagline, red-to-gold accent bar) matching the native splash's first frame. |
+| `lib/widgets/brand_mark.dart` | The app mark (the supplied portrait illustration) shown beside the app name, in the About sheet and on the share card. |
 | `lib/widgets/brand_accent_bar.dart` | Smooth red-to-gold accent bar used under app bars, atop news cards and on the share card (not a striped flag ribbon). |
 | `lib/screens/startup_gate.dart` | Runs bootstrap behind the splash, mounts `HomeScreen` underneath once ready, then zoom-fades the splash away. |
 | `lib/services/app_bootstrap.dart` | Startup work behind the splash: Supabase, optional Firebase, AdMob, review session counter. |
@@ -173,8 +173,8 @@ Screenshot builds can hide the banner with `--dart-define=SHOW_BANNER_ADS=false`
    available even after the pipeline deletes them from Supabase after 7 days.
    Up to 200 stories are kept (`tvk_news_saved_v1`).
 10. **Share as a Tamil image card** — the share icon on a feed card or article
-    page opens a preview of a branded 1080×1350 PNG (brand header with the news-card
-    mark, category, headline, summary, source/date, red-to-gold accent bars) and hands
+    page opens a preview of a branded 1080×1350 PNG (brand header with the app mark,
+    category, headline, summary, source/date, red-to-gold accent bars) and hands
     the image plus a Tamil caption (`share_plus`) to WhatsApp, Status, Instagram, etc.
     The image always uses the light brand palette and has no network images, so export
     is fast and reliable even in data-saver/dark mode.
@@ -195,10 +195,10 @@ Screenshot builds can hide the banner with `--dart-define=SHOW_BANNER_ADS=false`
    Play Store (internal testing track or production) — on a sideloaded APK the
    request completes silently. No Play listing/package registration = no card
    yet; this activates automatically once the app is published to a Play track.
-13. **App icon & animated splash** — the launcher icon is an original fan of
-    three news cards with a gold bookmark on a red gradient (no faces, flags,
-    elephants, party symbols, government emblems or lettering), with an Android
-    adaptive icon (background + foreground layers, safe-zone compliant). On
+13. **App icon & animated splash** — the launcher icon is the supplied stylised
+    portrait illustration on a red-and-gold backdrop (`design/icon_source.png`,
+    artist watermark retained), used full-bleed as the adaptive background layer
+    with a transparent foreground layer. On
     launch, Android shows the native splash (same red `#B0111E` and the same
     160dp app mark centred on screen, including Android 12+'s system splash).
     The Flutter `SplashScreen` takes over on that exact first frame, then a warm
@@ -226,10 +226,11 @@ dart run flutter_native_splash:create    # launch backgrounds + Android 12+ spla
 - Icon config (`flutter_launcher_icons`) and splash config (`flutter_native_splash`)
   live at the bottom of `pubspec.yaml`. Native splash colour `#B0111E` must stay
   in sync with `SplashScreen.background` so the hand-off is seamless.
-- `design/make_app_icon.py` draws the news-card mark with Pillow: full
-  `app_icon.png`, adaptive `app_icon_background.png` + `app_icon_foreground.png`
-  (foreground centred inside Android's 66/108 safe circle), `play_store_icon_512.png`,
-  `splash_logo.png` (768) and `splash_logo_android12.png` (1152).
+- `design/make_app_icon.py` reads `design/icon_source.png`, centre-crops and
+  upscales it (Lanczos + gentle unsharp mask), and writes full `app_icon.png`,
+  full-bleed adaptive `app_icon_background.png` + transparent
+  `app_icon_foreground.png`, `play_store_icon_512.png`, `splash_logo.png` (768)
+  and `splash_logo_android12.png` (1152).
 - The Flutter splash shows the mark at 160dp, matching the 160dp content of the
   native splash on both pre-12 and Android 12+ devices. The icon reaches the
   phone after reinstall; uninstall/relaunch the launcher or restart the phone
@@ -322,7 +323,8 @@ flutter test
   topics with a non-affiliation disclaimer.
 - Notification channel: `tvk_news` ("Arasiyal Seithi", high importance, vibration).
 - Launcher icon: adaptive icon (`mipmap-anydpi-v26/ic_launcher.xml`) with the
-  red gradient background and news-card mark foreground; legacy PNG icons for
-  older launchers. Native splash resources live in `res/drawable-*/` and
-  `res/values-v31/styles.xml` (`android:windowSplashScreenBackground` /
-  `AnimatedIcon`). No TVK flag, party symbol or figure artwork is bundled.
+  portrait illustration as the full-bleed background layer and a transparent
+  foreground; legacy PNG icons for older launchers. Native splash resources live
+  in `res/drawable-*/` and `res/values-v31/styles.xml`
+  (`android:windowSplashScreenBackground` / `AnimatedIcon`). The old TVK flag
+  badge, emblem snippets and elephant sprites are no longer bundled.

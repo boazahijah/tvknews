@@ -53,8 +53,8 @@ flutter_launcher_icons:
   min_sdk_android: 24
   adaptive_icon_background: "assets/images/app_icon_background.png"
   adaptive_icon_foreground: "assets/images/app_icon_foreground.png"
-  # The card-fan artwork already sits inside Android's 66/108 safe zone; disable
-  # the plugin's extra 16% inset so it fills the adaptive icon boldly.
+  # The portrait illustration is used full-bleed as the adaptive background
+  # layer with a transparent foreground; keep the plugin's inset disabled.
   adaptive_icon_foreground_inset: 0
 
 # Native splash shown by Android while Flutter starts (Android 12+ uses the
