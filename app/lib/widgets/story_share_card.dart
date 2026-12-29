@@ -5,13 +5,13 @@ import '../models/news_card.dart';
 import '../models/news_category.dart';
 import '../theme/app_theme.dart';
 import '../utils/tamil_time.dart';
-import 'tvk_flag_badge.dart';
-import 'tvk_flag_stripe.dart';
+import 'brand_accent_bar.dart';
+import 'brand_mark.dart';
 
 /// The branded Tamil story card shared as a PNG image (360×450 logical pixels,
 /// rendered at 3× = 1080×1350 for WhatsApp / Status / Instagram).
 ///
-/// It deliberately uses the fixed light TVK palette and never loads network
+/// It deliberately uses the fixed light brand palette and never loads network
 /// images, so the exported image is always crisp, readable and quick to make.
 class StoryShareCard extends StatelessWidget {
   const StoryShareCard({super.key, required this.card});
@@ -40,7 +40,7 @@ class StoryShareCard extends StatelessWidget {
         ),
         child: Stack(
           children: [
-            // Soft flag-coloured circles behind the story text.
+            // Soft brand-coloured circles behind the story text.
             Positioned(
               right: -46,
               top: 92,
@@ -69,7 +69,7 @@ class StoryShareCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const _ShareHeader(),
-                const TvkFlagStripe(height: 5),
+                const BrandAccentBar(height: 5),
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(20, 14, 20, 10),
@@ -184,7 +184,7 @@ class StoryShareCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                const TvkFlagStripe(height: 6),
+                const BrandAccentBar(height: 6),
               ],
             ),
           ],
@@ -211,7 +211,7 @@ class _ShareHeader extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const TvkFlagBadge(width: 46, height: 31),
+          const BrandMark(size: 38),
           const SizedBox(width: 10),
           const Expanded(
             child: Column(
@@ -230,15 +230,20 @@ class _ShareHeader extends StatelessWidget {
                   ),
                 ),
                 SizedBox(height: 1),
-                Text(
-                  TamilTexts.appTagline,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w600,
-                    height: 1.25,
-                    color: AppTheme.tvkYellow,
+                // Scale down just enough when the longer tagline shares the
+                // row with the "தமிழ் செய்தி" pill instead of clipping it.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    TamilTexts.appTagline,
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w600,
+                      height: 1.25,
+                      color: AppTheme.tvkYellow,
+                    ),
                   ),
                 ),
               ],

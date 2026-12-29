@@ -22,8 +22,8 @@ import '../widgets/settings_sheet.dart';
 import '../widgets/share_story_sheet.dart';
 import '../widgets/status_view.dart';
 import '../widgets/swipe_tutorial.dart';
-import '../widgets/tvk_flag_badge.dart';
-import '../widgets/tvk_flag_stripe.dart';
+import '../widgets/brand_accent_bar.dart';
+import '../widgets/brand_mark.dart';
 import 'card_detail_screen.dart';
 import 'saved_stories_screen.dart';
 
@@ -352,7 +352,7 @@ class _HomeScreenState extends State<HomeScreen> {
         titleSpacing: 0,
         // Reserve the same width on both sides of the title: the saved-stories
         // button on the left and the two trailing icon buttons on the right,
-        // so the flag + title group sits in the true centre of the bar.
+        // so the brand mark + title group sits in the true centre of the bar.
         leadingWidth: 100,
         leading: Align(
           alignment: Alignment.centerLeft,
@@ -376,19 +376,14 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const TvkFlagBadge(width: 50, height: 34),
+              const BrandMark(size: 38),
               const SizedBox(width: 9),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text.rich(
-                    TextSpan(
-                      children: [
-                        TextSpan(text: 'TVK', style: TextStyle(color: accent)),
-                        const TextSpan(text: ' Daily News'),
-                      ],
-                    ),
+                  Text(
+                    TamilTexts.appName,
                     style: TextStyle(
                       fontSize: 19.5,
                       fontWeight: FontWeight.w700,
@@ -412,8 +407,8 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
         bottom: const PreferredSize(
-          preferredSize: Size.fromHeight(TvkFlagStripe.defaultHeight),
-          child: TvkFlagStripe(),
+          preferredSize: Size.fromHeight(BrandAccentBar.defaultHeight),
+          child: BrandAccentBar(),
         ),
         actions: [
           IconButton(

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the signed Google Play release bundle (AAB) for TVK Daily News.
+# Builds the signed Google Play release bundle (AAB) for Arasiyal Seithi.
 #
 # Usage:
 #   scripts/build_play_release.sh [path/to/env.json] [--skip-tests]

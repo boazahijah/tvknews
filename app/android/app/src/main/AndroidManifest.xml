@@ -2,11 +2,11 @@
     <!-- Reading news from Supabase and loading article images. -->
     <uses-permission android:name="android.permission.INTERNET"/>
 
-    <!-- Android 13+ runtime permission for showing TVK Daily News notifications. -->
+    <!-- Android 13+ runtime permission for showing Arasiyal Seithi notifications. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
 
     <application
-        android:label="TVK Daily News"
+        android:label="Arasiyal Seithi"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
@@ -37,7 +37,7 @@
             android:name="flutterEmbedding"
             android:value="2" />
 
-        <!-- Google Mobile Ads (AdMob) app ID for TVK Daily News. Keep in sync
+        <!-- Google Mobile Ads (AdMob) app ID for Arasiyal Seithi. Keep in sync
              with AppConfig.admobAndroidAppId. For local development you can
              temporarily switch both back to Google's official test IDs. -->
         <meta-data

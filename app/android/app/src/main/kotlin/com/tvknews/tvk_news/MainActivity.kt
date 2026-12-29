@@ -26,10 +26,10 @@ class MainActivity : FlutterActivity() {
         // (so a renamed app also refreshes the channel shown in system settings).
         val channel = NotificationChannel(
             NEWS_CHANNEL_ID,
-            "TVK Daily News",
+            "Arasiyal Seithi",
             NotificationManager.IMPORTANCE_HIGH,
         ).apply {
-            description = "தவெக செய்தி அறிவிப்புகள்"
+            description = "தவெக மற்றும் விஜய் செய்தி அறிவிப்புகள்"
             enableVibration(true)
         }
         manager.createNotificationChannel(channel)

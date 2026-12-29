@@ -1,7 +1,7 @@
 name: tvk_news
-description: "TVK News - Tamil news aggregator for TVK and Vijay's political updates."
+description: "Arasiyal Seithi - Tamil news aggregator for TVK and Vijay's political updates."
 publish_to: 'none'
-version: 1.0.1+2
+version: 1.0.2+3
 
 environment:
   sdk: ^3.10.1
@@ -53,13 +53,13 @@ flutter_launcher_icons:
   min_sdk_android: 24
   adaptive_icon_background: "assets/images/app_icon_background.png"
   adaptive_icon_foreground: "assets/images/app_icon_foreground.png"
-  # The medallion already sits inside Android's 66/108 safe zone; disable the
-  # plugin's extra 16% inset so it fills the adaptive icon boldly.
+  # The card-fan artwork already sits inside Android's 66/108 safe zone; disable
+  # the plugin's extra 16% inset so it fills the adaptive icon boldly.
   adaptive_icon_foreground_inset: 0
 
 # Native splash shown by Android while Flutter starts (Android 12+ uses the
-# circular medallion image; older versions use the logo). The animated splash
-# in lib/screens/splash_screen.dart takes over seamlessly after this.
+# app mark image; older versions use the logo). The animated splash in
+# lib/screens/splash_screen.dart takes over seamlessly after this.
 # Regenerate with: dart run flutter_native_splash:create
 flutter_native_splash:
   color: "#B0111E"

@@ -25,7 +25,7 @@ class AppConfig {
   /// Number of cards requested from Supabase per feed.
   static const int feedFetchLimit = 20;
 
-  /// Real AdMob IDs for TVK Daily News (`com.tvknews.tvk_news`).
+  /// Real AdMob IDs for Arasiyal Seithi (`com.tvknews.tvk_news`).
   ///
   /// Keep [admobAndroidAppId] in sync with `AndroidManifest.xml`. For local
   /// development without serving real ads, temporarily switch both values to

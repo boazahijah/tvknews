@@ -1,6 +1,6 @@
 # Phase 3 — Google Play release runbook
 
-Everything needed to publish **TVK Daily News** (`com.tvknews.tvk_news`) on Google Play.
+Everything needed to publish **Arasiyal Seithi** (`com.tvknews.tvk_news`) on Google Play.
 Items marked **ACTION REQUIRED** need you (AdMob IDs, Supabase SQL, Play Console, GitHub Pages).
 
 ---
@@ -9,7 +9,7 @@ Items marked **ACTION REQUIRED** need you (AdMob IDs, Supabase SQL, Play Console
 
 | Item | Status | Where |
 | --- | --- | --- |
-| App name / package / version | `TVK Daily News`, `com.tvknews.tvk_news`, `1.0.1+2` | `app/pubspec.yaml` |
+| App name / package / version | `Arasiyal Seithi`, `com.tvknews.tvk_news`, `1.0.2+3` | `app/pubspec.yaml` |
 | Upload keystore + credentials | Generated locally (git-ignored) | `app/android/app/upload-keystore.jks`, `app/android/key.properties` |
 | Release signing in Gradle | Configured; debug-key fallback only when `key.properties` is absent | `app/android/app/build.gradle.kts` |
 | Signed AAB build script | Ready (refuses TEST AdMob IDs) | `scripts/build_play_release.sh` |
@@ -30,15 +30,17 @@ Items marked **ACTION REQUIRED** need you (AdMob IDs, Supabase SQL, Play Console
 
 Upload certificate (verify a built AAB/APK matches this):
 `SHA-256 BF:2B:BA:E1:DD:DD:8C:5C:56:B2:68:12:B6:C7:13:A1:3F:2D:5B:19:1C:66:EB:BB:55:4E:54:68:93:68:C0:16`
-· alias `tvk-upload` · `CN=TVK Daily News, O=TVK Daily News, L=Chennai, ST=Tamil Nadu, IN`.
-The 6 store screenshots were captured from a release APK signed with this upload key
+· alias `tvk-upload` · `CN=TVK Daily News, O=TVK Daily News, L=Chennai, ST=Tamil Nadu, IN`
+(the upload keystore and its certificate identity are unchanged from the initial setup and are
+not shown to users — the app title/icon are now `Arasiyal Seithi` and the original card icon).
+The 6 store screenshots are captured from the `1.0.2` release APK signed with this upload key
 (banner hidden via `--dart-define=SHOW_BANNER_ADS=false`).
 
 ---
 
 ## 2. Real AdMob IDs — configured
 
-The real AdMob account for TVK Daily News is wired in:
+The real AdMob account for Arasiyal Seithi is wired in:
 
 | Item | Value | Where |
 | --- | --- | --- |
@@ -89,19 +91,19 @@ that define for the Play bundle).
 ## 4. Store listing — Tamil (recommended default language: Tamil `ta-IN`)
 
 **App name (≤30):**
-`TVK Daily News`
+`Arasiyal Seithi`
 
 **Short description (≤80):**
 `தவெக மற்றும் விஜய்யின் அரசியல் செய்திகள் - தமிழில், விரைவாக, இலவசமாக.`
 
 **Full description (≤4000):**
 ```text
-TVK Daily News — தமிழில் தவெக & விஜய் செய்திகள்
+Arasiyal Seithi — தமிழில் தவெக மற்றும் விஜய் செய்திகள்
 
 தமிழக வெற்றிக் கழகம் (தவெக) மற்றும் விஜய்யின் அரசியல் பயணம் தொடர்பான செய்திகளை ஒரே இடத்தில், தமிழில், விரைவாகப் படிக்க ஒரு தனித்துவமான செய்திச் செயலி.
 
 அரசு/கட்சி தொடர்பு பற்றிய முக்கிய அறிவிப்பு:
-TVK Daily News ஒரு தனியார், சுயேச்சையான செய்தித் தொகுப்பாளர் செயலி. இது தமிழ்நாடு அரசு, இந்திய அரசு, எந்த அரசு அமைப்பையும் அல்லது தமிழக வெற்றிக் கழகத்தையும் (தவெக) பிரதிநிதித்துவப்படுத்தவில்லை; அவற்றுடன் எந்த அதிகாரப்பூர்வத் தொடர்பும் இல்லை. இச்செயலியில் காட்டப்படும் அரசு தொடர்பான தகவல்கள் பிற செய்தி ஊடகங்களின் அறிக்கைகளிலிருந்து மட்டுமே எடுக்கப்பட்டவை.
+Arasiyal Seithi ஒரு தனியார், சுயேச்சையான செய்தித் தொகுப்பாளர் செயலி. இது தமிழ்நாடு அரசு, இந்திய அரசு, எந்த அரசு அமைப்பையும் அல்லது தமிழக வெற்றிக் கழகத்தையும் (தவெக) பிரதிநிதித்துவப்படுத்தவில்லை; அவற்றுடன் எந்த அதிகாரப்பூர்வத் தொடர்பும் இல்லை. இச்செயலியின் பெயரும் சின்னமும் தனியானவை; எந்த அரசியல் கட்சியின் அதிகாரப்பூர்வப் பெயரோ சின்னமோ அல்ல. இச்செயலியில் காட்டப்படும் அரசு தொடர்பான தகவல்கள் பிற செய்தி ஊடகங்களின் அறிக்கைகளிலிருந்து மட்டுமே எடுக்கப்பட்டவை.
 
 அரசு தகவல்களுக்கான அதிகாரப்பூர்வ ஆதாரங்கள்:
 செய்திகளில் உள்ள அரசு தொடர்பான தகவல்களை கீழே உள்ள அதிகாரப்பூர்வ அரசு இணையதளங்களில் சரிபார்க்கவும்:
@@ -133,30 +135,26 @@ TVK Daily News ஒரு தனியார், சுயேச்சையா�
 ```
 
 **Release name (≤50):**
-`1.0.1 - First release`
+`1.0.2 - Independent branding update`
 
-**What's new — Tamil `ta-IN` (≤500, 335 chars):**
+**What's new — Tamil `ta-IN` (≤500):**
 ```text
-முதல் வெளியீடு — TVK Daily News
+புதுப்பிப்பு — Arasiyal Seithi
+• புதிய சுயேச்சையான பெயர் & ஒரிஜினல் செய்திக் கார்டு சின்னம்
 • ஸ்வைப் செய்து படிக்கும் தமிழ் செய்திக் கார்டுகள்
 • 8 தமிழ் வகைப்பாடுகள்
 • மூலச் செய்தி & அதிகாரப்பூர்வ அரசு ஆதார இணைப்புகள்
-• சேமித்த செய்திகள் — இணையம் இல்லாமலும் படிக்கலாம்
-• செய்தியை தமிழ் படக்கார்டாகப் பகிரவும்
-• இருள் பயன்முறை, எழுத்து அளவு, டேட்டா சேவர் (உரை மட்டும்)
-• புதிய செய்தி அறிவிப்புகள்
+• சேமித்த செய்திகள், படமாகப் பகிர்வு, இருள் பயன்முறை, டேட்டா சேவர்
 ```
 
-**What's new — English `en-US` (optional second language, ≤500, 280 chars):**
+**What's new — English `en-US` (optional second language, ≤500):**
 ```text
-First release — TVK Daily News
+Update — Arasiyal Seithi
+• New independent name and original news-card icon
 • Swipeable Tamil news cards
 • 8 Tamil categories
 • Original source & official government source links
-• Saved stories for offline reading
-• Share stories as a Tamil image card
-• Dark mode, text sizes, data saver
-• Push notifications for new stories
+• Saved stories, share as image card, dark mode, data saver
 ```
 
 ---
@@ -168,12 +166,12 @@ First release — TVK Daily News
 
 **Full description (≤4000):**
 ```text
-TVK Daily News — TVK & Vijay political news, in Tamil
+Arasiyal Seithi — TVK & Vijay political news, in Tamil
 
 A dedicated Tamil news app for followers of Tamilaga Vettri Kazhagam (TVK) and Vijay's political journey. All stories are read inside the app, with a link to the original source on every article.
 
 Important notice — no government or party affiliation:
-TVK Daily News is an independent, private news aggregator. It is not affiliated with, endorsed by, or representing the Government of Tamil Nadu, the Government of India, any government body, or Tamilaga Vettri Kazhagam (TVK). Any government-related information shown in the app comes only from reports published by third-party news media.
+Arasiyal Seithi is an independent, private news aggregator. It is not affiliated with, endorsed by, or representing the Government of Tamil Nadu, the Government of India, any government body, or Tamilaga Vettri Kazhagam (TVK). The app's name and icon are original and independent; they are not the official name or emblem of any political party or government body. Any government-related information shown in the app comes only from reports published by third-party news media.
 
 Official sources for government information:
 You can verify government-related information shown in stories on these official government websites:
@@ -215,10 +213,19 @@ Contact: sisuengine@gmail.com
 
 Regenerate art after UI changes:
 ```bash
+# app icon + adaptive layers + splash images (original news-card mark)
+python3 app/design/make_app_icon.py
+# Android launcher icons + native splash resources
+cd app && dart run flutter_launcher_icons && dart run flutter_native_splash:create && cd ..
+# Play listing icon, feature graphic and framed screenshots
 python3 app/design/make_store_graphics.py
 ```
 Screenshots are composed from raw app captures in `app/store/screenshots/raw/`
-(`01_home.png` … `06_article.png`, taken with `--dart-define=SHOW_BANNER_ADS=false`).
+(`01_home.png` … `06_article.png`, taken from the `1.0.2` build with
+`--dart-define=SHOW_BANNER_ADS=false`). The branding in the icon, feature graphic, app bar,
+splash and share-card header is the neutral `Arasiyal Seithi` name and original news-card mark
+— no party flag, elephant, medallion or figure imagery. Screenshots still show news story
+photos (which may include Vijay) because those are editorial article content, not app branding.
 
 ---
 
@@ -227,8 +234,10 @@ Screenshots are composed from raw app captures in `app/store/screenshots/raw/`
 You need a Google Play developer account (<https://play.google.com/console>) and the app
 created with package name `com.tvknews.tvk_news`.
 
-1. **Create app**: name `TVK Daily News`, default language `Tamil (India) – ta-IN`, type
-   *App*, *Free*.
+1. **Create app**: name `Arasiyal Seithi`, default language `Tamil (India) – ta-IN`, type
+   *App*, *Free*. If the app entry already exists from the earlier `1.0.1` uploads, keep the
+   package `com.tvknews.tvk_news` and only update the **store listing app name** to
+   `Arasiyal Seithi` (see §11) — do not create a new app.
 2. **App content** (left menu → Policy → App content):
    - **Privacy policy**: paste the GitHub Pages URL of `docs/privacy.html` (section 8).
    - **Ads**: *Yes, my app contains ads* (AdMob banner).
@@ -261,7 +270,7 @@ created with package name `com.tvknews.tvk_news`.
    - In-App Review card appears after 3 days + 8 stories (Play-installed build only);
    - splash, icon, name, saved stories, share-as-image, dark mode, text sizes, data saver,
      and "தவறு தெரிவிக்க" on an article (sends a row to `story_reports`).
-7. **Production → Create release**: upload `app-release.aab`, use release name `1.0.1 - First release` and paste the "What's new" notes from §4, review the
+7. **Production → Create release**: upload `app-release.aab`, use release name `1.0.2 - Independent branding update` and paste the "What's new" notes from §4, review the
    pre-launch report, then roll out (staged 10–20% first if preferred).
 8. **User feedback / crash**: Play Console → Vitals; keep an eye on ANRs/crashes.
 
@@ -322,16 +331,16 @@ offer an in-app way to report offensive or wrong AI content. This is now impleme
 
 This exact rejection was received for the first upload (issue area: **Full description**). Because the
 app has no government affiliation, do **not** appeal with government-authorisation documents. Instead
-ship the compliance update (already in `1.0.1+2`):
+ship the compliance update (introduced in `1.0.1+2` and retained in `1.0.2+3`):
 
 1. **Push** the repo (`git push`) and rebuild the signed bundle with `scripts/build_play_release.sh`
-   (`versionCode` 2).
+   (`versionCode` 3 / `1.0.2+3`).
 2. **Play Console → Store presence → Main store listing → Full description**: replace the text with the
    §4 copy (Tamil default language; English too if added) that starts with the government/party
    non-affiliation disclaimer and lists the official `.gov.in` source URLs. Save.
 3. **Play Console → Policy → App content**: make sure the government-affiliation declaration is **No**.
 4. **Release → Testing (or Production) → Create new release**: upload the new
-   `app-release.aab` (`1.0.1+2`), add the "What's new" notes from §4, and **submit the app update** for
+   `app-release.aab` (`1.0.2+3`), add the "What's new" notes from §4, and **submit the app update** for
    review. There is no separate appeal needed when you are not claiming government affiliation.
 5. What the update contains in-app: every article shows a tappable **மூலச் செய்தியைத் திற** link with
    the original URL, the disclaimer now names the Governments of Tamil Nadu/India and any government
@@ -340,7 +349,48 @@ ship the compliance update (already in `1.0.1+2`):
 
 ---
 
-## 11. Post-launch checklist
+## 11. If rejected for "Impersonation — Misleading Icon + Misleading Title"
+
+This rejection was received for `1.0.1+2` (title `TVK Daily News`, Hi-res icon = Vijay photo +
+TVK flag medallion). Google Play treats the party acronym `TVK` in the title and party
+flag/emblem artwork in the icon as impersonating a political entity. The fix is shipped in
+`1.0.2+3`:
+
+1. **New neutral identity** — app title / launcher label `Arasiyal Seithi` (no party acronym, no
+   political figure), tagline `தவெக மற்றும் விஜய் செய்திகள்` keeps the TVK/Vijay focus in the
+   header, splash, share card and store description only. New original icon: a fan of three news
+   cards with a gold bookmark on a red gradient (no faces, flags, elephants, party symbols,
+   government emblems or lettering), generated by `app/design/make_app_icon.py`.
+2. **Full de-branding in the app** — the TVK flag badge, red–yellow–red flag ribbons, elephant
+   sprites and old medallion splash were removed; `BrandMark` and the smooth red-to-gold
+   `BrandAccentBar` replace them on home, article, saved, share card and About; the splash was
+   rewritten; old assets `tvk_flag.png`, `flag_elephant.png`, `splash_medallion.png`,
+   `design/icon_source.webp` and `design/extract_flag_elephant.py` were deleted (no party artwork
+   remains bundled). News content, categories, headlines, summaries, article images, saved
+   stories and settings are unchanged. Package `com.tvknews.tvk_news`, AdMob IDs, FCM
+   topic/channel `tvk_news` and the upload keystore are unchanged.
+3. **Store listing** — title `Arasiyal Seithi`; replace short/full descriptions (§4 Tamil,
+   §5 English), which keep the TVK/Vijay topic and add the explicit line that the app's name and
+   icon are original/independent, not the official name/emblem of any party or government.
+   Replace icon (`icon_512.png`), feature graphic and all 6 screenshots (§6).
+4. **Build & resubmit** — push the repo, run `scripts/build_play_release.sh` (versionCode 3,
+   versionName 1.0.2), then in Play Console:
+   - **Store presence → Main store listing**: update the app name to `Arasiyal Seithi`, replace
+     the short/full descriptions, upload the new icon, feature graphic and screenshots for the
+     default `ta-IN` listing (and the English translation if it exists), and save.
+   - **Policy → App content**: government/party affiliation stays **No**.
+   - **Release → Production → Create new release**: upload `app-release.aab`, use release name
+     `1.0.2 - Independent branding update` and the "What's new" notes from §4, then submit the
+     update.
+   No appeal or government/party authorisation document is needed: the app no longer uses the
+   party's acronym as its title or its flag/emblem as its icon.
+5. Before submitting, open the store listing preview and confirm the new name/icon/feature
+   graphic/screenshots are shown. If Play Console still shows the old title/icon, check that the
+   `ta-IN` listing and every graphics slot were saved.
+
+---
+
+## 12. Post-launch checklist
 
 - [ ] `docs/supabase_schema.sql` re-run in Supabase SQL Editor (`story_reports` exists).
 - [ ] GitHub Pages enabled for `/docs` and the privacy URL opens.
@@ -350,7 +400,11 @@ ship the compliance update (already in `1.0.1+2`):
       `https://boazahijah.github.io/tvknews/app-ads.txt` live and verified in AdMob.
 - [ ] Privacy policy URL live and linked in Play Console.
 - [ ] Full description shows the government non-affiliation disclaimer + official `.gov.in` source
-      URLs; app `1.0.1+2` (source links + official source links) is the build submitted for review.
+      URLs; app `1.0.2+3` (neutral `Arasiyal Seithi` title + original card icon + source links) is
+      the build submitted for review.
+- [ ] Store listing title, icon, feature graphic and screenshot UI headers show the neutral
+      `Arasiyal Seithi` branding; no TVK flag, party symbol, medallion or figure artwork in the
+      icon, feature graphic, app header, splash or share-card header.
 - [ ] GitHub secrets set: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`,
       `GEMINI_MODEL`, `FIREBASE_SERVICE_ACCOUNT_JSON` (all confirmed set on 2026-12-27).
 - [ ] Keep `app/android/key.properties`, `upload-keystore.jks`, `env.json` and the Firebase

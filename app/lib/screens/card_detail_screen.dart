@@ -18,7 +18,7 @@ import '../widgets/official_source_links.dart';
 import '../widgets/share_story_sheet.dart';
 import '../widgets/status_view.dart';
 import '../widgets/story_report_sheet.dart';
-import '../widgets/tvk_flag_stripe.dart';
+import '../widgets/brand_accent_bar.dart';
 
 /// Full-screen, in-app reading view of one card. Opened when the user taps a
 /// push notification (`data.article_id` deep link) or programmatically with a
@@ -198,8 +198,8 @@ class _CardDetailScreenState extends State<CardDetailScreen> {
           const SizedBox(width: 8),
         ],
         bottom: const PreferredSize(
-          preferredSize: Size.fromHeight(TvkFlagStripe.defaultHeight),
-          child: TvkFlagStripe(),
+          preferredSize: Size.fromHeight(BrandAccentBar.defaultHeight),
+          child: BrandAccentBar(),
         ),
       ),
       body: _buildBody(),

@@ -1,4 +1,4 @@
-# TVK Daily News — Flutter app (Phase 2)
+# Arasiyal Seithi — Flutter app (Phase 2)
 
 Tamil-only Android news app that reads the `news_cards` table written by the
 Phase 1 pipeline. Inshorts-style horizontal swipe cards (each card holds the
@@ -9,10 +9,12 @@ Analytics, saved stories (readable offline even after Supabase's 7-day cleanup),
 share-as-Tamil-image-card for WhatsApp/Status/Instagram, and reader settings for
 text size, dark mode and a text-only data-saver mode. A bottom AdMob banner sits
 on the home feed, the article page and the saved-stories list. The UI is themed
-around the TVK party colours — the deep red and golden yellow of the TVK flag,
-with a matching warm dark theme.
+around an original deep-red, golden-yellow and warm-cream brand palette with a
+matching warm dark theme; the app title, icon, splash and share card use the
+neutral brand **Arasiyal Seithi** and an original news-card mark (no party flag,
+party symbol, political figure or government emblem).
 
-Everything here uses free tiers and Google's **test** AdMob IDs.
+Everything here uses free tiers.
 
 ---
 
@@ -21,12 +23,13 @@ Everything here uses free tiers and Google's **test** AdMob IDs.
 | Path | Purpose |
 | --- | --- |
 | `lib/main.dart` | Locks portrait, loads reader settings, and draws the animated splash via `StartupGate`. `TvkNewsApp` applies dark/light theme and the chosen text size live. |
-| `lib/screens/splash_screen.dart` | Animated TVK splash (medallion, grey trunk-raising elephants, golden sparkles, title, tagline, flag ribbon) matching the native splash's first frame. |
-| `lib/widgets/trunk_elephant.dart` | The grey elephant cut directly from the TVK flag artwork (`assets/images/flag_elephant.png`); leans in on arrival, then rears up into the exact flag pose (bent raised front legs, trunk up). Used in mirrored pairs on the splash. |
+| `lib/screens/splash_screen.dart` | Animated splash (original news-card app mark, golden sparkles, `Arasiyal Seithi` title, `தவெக மற்றும் விஜய் செய்திகள்` tagline, red-to-gold accent bar) matching the native splash's first frame. |
+| `lib/widgets/brand_mark.dart` | The original app mark (fan of three news cards + gold bookmark on red) shown beside the app name, in the About sheet and on the share card. |
+| `lib/widgets/brand_accent_bar.dart` | Smooth red-to-gold accent bar used under app bars, atop news cards and on the share card (not a striped flag ribbon). |
 | `lib/screens/startup_gate.dart` | Runs bootstrap behind the splash, mounts `HomeScreen` underneath once ready, then zoom-fades the splash away. |
 | `lib/services/app_bootstrap.dart` | Startup work behind the splash: Supabase, optional Firebase, AdMob, review session counter. |
 | `lib/config/app_config.dart` | `--dart-define` values, FCM topic `tvk_news`, cache/fetch limits (20), real AdMob app/banner IDs. |
-| `lib/config/tamil_texts.dart` | App name/tagline/version and the Tamil non-affiliation disclaimer (government + party) and government-information disclaimer. |
+| `lib/config/tamil_texts.dart` | Neutral brand name `Arasiyal Seithi`, TVK/Vijay focus tagline `தவெக மற்றும் விஜய் செய்திகள்`, version `1.0.2`, and the Tamil non-affiliation disclaimer (government + party) and government-information disclaimer. |
 | `lib/config/official_sources.dart` | Official government portals linked for verifying government information: `india.gov.in`, `pib.gov.in`, `eci.gov.in`, `mygov.in`, `meity.gov.in`. |
 | `lib/models/news_category.dart` | Exact DB category strings and the 9 Tamil filter labels. |
 | `lib/models/news_card.dart` | `news_cards` row model (`fromJson` / `toJson`). |
@@ -45,17 +48,17 @@ Everything here uses free tiers and Google's **test** AdMob IDs.
 | `lib/services/analytics_service.dart` | `card_viewed` and `article_opened` events (no-op without Firebase). |
 | `lib/services/review_service.dart` | Play In-App Review prompt after 3 days + 8 stories read (30-day cooldown, no custom pre-prompt; thresholds overrideable with `REVIEW_MIN_DAYS`/`REVIEW_MIN_CARDS` dart-defines for Play testing). |
 | `lib/services/ads_service.dart` | Initialises the Mobile Ads SDK. |
-| `lib/theme/app_theme.dart` | TVK flag palette (red `#C1121F`, yellow `#FFC72C`), warm neutrals, red/gold category accents, matching warm dark palette, Material 3 themes, `NotoSansTamil` font, theme-aware `*Of(context)` colour helpers. |
-| `lib/screens/home_screen.dart` | Light/dark app bar with the TVK flag badge and title/tagline centred + flag ribbon, saved-stories badge button, category chips + settings button, data-saver notice, horizontal `PageView` feed, tutorial overlay, states, deep links. |
+| `lib/theme/app_theme.dart` | Brand palette (deep red `#C1121F`, gold `#FFC72C`, warm cream), warm neutrals, red/gold category accents, matching warm dark palette, Material 3 themes, `NotoSansTamil` font, theme-aware `*Of(context)` colour helpers. |
+| `lib/screens/home_screen.dart` | Light/dark app bar with the brand mark and title/tagline centred + gradient accent bar, saved-stories badge button, category chips + settings button, data-saver notice, horizontal `PageView` feed, tutorial overlay, states, deep links. |
 | `lib/screens/card_detail_screen.dart` | Full-screen in-app article view opened from the feed or a notification tap, with share-as-image and save/unsave actions in the app bar, a tappable original-source link, the official government source links + non-affiliation disclaimer, and a "தவறு தெரிவிக்க" button. |
 | `lib/screens/saved_stories_screen.dart` | "சேமித்தவை" list of saved stories with remove + undo, offline note, empty state and tap-through to the article. |
-| `lib/widgets/` | `NewsCardView`, `CardImage`, `CategoryPill`, `CategoryBar`, `TvkFlagBadge`, `TvkFlagStripe`, `SwipeTutorialOverlay`, `AdBanner`, `AboutSheet`, `SettingsSheet`, `StoryShareCard`, `ShareStorySheet`, `StoryReportSheet`, `OfficialSourceLinks`, `AppSettingsScope`, status views. |
+| `lib/widgets/` | `NewsCardView`, `CardImage`, `CategoryPill`, `CategoryBar`, `BrandMark`, `BrandAccentBar`, `SwipeTutorialOverlay`, `AdBanner`, `AboutSheet`, `SettingsSheet`, `StoryShareCard`, `ShareStorySheet`, `StoryReportSheet`, `OfficialSourceLinks`, `AppSettingsScope`, status views. |
 | `lib/utils/tamil_time.dart` | Tamil relative time ("3 மணி நேரத்திற்கு முன்") and IST dates. |
 | `assets/fonts/NotoSansTamil-*.ttf` | Noto Sans Tamil 400/500/600/700 + `OFL.txt` licence. |
-| `assets/images/tvk_flag.png` | Official TVK flag artwork (CC0, Wikimedia Commons `File:Tamilaga Vettri Kazhagam (TVK) Flag.png`) used for the title badge and About sheet. |
-| `assets/images/app_icon*.png` | App icon built from the supplied Vijay + TVK flag artwork: full square icon, red gradient background and transparent adaptive foreground (plus `play_store_icon_512.png` for the Play listing later). |
-| `assets/images/splash_*.png` | Native splash images and the tight medallion used by the animated in-app splash. |
-| `design/icon_source.webp` | Original artwork the app icon and splash medallion were composed from. |
+| `assets/images/app_icon*.png` | Original app icon generated by `design/make_app_icon.py`: fan of three news cards with a gold bookmark on a red gradient (no faces, flags, elephants, party symbols, government emblems or lettering) — full icon, adaptive background/foreground layers and `play_store_icon_512.png`. |
+| `assets/images/splash_logo*.png` | Native splash images of the original app mark (pre-Android-12 and Android 12+ sizes). |
+| `design/make_app_icon.py` | Generates the original app icon, adaptive layers, Play icon and splash images. |
+| `design/make_store_graphics.py` | Composes the Play listing icon, feature graphic and framed 1080×1920 screenshots from raw captures. |
 | `test/` | Unit + widget tests (feed/cache fallback, date/time, labels, cards, disclaimer, splash/startup gate, review, saved stories, share-card PNG export, settings/dark mode/data saver, story reports). |
 | `env.example` | Template for `SUPABASE_URL` / `SUPABASE_ANON_KEY`. |
 
@@ -70,13 +73,15 @@ constraint exactly (note the en dash `–` U+2013 in `Vijay – Political Update
 
 **Disclaimer** (About sheet + article detail screen):
 
-> இது ஒரு சுயேச்சையான செய்தித் தொகுப்பாளர். தமிழக வெற்றிக் கழகத்துடனோ (தவெக) அதன் அமைப்புகளுடனோ இதற்கு எந்தத் தொடர்பும் இல்லை.
+> இது ஒரு சுயேச்சையான செய்தித் தொகுப்பாளர் செயலி. தமிழ்நாடு அரசு, இந்திய அரசு, எந்த அரசு அமைப்பு அல்லது தமிழக வெற்றிக் கழகத்துடனோ (தவெக) அதன் அமைப்புகளுடனோ இதற்கு எந்தத் தொடர்பும் இல்லை.
 
 Open it with the ⓘ button in the app bar ("செயலி பற்றி").
 
 > **Fonts:** Noto Sans Tamil covers Tamil + digits only. Latin text (the
-> "TVK Daily News" brand, publisher names such as "Dailyhunt") is rendered with the
-> system fallback font automatically.
+> "Arasiyal Seithi" brand, publisher names such as "Dailyhunt") is rendered with the
+> system fallback font automatically. Avoid ASCII symbols such as `&` inside Tamil
+> copy rendered directly with the bundled font (they show as missing-glyph boxes) —
+> use Tamil words like `மற்றும்` instead.
 
 ---
 
@@ -100,7 +105,7 @@ Or copy `env.example` to `env.json` (ignored by git) and use
   RLS allows public `SELECT` only.
 - Without the two values, the app shows a Tamil setup screen with the build command.
 - No Firebase or AdMob setup is needed to run: Firebase disables itself when
-  `google-services.json` is absent. AdMob uses the real TVK Daily News IDs — for local
+  `google-services.json` is absent. AdMob uses the real Arasiyal Seithi IDs — for local
   development without real ads, temporarily switch to Google's test IDs (see §4).
 
 ### Build an APK
@@ -168,11 +173,11 @@ Screenshot builds can hide the banner with `--dart-define=SHOW_BANNER_ADS=false`
    available even after the pipeline deletes them from Supabase after 7 days.
    Up to 200 stories are kept (`tvk_news_saved_v1`).
 10. **Share as a Tamil image card** — the share icon on a feed card or article
-    page opens a preview of a branded 1080×1350 PNG (TVK flag header, category,
-    headline, summary, source/date, flag ribbon) and hands the image plus a
-    Tamil caption (`share_plus`) to WhatsApp, Status, Instagram, etc. The image
-    always uses the light TVK palette and has no network images, so export is
-    fast and reliable even in data-saver/dark mode.
+    page opens a preview of a branded 1080×1350 PNG (brand header with the news-card
+    mark, category, headline, summary, source/date, red-to-gold accent bars) and hands
+    the image plus a Tamil caption (`share_plus`) to WhatsApp, Status, Instagram, etc.
+    The image always uses the light brand palette and has no network images, so export
+    is fast and reliable even in data-saver/dark mode.
 11. **Reader settings** — the tune icon at the right of the category chips opens
     "அமைப்புகள்": text size (`சிறியது`, `சாதாரணம்`, `பெரியது`, `மிகப் பெரியது`
     = 0.9×–1.3× on top of the system font scale), dark mode (warm dark theme),
@@ -190,29 +195,29 @@ Screenshot builds can hide the banner with `--dart-define=SHOW_BANNER_ADS=false`
    Play Store (internal testing track or production) — on a sideloaded APK the
    request completes silently. No Play listing/package registration = no card
    yet; this activates automatically once the app is published to a Play track.
-13. **App icon & animated splash** — the launcher icon is a circular medallion
-    (Vijay + TVK flag with a golden ring) on a red gradient, with an Android
+13. **App icon & animated splash** — the launcher icon is an original fan of
+    three news cards with a gold bookmark on a red gradient (no faces, flags,
+    elephants, party symbols, government emblems or lettering), with an Android
     adaptive icon (background + foreground layers, safe-zone compliant). On
     launch, Android shows the native splash (same red `#B0111E` and the same
-    175dp medallion centred on screen, including Android 12+'s system splash).
-    The Flutter `SplashScreen` takes over on that exact first frame, then:
-    a warm glow and twinkling golden sparkles fade in, the two grey elephants
-    from the party flag stride in from the left and right edges, and the medallion
-    pops and glides up while the elephants rear up from a forward lean into the
-    exact flag pose (both front legs bent and lifted, trunks raised in salute);
-    `TVK Daily News` (yellow + white) rises in, followed by `தவெக செய்திகள்` and
-    the red–yellow–red flag ribbon. The finite ~2.4s
-    animation runs while `AppBootstrap` initialises Supabase/Firebase/AdMob
-    behind it; the feed mounts underneath, then the splash zoom-fades away
-    (420 ms). With Android's "Remove animations" setting the splash jumps
-    straight to its final frame.
+    160dp app mark centred on screen, including Android 12+'s system splash).
+    The Flutter `SplashScreen` takes over on that exact first frame, then a warm
+    glow and twinkling golden sparkles fade in, the app mark pops and glides up,
+    `Arasiyal Seithi` rises in, followed by `தவெக மற்றும் விஜய் செய்திகள்` and
+    the red-to-gold accent bar. The finite ~2.4s animation runs while
+    `AppBootstrap` initialises Supabase/Firebase/AdMob behind it; the feed
+    mounts underneath, then the splash zoom-fades away (420 ms). With Android's
+    "Remove animations" setting the splash jumps straight to its final frame.
 
 ### App icon & splash regeneration
 
-Both are generated from `assets/images/` with dev-only tools (already run; the
-generated Android resources are committed, so a normal build needs nothing):
+The original brand assets are generated with dev-only tools (already run; the
+generated Android resources and `assets/images/` files are committed, so a
+normal build needs nothing):
 
 ```bash
+# from the repo root: regenerate icon/adaptive/splash source images
+python3 app/design/make_app_icon.py
 cd app
 dart run flutter_launcher_icons          # mipmap-*/ic_launcher.png + mipmap-anydpi-v26 adaptive icon
 dart run flutter_native_splash:create    # launch backgrounds + Android 12+ splash styles/resources
@@ -221,17 +226,14 @@ dart run flutter_native_splash:create    # launch backgrounds + Android 12+ spla
 - Icon config (`flutter_launcher_icons`) and splash config (`flutter_native_splash`)
   live at the bottom of `pubspec.yaml`. Native splash colour `#B0111E` must stay
   in sync with `SplashScreen.background` so the hand-off is seamless.
-- The medallion is sized so the marked circle is 175dp in all three places:
-  Android 12+ native splash (700/1152 of 288dp), pre-12 native splash
-  (700/768 of 192dp) and the Flutter splash (700/720 of 180dp).
-- Source artwork for the medallion: the supplied `tvkappicon` image
-  (`design/icon_source.webp`). The icon reaches the phone after reinstall;
-  uninstall/relaunch the launcher or restart the phone if the old icon is cached.
-- Splash elephants: `assets/images/flag_elephant.png` is extracted from the flag
-  artwork `assets/images/tvk_flag.png` by `python3 design/extract_flag_elephant.py`
-  (needs Pillow) — the left flag elephant is cut out of the yellow band with clean
-  alpha, and the right one is mirrored at runtime. Re-run the script only if the
-  flag artwork changes.
+- `design/make_app_icon.py` draws the news-card mark with Pillow: full
+  `app_icon.png`, adaptive `app_icon_background.png` + `app_icon_foreground.png`
+  (foreground centred inside Android's 66/108 safe circle), `play_store_icon_512.png`,
+  `splash_logo.png` (768) and `splash_logo_android12.png` (1152).
+- The Flutter splash shows the mark at 160dp, matching the 160dp content of the
+  native splash on both pre-12 and Android 12+ devices. The icon reaches the
+  phone after reinstall; uninstall/relaunch the launcher or restart the phone
+  if the old icon is cached.
 
 ### Analytics events (Firebase Analytics, when configured)
 
@@ -274,7 +276,7 @@ Firebase is configured.
 
 ## 4. AdMob
 
-The app now uses the real **TVK Daily News** AdMob IDs:
+The app now uses the real **Arasiyal Seithi** AdMob IDs:
 
 | Where | Value |
 | --- | --- |
@@ -312,14 +314,15 @@ flutter test
 - `INTERNET` — Supabase requests and article images (skipped in data-saver mode).
 - `POST_NOTIFICATIONS` — Android 13+ notification permission prompt.
 - Share sheet: `share_plus` needs no extra permission on Android; the PNG is
-  passed to the system chooser as `image/png` (`tvk_daily_news_<id>.png`).
+  passed to the system chooser as `image/png` (`arasiyal_seithi_<id>.png`).
 - Package: `com.tvknews.tvk_news`; min SDK 24; portrait orientation.
-- App name: **TVK Daily News** (launcher label, app bar, splash, About sheet,
+- App name: **Arasiyal Seithi** (launcher label, app bar, splash, About sheet,
   notification channel display name; package ID stays `com.tvknews.tvk_news`
-  and the channel ID stays `tvk_news`).
-- Notification channel: `tvk_news` ("TVK Daily News", high importance, vibration).
+  and the channel ID stays `tvk_news`). TVK and Vijay are covered only as news
+  topics with a non-affiliation disclaimer.
+- Notification channel: `tvk_news` ("Arasiyal Seithi", high importance, vibration).
 - Launcher icon: adaptive icon (`mipmap-anydpi-v26/ic_launcher.xml`) with the
-  red gradient background and medallion foreground; legacy PNG icons for older
-  launchers. Native splash resources live in `res/drawable-*/` and
+  red gradient background and news-card mark foreground; legacy PNG icons for
+  older launchers. Native splash resources live in `res/drawable-*/` and
   `res/values-v31/styles.xml` (`android:windowSplashScreenBackground` /
-  `AnimatedIcon`).
+  `AnimatedIcon`). No TVK flag, party symbol or figure artwork is bundled.

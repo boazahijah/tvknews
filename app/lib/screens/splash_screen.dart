@@ -5,20 +5,18 @@ import 'package:flutter/services.dart';
 
 import '../config/tamil_texts.dart';
 import '../theme/app_theme.dart';
-import '../widgets/trunk_elephant.dart';
-import '../widgets/tvk_flag_stripe.dart';
+import '../widgets/brand_accent_bar.dart';
+import '../widgets/brand_mark.dart';
 
 /// Animated splash screen shown while [AppBootstrap] runs.
 ///
-/// The first frame matches the native Android splash exactly: the same red
-/// background and the same 175dp circular TVK medallion at the centre of the
-/// screen. It then comes alive:
-///   1. a warm glow and golden sparkles fade in around the medallion;
-///   2. the medallion pops and glides up while the two grey elephants cut from
-///      the TVK flag stride in from the left and right and rear up into their
-///      flag pose — both front legs bent and lifted, trunks raised in salute;
-///   3. “TVK Daily News” (yellow + white) rises in, followed by the Tamil
-///      tagline `தவெக செய்திகள்` and the red–yellow–red flag ribbon.
+/// The first frame matches the native Android splash: the same red background
+/// and the same 160dp original app mark (a fan of news cards) at the centre of
+/// the screen. It then comes alive:
+///   1. a warm glow and golden sparkles fade in around the mark;
+///   2. the mark pops and glides up;
+///   3. “Arasiyal Seithi” rises in, followed by the Tamil tagline
+///      `தவெக மற்றும் விஜய் செய்திகள்` and the red-to-gold accent bar.
 ///
 /// The animation is finite (no endless loop) so it can settle and hand over to
 /// the feed; [onFinished] fires once when it completes.
@@ -43,10 +41,8 @@ class SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderStateMixin {
-  static const double _medallionBox = 180; // 700/720 * 180 = 175dp medallion, same as native
+  static const double _iconBox = 160; // matches the native splash's 160dp mark
   static const double _liftDistance = 64;
-  static const double _elephantMaxWidth = 98;
-  static const double _elephantInset = 4;
 
   late final AnimationController _controller;
   bool _notified = false;
@@ -109,17 +105,6 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
           builder: (context, constraints) {
             final width = constraints.maxWidth;
             final height = constraints.maxHeight;
-            // The flag elephant sprite keeps its 310:239 aspect ratio. Keep
-            // ~5dp between its tusk tip and the medallion ring on every phone,
-            // shrinking further only on narrow screens.
-            final elephantWidth = math.min(
-              _elephantMaxWidth,
-              math.max(54.0, (width - _medallionBox) / 2 - 2),
-            );
-            final elephantSize = Size(
-              elephantWidth,
-              elephantWidth / TrunkElephant.aspectRatio,
-            );
             return AnimatedBuilder(
               animation: _controller,
               builder: (context, _) {
@@ -130,31 +115,13 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                 final lift = _segment(t, 0.10, 0.50, Curves.easeInOutCubic) * _liftDistance;
                 final pop = _segment(t, 0.08, 0.32);
                 final settle = _segment(t, 0.32, 0.60, Curves.easeInOutCubic);
-                final medallionScale = 1.0 + 0.06 * pop - 0.06 * settle;
-
-                // Elephants stride in from the edges, then salute in turn.
-                final leftIn = _segment(t, 0.14, 0.54);
-                final rightIn = _segment(t, 0.18, 0.58);
-                // Linear progress; TrunkElephant applies its own easeOutBack
-                // so the elephants rear up with a lively salute overshoot.
-                final leftTrunk = _segment(t, 0.40, 0.82, Curves.linear);
-                final rightTrunk = _segment(t, 0.44, 0.86, Curves.linear);
-                final elephantLift = _segment(t, 0.40, 0.84, Curves.easeOutCubic) * 5;
+                final markScale = 1.0 + 0.06 * pop - 0.06 * settle;
 
                 final titleIn = _segment(t, 0.38, 0.72);
                 final taglineIn = _segment(t, 0.52, 0.84);
                 final ribbonIn = _segment(t, 0.58, 0.94);
 
                 final iconCenter = Offset(width / 2, height / 2 - lift);
-
-                // Elephant targets flank the medallion, below its centre line.
-                final elephantY = iconCenter.dy + 46 - elephantLift;
-                final leftTargetX = _elephantInset + elephantSize.width / 2;
-                final rightTargetX = width - _elephantInset - elephantSize.width / 2;
-                final leftX = leftTargetX +
-                    (1 - leftIn) * -(elephantSize.width + _elephantInset + 16);
-                final rightX = rightTargetX +
-                    (1 - rightIn) * (elephantSize.width + _elephantInset + 16);
 
                 return Stack(
                   fit: StackFit.expand,
@@ -192,7 +159,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                       ),
                     ),
 
-                    // Twinkling golden sparkles around the medallion.
+                    // Twinkling golden sparkles around the mark.
                     IgnorePointer(
                       child: CustomPaint(
                         painter: _SplashStarsPainter(
@@ -202,42 +169,17 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                       ),
                     ),
 
-                    // Left flag elephant, facing the medallion.
+                    // Original app mark (fan of news cards).
                     Positioned(
-                      left: leftX - elephantSize.width / 2,
-                      top: elephantY - elephantSize.height / 2,
-                      width: elephantSize.width,
-                      height: elephantSize.height,
-                      child: TrunkElephant(
-                        size: elephantSize,
-                        trunkRaise: leftTrunk,
-                      ),
-                    ),
-
-                    // Right flag elephant, mirrored to face the medallion.
-                    Positioned(
-                      left: rightX - elephantSize.width / 2,
-                      top: elephantY - elephantSize.height / 2,
-                      width: elephantSize.width,
-                      height: elephantSize.height,
-                      child: TrunkElephant(
-                        size: elephantSize,
-                        facingRight: false,
-                        trunkRaise: rightTrunk,
-                      ),
-                    ),
-
-                    // Medallion (photo + flag + gold ring from the supplied artwork).
-                    Positioned(
-                      left: iconCenter.dx - _medallionBox / 2,
-                      top: iconCenter.dy - _medallionBox / 2,
-                      width: _medallionBox,
-                      height: _medallionBox,
+                      left: iconCenter.dx - _iconBox / 2,
+                      top: iconCenter.dy - _iconBox / 2,
+                      width: _iconBox,
+                      height: _iconBox,
                       child: Transform.scale(
-                        scale: medallionScale,
+                        scale: markScale,
                         child: DecoratedBox(
                           decoration: BoxDecoration(
-                            shape: BoxShape.circle,
+                            borderRadius: BorderRadius.circular(_iconBox * 0.24),
                             boxShadow: [
                               BoxShadow(
                                 color: AppTheme.tvkYellow.withValues(alpha: 0.34 * glow),
@@ -251,19 +193,12 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                               ),
                             ],
                           ),
-                          child: Image.asset(
-                            'assets/images/splash_medallion.png',
-                            width: _medallionBox,
-                            height: _medallionBox,
-                            fit: BoxFit.contain,
-                            filterQuality: FilterQuality.medium,
-                            excludeFromSemantics: true,
-                          ),
+                          child: const BrandMark(size: _iconBox),
                         ),
                       ),
                     ),
 
-                    // Brand block that rises in below the medallion.
+                    // Brand block that rises in below the mark.
                     Positioned(
                       left: 24,
                       right: 24,
@@ -277,25 +212,15 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                               offset: Offset(0, 26 * (1 - titleIn)),
                               child: const FittedBox(
                                 fit: BoxFit.scaleDown,
-                                child: Text.rich(
-                                  TextSpan(
-                                    children: [
-                                      TextSpan(
-                                        text: 'TVK',
-                                        style: TextStyle(color: AppTheme.tvkYellow),
-                                      ),
-                                      TextSpan(
-                                        text: ' Daily News',
-                                        style: TextStyle(color: Colors.white),
-                                      ),
-                                    ],
-                                  ),
+                                child: Text(
+                                  TamilTexts.appName,
                                   style: TextStyle(
                                     fontFamily: 'NotoSansTamil',
                                     fontSize: 40,
                                     fontWeight: FontWeight.w800,
                                     height: 1.08,
                                     letterSpacing: 0.1,
+                                    color: Colors.white,
                                     shadows: [
                                       Shadow(
                                         color: Color(0x73000000),
@@ -356,7 +281,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                                 ),
                                 child: ClipRRect(
                                   borderRadius: BorderRadius.circular(4),
-                                  child: const TvkFlagStripe(height: 6),
+                                  child: const BrandAccentBar(height: 6),
                                 ),
                               ),
                             ),
@@ -375,11 +300,11 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   }
 }
 
-/// One four-point sparkle around the medallion.
+/// One four-point sparkle around the mark.
 class _SparkleSpec {
   const _SparkleSpec(this.offset, this.radius, this.appearAt, this.phase, {this.warm = true});
 
-  /// Position relative to the medallion centre, in logical pixels.
+  /// Position relative to the mark centre, in logical pixels.
   final Offset offset;
   final double radius;
 
@@ -393,8 +318,7 @@ class _SparkleSpec {
   final bool warm;
 }
 
-/// Paints the golden sparkles that pop in around the medallion and twinkle
-/// softly. They stay clear of the title block and the elephants' path.
+/// Paints the golden sparkles that pop in around the mark and twinkle softly.
 class _SplashStarsPainter extends CustomPainter {
   const _SplashStarsPainter({required this.center, required this.progress});
 

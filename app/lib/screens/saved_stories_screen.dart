@@ -13,7 +13,7 @@ import '../widgets/app_settings_scope.dart';
 import '../widgets/card_image.dart';
 import '../widgets/category_pill.dart';
 import '../widgets/status_view.dart';
-import '../widgets/tvk_flag_stripe.dart';
+import '../widgets/brand_accent_bar.dart';
 import 'card_detail_screen.dart';
 
 /// "சேமித்தவை" — the reader's on-device saved stories. Saved cards stay here
@@ -91,8 +91,8 @@ class _SavedStoriesScreenState extends State<SavedStoriesScreen> {
         ),
         actions: const [SizedBox(width: 56)],
         bottom: const PreferredSize(
-          preferredSize: Size.fromHeight(TvkFlagStripe.defaultHeight),
-          child: TvkFlagStripe(),
+          preferredSize: Size.fromHeight(BrandAccentBar.defaultHeight),
+          child: BrandAccentBar(),
         ),
       ),
       body: _buildBody(),

@@ -8,7 +8,7 @@ import '../utils/tamil_time.dart';
 import 'app_settings_scope.dart';
 import 'card_image.dart';
 import 'category_pill.dart';
-import 'tvk_flag_stripe.dart';
+import 'brand_accent_bar.dart';
 
 /// One self-contained Inshorts-style news card: the article's own image (when
 /// present and data saver is off), category + relative time, the bold Tamil
@@ -69,7 +69,7 @@ class NewsCardView extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const TvkFlagStripe(height: 5),
+                      const BrandAccentBar(height: 4),
                       if (showImage)
                         SizedBox(
                           height: imageHeight,

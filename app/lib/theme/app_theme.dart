@@ -3,10 +3,10 @@ import 'package:flutter/services.dart';
 
 import '../models/news_category.dart';
 
-/// Visual language for TVK Daily News, built around the TVK party colours: the deep
-/// red and golden yellow of the TVK flag. Surfaces stay warm and readable for
-/// long Tamil text, while the app bar, chips, cards and category accents carry
-/// the red–yellow identity.
+/// Visual language for Arasiyal Seithi, built around an original brand palette:
+/// deep red, golden yellow and warm cream (matching the news-card app mark).
+/// Surfaces stay warm and readable for long Tamil text, while the app bar,
+/// chips, cards and category accents carry the red–gold identity.
 ///
 /// A matching warm dark palette powers the optional dark mode. The [Color]
 /// constants below are the light palette (also used by the share card); widgets
@@ -14,7 +14,7 @@ import '../models/news_category.dart';
 class AppTheme {
   const AppTheme._();
 
-  // -- TVK brand palette (flag: red bands top & bottom, yellow in the middle) --
+  // -- Brand palette (deep red, golden yellow and warm cream) ----------------
   static const Color tvkRed = Color(0xFFC1121F);
   static const Color tvkRedDark = Color(0xFF8A0E1B);
   static const Color tvkRedDeep = Color(0xFF3D0810);
@@ -91,8 +91,8 @@ class AppTheme {
   }
 
   /// Accent colour for a stored category key. All eight accents live in the
-  /// TVK family — reds, maroons, rusts and golds — so category pills stay
-  /// distinguishable while the feed as a whole reads as party-branded.
+  /// brand family — reds, maroons, rusts and golds — so category pills stay
+  /// distinguishable while the feed keeps its warm identity.
   static Color categoryColor(String category) {
     switch (category) {
       case NewsCategories.vijayPolitical:
@@ -162,8 +162,8 @@ class AppTheme {
 
     return base.copyWith(
       // The header follows the theme (light cream bar in light mode, warm dark
-      // surface in dark mode) so news photos and the flag badge stand out. The
-      // party identity sits in the badge, the flag ribbon and the accent icons.
+      // surface in dark mode) so news photos and the brand mark stand out. The
+      // brand identity sits in the mark, the gradient accent bar and the icons.
       appBarTheme: AppBarTheme(
         backgroundColor: surfaceColor,
         foregroundColor: inkColor,

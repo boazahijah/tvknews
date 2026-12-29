@@ -35,9 +35,9 @@ import 'package:tvk_news/widgets/share_story_sheet.dart';
 import 'package:tvk_news/widgets/status_view.dart';
 import 'package:tvk_news/widgets/story_report_sheet.dart';
 import 'package:tvk_news/widgets/story_share_card.dart';
+import 'package:tvk_news/widgets/brand_accent_bar.dart';
+import 'package:tvk_news/widgets/brand_mark.dart';
 import 'package:tvk_news/widgets/swipe_tutorial.dart';
-import 'package:tvk_news/widgets/tvk_flag_badge.dart';
-import 'package:tvk_news/widgets/tvk_flag_stripe.dart';
 
 NewsCard makeCard({String? imageUrl, String? summary}) => NewsCard(
       id: 'id-1',
@@ -296,15 +296,19 @@ void main() {
     });
   });
 
-  test('App name is TVK Daily News everywhere it is shown', () {
-    expect(TamilTexts.appName, 'TVK Daily News');
+  test('App name is Arasiyal Seithi everywhere it is shown (neutral, no party acronym)', () {
+    expect(TamilTexts.appName, 'Arasiyal Seithi');
+    expect(TamilTexts.appName.toLowerCase(), isNot(contains('tvk')));
+    expect(TamilTexts.appName.toLowerCase(), isNot(contains('vijay')));
+    expect(TamilTexts.appTagline, 'தவெக மற்றும் விஜய் செய்திகள்');
+    expect(TamilTexts.appVersion, '1.0.2');
   });
 
-  test('AppTheme is built on the TVK flag colours (red and yellow with warm neutrals)', () {
+  test('AppTheme is built on the brand colours (red and gold with warm neutrals)', () {
     final theme = AppTheme.light;
     expect(AppTheme.tvkRed, const Color(0xFFC1121F));
     expect(AppTheme.tvkYellow, const Color(0xFFFFC72C));
-    // The app bar stays light so red photos and the flag badge stand out.
+    // The app bar stays light so red photos and the brand mark stand out.
     expect(theme.appBarTheme.backgroundColor, AppTheme.surface);
     expect(theme.appBarTheme.foregroundColor, AppTheme.ink);
     expect(theme.colorScheme.primary, AppTheme.tvkRed);
@@ -329,28 +333,28 @@ void main() {
     expect(accents.toSet(), hasLength(8));
   });
 
-  testWidgets('TvkFlagBadge shows the bundled TVK flag artwork for the app bar title', (tester) async {
-    await tester.pumpWidget(wrap(const Center(child: TvkFlagBadge())));
-    expect(find.bySemanticsLabel('TVK கொடி'), findsOneWidget);
+  testWidgets('BrandMark shows the original news-card app icon in the app bar', (tester) async {
+    await tester.pumpWidget(wrap(const Center(child: BrandMark())));
+    expect(find.bySemanticsLabel('Arasiyal Seithi சின்னம்'), findsOneWidget);
     final image = tester.widget<Image>(
-      find.descendant(of: find.byType(TvkFlagBadge), matching: find.byType(Image)),
+      find.descendant(of: find.byType(BrandMark), matching: find.byType(Image)),
     );
     expect(image.image, isA<AssetImage>());
-    expect((image.image as AssetImage).assetName, TvkFlagBadge.assetPath);
-    expect(TvkFlagBadge.assetPath, 'assets/images/tvk_flag.png');
+    expect((image.image as AssetImage).assetName, BrandMark.assetPath);
+    expect(BrandMark.assetPath, 'assets/images/app_icon.png');
     await tester.pump();
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('TvkFlagStripe renders the red-yellow-red ribbon', (tester) async {
-    await tester.pumpWidget(wrap(const SizedBox(width: 200, child: TvkFlagStripe())));
-    final colours = tester
-        .widgetList<ColoredBox>(
-          find.descendant(of: find.byType(TvkFlagStripe), matching: find.byType(ColoredBox)),
-        )
-        .map((box) => box.color)
-        .toList();
-    expect(colours, [AppTheme.tvkRed, AppTheme.tvkYellow, AppTheme.tvkRed]);
+  testWidgets('BrandAccentBar renders the smooth red-to-gold gradient (not a striped flag ribbon)', (tester) async {
+    await tester.pumpWidget(wrap(const SizedBox(width: 200, child: BrandAccentBar())));
+    final box = tester.widget<DecoratedBox>(
+      find.descendant(of: find.byType(BrandAccentBar), matching: find.byType(DecoratedBox)),
+    );
+    final decoration = box.decoration as BoxDecoration;
+    final gradient = decoration.gradient! as LinearGradient;
+    expect(gradient.colors, [AppTheme.tvkRedDark, AppTheme.tvkRed, AppTheme.tvkYellow]);
+    expect(gradient.stops, [0.0, 0.55, 1.0]);
   });
 
   testWidgets('NewsCardView shows image-free card with full headline, summary, category, source and date (no external link)', (tester) async {
@@ -715,10 +719,11 @@ void main() {
     final header = ByteData.sublistView(bytes, 16, 24);
     expect(header.getUint32(0), 1080);
     expect(header.getUint32(4), 1350);
-    expect(sharedFileName, 'tvk_daily_news_id-1.png');
+    expect(sharedFileName, 'arasiyal_seithi_id-1.png');
     expect(sharedText, contains('தவெக அரசுக்கு எதிர்க்கட்சி கெடு'));
     expect(sharedText, contains('முதல் வரி.\nஇரண்டாம் வரி.'));
     expect(sharedText, contains(TamilTexts.appName));
+    expect(sharedText, contains('தவெக மற்றும் விஜய் செய்திகளுக்கு'));
   });
 
   group('Story reports (தவறு தெரிவிக்க)', () {
@@ -947,7 +952,7 @@ void main() {
   });
 
   group('Splash screen + startup gate', () {
-    testWidgets('SplashScreen starts on the native colour, lifts the medallion and finishes once', (tester) async {
+    testWidgets('SplashScreen starts on the native colour, lifts the brand mark and finishes once', (tester) async {
       setPhoneSurface(tester);
       var finished = 0;
       await tester.pumpWidget(
@@ -964,20 +969,19 @@ void main() {
         find.descendant(of: find.byType(SplashScreen), matching: find.byType(Material)).first,
       );
       expect(material.color, SplashScreen.background);
-      expect(find.text('TVK Daily News'), findsOneWidget);
+      expect(find.text('Arasiyal Seithi'), findsOneWidget);
       expect(find.text(TamilTexts.appTagline), findsOneWidget);
-      final medallion = find.byWidgetPredicate(
-        (w) => w is Image && w.image is AssetImage && (w.image as AssetImage).assetName == 'assets/images/splash_medallion.png',
-      );
-      expect(medallion, findsOneWidget);
+      final mark = find.descendant(of: find.byType(BrandMark), matching: find.byType(Image));
+      expect(mark, findsOneWidget);
+      expect(BrandMark.assetPath, 'assets/images/app_icon.png');
 
-      // At t=0 the medallion sits exactly at the centre, like the native splash.
-      expect(tester.getCenter(medallion).dx, closeTo(210, 0.5));
-      expect(tester.getCenter(medallion).dy, closeTo(450, 0.5));
+      // At t=0 the app mark sits exactly at the centre, like the native splash.
+      expect(tester.getCenter(mark).dx, closeTo(210, 0.5));
+      expect(tester.getCenter(mark).dy, closeTo(450, 0.5));
 
       // Halfway through, it has popped upward to make room for the title.
       await tester.pump(const Duration(milliseconds: 300));
-      expect(tester.getCenter(medallion).dy, closeTo(450 - 64, 0.6));
+      expect(tester.getCenter(mark).dy, closeTo(450 - 64, 0.6));
       expect(finished, 0);
 
       await tester.pump(const Duration(milliseconds: 400));
@@ -1165,10 +1169,10 @@ void main() {
 
       expect(find.byType(SwipeTutorialOverlay), findsNothing);
       expect(find.text('தலைப்பு 1'), findsOneWidget);
-      // The TVK flag sits beside the app title, centred in the top bar.
-      expect(find.byType(TvkFlagBadge), findsOneWidget);
-      expect(find.text('TVK Daily News'), findsOneWidget);
-      expect(find.byType(TvkFlagStripe), findsNWidgets(2)); // app bar + card
+      // The original brand mark sits beside the app title, centred in the top bar.
+      expect(find.byType(BrandMark), findsOneWidget);
+      expect(find.text('Arasiyal Seithi'), findsOneWidget);
+      expect(find.byType(BrandAccentBar), findsNWidgets(2)); // app bar + card
       final titleGroup = find.descendant(of: find.byType(AppBar), matching: find.byType(FittedBox));
       expect(tester.getCenter(titleGroup).dx, closeTo(210, 1)); // 420-wide test surface
 

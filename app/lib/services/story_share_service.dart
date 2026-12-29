@@ -20,12 +20,12 @@ class StoryShareService {
 
   static String fileName(NewsCard card) {
     final safeId = card.id.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_');
-    return 'tvk_daily_news_${safeId.isEmpty ? 'story' : safeId}.png';
+    return 'arasiyal_seithi_${safeId.isEmpty ? 'story' : safeId}.png';
   }
 
   static String shareText(NewsCard card) {
     return '${card.tamilHeadline}\n\n${card.tamilSummary}\n\n'
-        'மேலும் தவெக செய்திகளுக்கு ${TamilTexts.appName} செயலியைப் பயன்படுத்துங்கள்.';
+        'மேலும் தவெக மற்றும் விஜய் செய்திகளுக்கு ${TamilTexts.appName} செயலியைப் பயன்படுத்துங்கள்.';
   }
 
   static Future<void> share({

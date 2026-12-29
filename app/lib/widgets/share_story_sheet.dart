@@ -5,11 +5,12 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
+import '../config/tamil_texts.dart';
 import '../models/news_card.dart';
 import '../services/story_share_service.dart';
 import '../theme/app_theme.dart';
+import 'brand_mark.dart';
 import 'story_share_card.dart';
-import 'tvk_flag_badge.dart';
 
 /// Opens the "share as image" preview sheet for [card].
 Future<void> showShareStorySheet(
@@ -54,13 +55,13 @@ class _ShareStorySheetState extends State<ShareStorySheet> {
     unawaited(_preparePreview());
   }
 
-  /// Make sure the flag artwork used by the card is decoded before the first
+  /// Make sure the brand mark used by the card is decoded before the first
   /// capture, so the exported PNG never has an empty badge.
   Future<void> _preparePreview() async {
     try {
-      await precacheImage(const AssetImage(TvkFlagBadge.assetPath), context);
+      await precacheImage(const AssetImage(BrandMark.assetPath), context);
     } catch (error) {
-      debugPrint('Could not preload the share-card flag: $error');
+      debugPrint('Could not preload the share-card brand mark: $error');
     }
     if (!mounted) return;
     setState(() => _preparing = false);
@@ -211,7 +212,7 @@ class _ShareStorySheetState extends State<ShareStorySheet> {
             ),
             const SizedBox(height: 10),
             Text(
-              'படத்தில் செய்தித் தலைப்பு, சுருக்கம் மற்றும் TVK Daily News அடையாளம் இருக்கும். '
+              'படத்தில் செய்தித் தலைப்பு, சுருக்கம் மற்றும் ${TamilTexts.appName} அடையாளம் இருக்கும். '
               'WhatsApp, Status, Instagram என எங்கும் பகிரலாம்.',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 11.5, height: 1.5, color: muted),

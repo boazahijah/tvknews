@@ -2,9 +2,12 @@
 class TamilTexts {
   const TamilTexts._();
 
-  static const String appName = 'TVK Daily News';
-  static const String appTagline = 'தவெக செய்திகள்';
-  static const String appVersion = '1.0.1';
+  /// Neutral, original brand name (no party acronym or political figure in the
+  /// title). The app's editorial focus is stated in [appTagline] and in the
+  /// Play listing description.
+  static const String appName = 'Arasiyal Seithi';
+  static const String appTagline = 'தவெக மற்றும் விஜய் செய்திகள்';
+  static const String appVersion = '1.0.2';
 
   /// Disclaimer shown in the "About" sheet and on the article detail screen.
   /// Explicitly covers both political-party and government non-affiliation.

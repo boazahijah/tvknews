@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the Play Store listing art for TVK Daily News.
+"""Builds the Play Store listing art for Arasiyal Seithi.
 
 Run from the repo root:
     python3 app/design/make_store_graphics.py
@@ -86,12 +86,20 @@ def diagonal_gradient(size: tuple[int, int], left: tuple[int, int, int], right: 
     return base
 
 
-def flag_stripe(width: int, height: int, band: int | None = None) -> Image.Image:
-    """Red-golden-red TVK flag ribbon."""
-    band = band or max(2, height // 3)
-    img = Image.new("RGB", (width, height), TVK_RED)
-    d = ImageDraw.Draw(img)
-    d.rectangle([0, band, width, height - band], fill=TVK_YELLOW)
+def brand_accent_bar(width: int, height: int) -> Image.Image:
+    """Smooth red-to-gold brand accent strip (not a striped flag ribbon)."""
+    img = Image.new("RGB", (width, height))
+    px = img.load()
+    for x in range(width):
+        t = x / max(1, width - 1)
+        if t < 0.55:
+            s = t / 0.55
+            col = tuple(round(TVK_RED_DARK[i] + (TVK_RED[i] - TVK_RED_DARK[i]) * s) for i in range(3))
+        else:
+            s = (t - 0.55) / 0.45
+            col = tuple(round(TVK_RED[i] + (TVK_YELLOW[i] - TVK_RED[i]) * s) for i in range(3))
+        for y in range(height):
+            px[x, y] = col
     return img
 
 
@@ -174,19 +182,19 @@ def make_feature_graphic() -> None:
     # Text block.
     x = 392
     max_text_w = w - x - 44
-    title_font = fit_font("Bold", "TVK Daily News", max_text_w, 68, 40, latin=True)
+    title_font = fit_font("Bold", "Arasiyal Seithi", max_text_w, 68, 40, latin=True)
     ty = 92
-    # "TVK" golden, "Daily News" cream.
-    tvk_w = title_font.getlength("TVK ")
-    draw.text((x, ty), "TVK", font=title_font, fill=TVK_YELLOW)
-    draw.text((x + tvk_w, ty), "Daily News", font=title_font, fill=CREAM)
+    # "Arasiyal" golden, "Seithi" cream.
+    lead_w = title_font.getlength("Arasiyal ")
+    draw.text((x, ty), "Arasiyal", font=title_font, fill=TVK_YELLOW)
+    draw.text((x + lead_w, ty), "Seithi", font=title_font, fill=CREAM)
 
-    # Golden underline echoing the flag ribbon.
+    # Golden underline echoing the brand accent bar.
     line_y = ty + int(title_font.size * 1.36)
     draw.rounded_rectangle([x, line_y, x + 92, line_y + 6], radius=3, fill=TVK_YELLOW)
 
-    tamil_font = fit_font("Bold", "தவெக செய்திகள்", max_text_w, 42, 28)
-    draw.text((x, line_y + 20), "தவெக செய்திகள்", font=tamil_font, fill=TVK_YELLOW)
+    tamil_font = fit_font("Bold", "தவெக மற்றும் விஜய் செய்திகள்", max_text_w, 42, 28)
+    draw.text((x, line_y + 20), "தவெக மற்றும் விஜய் செய்திகள்", font=tamil_font, fill=TVK_YELLOW)
 
     sub = "விஜய் - தவெக - அரசியல் செய்திகள்"
     sub_font = fit_font("SemiBold", sub, max_text_w, 27, 20)
@@ -206,8 +214,8 @@ def make_feature_graphic() -> None:
         )
         draw.text((x + 20, chip_y + 7), chip_text, font=chip_font, fill=CREAM)
 
-    # Flag ribbon along the bottom edge.
-    stripe = flag_stripe(w, 16)
+    # Brand accent bar along the bottom edge.
+    stripe = brand_accent_bar(w, 16)
     canvas.paste(stripe, (0, h - 16))
 
     canvas.convert("RGB").save(OUT / "feature_graphic_1024x500.png", optimize=True)
@@ -216,7 +224,7 @@ def make_feature_graphic() -> None:
 def make_listing_screenshots() -> None:
     """Frame raw 1080x2340 app captures on branded 1080x1920 store screenshots."""
     screenshots = [
-        ("01_home", "தமிழில் தவெக செய்திகள்", "ஸ்வைப் செய்து படிக்கவும்", "light"),
+        ("01_home", "தவெக மற்றும் விஜய் செய்திகள்", "ஸ்வைப் செய்து படிக்கவும்", "light"),
         ("02_dark", "இருள் பயன்முறை", "கண்களுக்கு வசதியாக இரவிலும் படிக்கலாம்", "dark"),
         ("03_saved", "சேமித்த செய்திகள்", "இணையம் இல்லாமலும் படிக்கலாம்", "dark"),
         ("04_share", "படமாகப் பகிரவும்", "வாட்ஸ்அப், ஸ்டேட்டஸில் தமிழ் செய்திப் படம்", "dark"),
@@ -253,8 +261,6 @@ def make_listing_screenshots() -> None:
         draw.text((540, 166), subtitle, font=sf, fill=sub_color, anchor="ma")
         if stripe:
             draw.rounded_rectangle([480, 230, 600, 238], radius=4, fill=TVK_YELLOW)
-            draw.rounded_rectangle([470, 230, 480, 238], radius=2, fill=TVK_RED)
-            draw.rounded_rectangle([600, 230, 610, 238], radius=2, fill=TVK_RED)
 
         # Phone mockup with the raw app capture.
         raw = Image.open(raw_path).convert("RGB")
@@ -280,8 +286,8 @@ def make_listing_screenshots() -> None:
         )
         canvas.paste(raw_resized, (px, py), mask)
 
-        # Flag ribbon at the bottom.
-        canvas.paste(flag_stripe(1080, 14), (0, 1920 - 14))
+        # Brand accent bar at the bottom.
+        canvas.paste(brand_accent_bar(1080, 14), (0, 1920 - 14))
         canvas.convert("RGB").save(out_dir / f"phone_{name}.png", optimize=True)
         print(f"wrote {out_dir / f'phone_{name}.png'}")
 
