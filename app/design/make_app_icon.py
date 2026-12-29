@@ -5,7 +5,7 @@ Run from the repo root:
     python3 app/design/make_app_icon.py
 
 Source artwork:
-    app/design/icon_source.png   (232x233 RGBA illustration; artist watermark kept)
+    app/design/icon_source.png   (232x233 RGBA illustration; watermark removed)
 
 Outputs (in app/assets/images/):
     app_icon.png                 1024x1024 RGB   legacy launcher / Play icon source

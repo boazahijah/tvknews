@@ -12,7 +12,7 @@ on the home feed, the article page and the saved-stories list. The UI is themed
 around an original deep-red, golden-yellow and warm-cream brand palette with a
 matching warm dark theme; the app title, icon, splash and share card use the
 neutral brand **Arasiyal Seithi** and the supplied portrait illustration mark
-(`design/icon_source.png`; artist watermark retained).
+(`design/icon_source.png`; watermark removed).
 
 Everything here uses free tiers.
 
@@ -197,7 +197,7 @@ Screenshot builds can hide the banner with `--dart-define=SHOW_BANNER_ADS=false`
    yet; this activates automatically once the app is published to a Play track.
 13. **App icon & animated splash** — the launcher icon is the supplied stylised
     portrait illustration on a red-and-gold backdrop (`design/icon_source.png`,
-    artist watermark retained), used full-bleed as the adaptive background layer
+    watermark removed), used full-bleed as the adaptive background layer
     with a transparent foreground layer. On
     launch, Android shows the native splash (same red `#B0111E` and the same
     160dp app mark centred on screen, including Android 12+'s system splash).
