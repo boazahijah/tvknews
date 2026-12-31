@@ -20,7 +20,7 @@ Items marked **ACTION REQUIRED** need you (AdMob IDs, Supabase SQL, Play Console
 | Privacy policy | Ready, contact `sisuengine@gmail.com`; needs GitHub Pages enabled | `docs/privacy.html` |
 | In-app "தவறு தெரிவிக்க" report | Code done (`story_reports`, insert-only); **ACTION REQUIRED**: run the new SQL in Supabase | `app/lib/widgets/story_report_sheet.dart`, `docs/supabase_schema.sql` |
 | Real AdMob IDs | Configured: App ID `ca-app-pub-6011745360835714~3165865445`, Banner `ca-app-pub-6011745360835714/3663403941` | `app/lib/config/app_config.dart`, `app/android/app/src/main/AndroidManifest.xml` |
-| `app-ads.txt` | Ready (`pub-6011745360835714`) — live at GitHub Pages root after Pages is enabled | `docs/app-ads.txt` |
+| `app-ads.txt` | Ready (`pub-6011745360835714`) — live at domain root `https://boazahijah.github.io/app-ads.txt` (repo `boazahijah/boazahijah.github.io`) | `docs/app-ads.txt` (mirror) |
 | Play Console app + upload | **ACTION REQUIRED** | Play Console (see §7) |
 
 > Keep `app/android/app/upload-keystore.jks` and `app/android/key.properties` backed up
@@ -46,12 +46,16 @@ The real AdMob account for Arasiyal Seithi is wired in:
 | --- | --- | --- |
 | AdMob App ID | `ca-app-pub-6011745360835714~3165865445` | `AndroidManifest.xml` + `app_config.dart` |
 | Banner unit ID (320×50) | `ca-app-pub-6011745360835714/3663403941` | `app_config.dart` |
-| Publisher / `app-ads.txt` | `pub-6011745360835714` | `docs/app-ads.txt` → `https://boazahijah.github.io/tvknews/app-ads.txt` |
+| Publisher / `app-ads.txt` | `pub-6011745360835714` | `https://boazahijah.github.io/app-ads.txt` (domain root, repo `boazahijah/boazahijah.github.io`; mirror in `docs/app-ads.txt`) |
 
-AdMob checks `https://boazahijah.github.io/tvknews/app-ads.txt` for authorised sellers, so
-make sure **GitHub Pages is enabled** (§8) and the developer website in the Play listing is
-`https://boazahijah.github.io/tvknews/` (or your own domain). In AdMob, link the app to the
-Play listing once it exists (**App settings → App store → Google Play**).
+AdMob reads the developer website from the Play listing, takes its **domain** and fetches
+`https://<domain>/app-ads.txt` at the root — NOT a sub-path. So the file must live at
+`https://boazahijah.github.io/app-ads.txt` (hosted by the GitHub user-site repo
+`boazahijah/boazahijah.github.io`, branch `master` → GitHub Pages root), while
+`https://boazahijah.github.io/tvknews/app-ads.txt` is only a mirror. In Play Console add the
+developer website `https://boazahijah.github.io/tvknews/` (serves `docs/index.html`; domain =
+`boazahijah.github.io`), then in AdMob tap **Check app-ads.txt for updates**. In AdMob, link
+the app to the Play listing once it exists (**App settings → App store → Google Play**).
 
 > Do **not** tap your own live banner on a test device — that risks the AdMob account being
 > flagged for invalid traffic. Register test devices in AdMob → **Privacy & messaging → Ads**
@@ -302,9 +306,14 @@ remove Firebase Analytics, update both.
 `docs/privacy.html` is a standalone page (Tamil + English). Recommended $0 hosting is
 GitHub Pages for this public repository:
 
-- Play URL once enabled: `https://boazahijah.github.io/tvknews/privacy.html`
-- Enable: GitHub repo → **Settings → Pages → Source: Deploy from a branch → Branch `main`,
-  folder `/docs`** → Save. After a minute the URL above serves `docs/privacy.html`.
+- App landing page: `https://boazahijah.github.io/tvknews/` (`docs/index.html`)
+- Privacy policy URL: `https://boazahijah.github.io/tvknews/privacy.html` (`docs/privacy.html`)
+- Root `app-ads.txt` for AdMob: `https://boazahijah.github.io/app-ads.txt` — hosted from the
+  separate GitHub user-site repo `boazahijah/boazahijah.github.io` (branch `master`, root),
+  because AdMob only crawls the domain root. Enter `https://boazahijah.github.io/tvknews/` as
+  the developer website in the Play listing.
+- Enable this repo's pages: GitHub repo → **Settings → Pages → Source: Deploy from a branch →
+  Branch `main`, folder `/docs`** → Save. After a minute the URLs above serve `docs/`.
 - The contact email is set to **sisuengine@gmail.com** in `docs/privacy.html`, the About
   sheet and the listing copy.
 
@@ -404,7 +413,9 @@ flag/emblem artwork in the icon as impersonating a political entity. The fix is 
 - [ ] Internal testing track install verified (including real ad banner + push).
 - [ ] Production rollout approved.
 - [ ] AdMob app linked to the Play listing, payments/tax info complete,
-      `https://boazahijah.github.io/tvknews/app-ads.txt` live and verified in AdMob.
+      `https://boazahijah.github.io/app-ads.txt` (domain root) and
+      `https://boazahijah.github.io/tvknews/app-ads.txt` live, developer website
+      `https://boazahijah.github.io/tvknews/` in the Play listing, and app verified in AdMob.
 - [ ] Privacy policy URL live and linked in Play Console.
 - [ ] Full description shows the government non-affiliation disclaimer + official `.gov.in` source
       URLs; app `1.0.2+3` (neutral `Arasiyal Seithi` title + illustrated icon + source links) is

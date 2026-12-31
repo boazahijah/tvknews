@@ -393,7 +393,8 @@ See [`docs/PLAY_STORE_RELEASE.md`](PLAY_STORE_RELEASE.md) for the full runbook. 
   illustrated icon still depicts a political figure on party colours and may be flagged under
   Impersonation again.
 - **Needs you:** re-run `docs/supabase_schema.sql` in the Supabase SQL Editor to create
-  `story_reports`, GitHub Pages enabled for `/docs` (serves `privacy.html` + `app-ads.txt`),
-  and Play Console app creation + AAB upload.
+  `story_reports`, GitHub Pages enabled for `/docs` (serves `index.html` + `privacy.html` at
+  `/tvknews/`) and root `app-ads.txt` hosted at `https://boazahijah.github.io/app-ads.txt` via
+  the `boazahijah/boazahijah.github.io` repo, with that website added to the Play listing.
 - **After the first internal-testing install:** verify the real AdMob banner, push notification,
   and the in-app review card on the Play-installed build.
